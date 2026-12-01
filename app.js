@@ -64,34 +64,65 @@
     }
   };
 
+  var siteSettings = Object.assign(
+    { hide_ai_artworks: false, hide_all_prices: false },
+    window.RIVANI_SETTINGS || {}
+  );
+
+  function sortArtworksByOrder(list) {
+    return (list || []).slice().sort(function (a, b) {
+      var oa = (a.display_order !== null && a.display_order !== undefined) ? Number(a.display_order) : Number(a.id || 0);
+      var ob = (b.display_order !== null && b.display_order !== undefined) ? Number(b.display_order) : Number(b.id || 0);
+      if (oa !== ob) return oa - ob;
+      return Number(a.id || 0) - Number(b.id || 0);
+    });
+  }
+
+  function filterPublicArtworks(list) {
+    return sortArtworksByOrder(list).filter(function (a) {
+      if (!a || a.status === 'draft' || a.status === 'hidden') return false;
+      if (siteSettings.hide_ai_artworks && a.is_ai_generated === true) return false;
+      return true;
+    });
+  }
+
   var rawArtworks = Array.isArray(window.RIVANI_ARTWORKS) ? window.RIVANI_ARTWORKS : [];
-  var artworks = rawArtworks.filter(function (a) {
-    return a && a.status !== 'draft' && a.status !== 'hidden';
-  });
+  var artworks = filterPublicArtworks(rawArtworks);
   var muse = Array.isArray(window.RIVANI_MUSE) ? window.RIVANI_MUSE : [];
   window.RIVANI_ARTWORKS = artworks;
   window.RIVANI_MUSE = muse;
 
-  // Live Supabase Sync: Fetch live published artworks from Supabase if connected
+  // Live Supabase Sync: Fetch live published artworks & site visibility settings
   function syncFromSupabase() {
     if (!window.sbClient || typeof window.sbClient.from !== 'function') return;
-    window.sbClient
+    var artworksReq = window.sbClient
       .from('artworks')
       .select('*')
-      .order('id', { ascending: true })
-      .then(function (res) {
-        if (res.data && res.data.length > 0) {
-          var liveArts = res.data.filter(function (a) {
-            return a && a.status !== 'draft' && a.status !== 'hidden';
-          });
-          if (liveArts.length > 0) {
-            artworks = liveArts;
-            window.RIVANI_ARTWORKS = liveArts;
-            renderArt();
-            renderCount();
-            renderMuse();
-          }
+      .order('id', { ascending: true });
+    var settingsReq = window.sbClient
+      .from('site_settings')
+      .select('*')
+      .eq('id', 1)
+      .maybeSingle()
+      .then(function (r) { return r; }, function () { return { data: null }; });
+
+    Promise.all([artworksReq, settingsReq])
+      .then(function (results) {
+        var res = results[0];
+        var settingsRes = results[1];
+        if (settingsRes && settingsRes.data) {
+          siteSettings.hide_ai_artworks = settingsRes.data.hide_ai_artworks === true;
+          siteSettings.hide_all_prices = settingsRes.data.hide_all_prices === true;
         }
+        if (res && res.data && res.data.length > 0) {
+          rawArtworks = res.data;
+        }
+        artworks = filterPublicArtworks(rawArtworks);
+        window.RIVANI_ARTWORKS = artworks;
+        renderArt();
+        renderCount();
+        renderMuse();
+        renderShortlist();
       })
       .catch(function (e) {
         console.warn('Supabase storefront sync fallback to static dataset:', e);
@@ -235,6 +266,7 @@
   }
 
   function formatPrice(val) {
+    if (siteSettings.hide_all_prices) return 'Price on Request';
     if (!val || /price on request/i.test(String(val).trim())) return 'Price on Request';
     var s = String(val).trim();
     var digitsOnly = s.replace(/[^\d]/g, '');
@@ -333,7 +365,7 @@
     if (!a) return;
 
     var whatsappMsg = encodeURIComponent(
-      "Hello Rivani Fine Art, I would like to inquire about acquiring '" + a.title + "' (" + a.price + ", Dimensions: " + a.dimensions + ", Frame: " + (a.framed_description || 'Archival Frame') + "). Is this piece available for private viewing or pan-India delivery?"
+      "Hello Rivani Fine Art, I would like to inquire about acquiring '" + a.title + "' (" + formatPrice(a.price) + ", Dimensions: " + a.dimensions + ", Frame: " + (a.framed_description || 'Archival Frame') + "). Is this piece available for private viewing or pan-India delivery?"
     );
 
     var views = (a.views && a.views.length) ? a.views : [a.image];
@@ -441,7 +473,7 @@
 
     museGrid.innerHTML = items
       .map(function (item) {
-        var art = artworks.find(function (a) { return a.id === item.artworkId; }) || artworks[0];
+        var art = artworks.find(function (a) { return a.id === item.artworkId; });
         if (!art) return '';
         var title = escapeHtml(art.title);
         var dims = art.dimensions ? escapeHtml(art.dimensions) : '';
@@ -450,7 +482,7 @@
           '  <img loading="lazy" src="' + escapeHtml(item.image) + '" alt="' + title + ' installed in interior">',
           '  <div class="muse-label">',
           '    ' + title,
-          '    <span>' + dims + ' · ' + escapeHtml(art.price) + ' · VIEW ARTWORK →</span>',
+          '    <span>' + dims + ' · ' + escapeHtml(formatPrice(art.price)) + ' · VIEW ARTWORK →</span>',
           '  </div>',
           '</div>'
         ].join('\n');
@@ -517,7 +549,7 @@
           '  <div>',
           '    <h4>' + title + '</h4>',
           '    <p>' + escapeHtml(a.category) + ' · ' + escapeHtml(a.dimensions) + '</p>',
-          '    <p><strong>' + escapeHtml(a.price) + '</strong></p>',
+          '    <p><strong>' + escapeHtml(formatPrice(a.price)) + '</strong></p>',
           '  </div>',
           '  <button class="remove" data-remove="' + a.id + '" aria-label="Remove ' + title + '">×</button>',
           '</div>'
@@ -559,7 +591,7 @@
       lines.push('   Category: ' + a.category);
       lines.push('   Dimensions: ' + a.dimensions);
       lines.push('   Frame: ' + (a.framed_description || 'Archival Frame'));
-      lines.push('   Price: ' + a.price);
+      lines.push('   Price: ' + formatPrice(a.price));
     });
     lines.push('====================================');
     lines.push('Contact: inquiry@rivaniart.com | WhatsApp: +91 9820009498');
@@ -654,7 +686,7 @@
             '    <h4>' + title + '</h4>',
             '    <p>' + escapeHtml(w.category || '') + (w.dimensions ? ' · ' + escapeHtml(w.dimensions) : '') + '</p>',
             '  </div>',
-            '  <div class="inquiry-work-price">' + escapeHtml(w.price || '') + '</div>',
+            '  <div class="inquiry-work-price">' + escapeHtml(formatPrice(w.price)) + '</div>',
             '</div>'
           ].join('');
         }).join('');
@@ -732,7 +764,7 @@
       city: opts.city || '',
       message: message,
       works: works.map(function (w) {
-        return { id: w.id, title: w.title, price: w.price || '' };
+        return { id: w.id, title: w.title, price: formatPrice(w.price) };
       })
     };
 
@@ -841,7 +873,7 @@
         var city = readInputVal('#popCity');
         var msg = readInputVal('#popMessage');
         var worksSummary = currentInquiryWorks
-          .map(function (w, i) { return (i + 1) + '. ' + w.title + ' (' + (w.price || '') + ')'; })
+          .map(function (w, i) { return (i + 1) + '. ' + w.title + ' (' + formatPrice(w.price) + ')'; })
           .join('\n');
 
         var text = [
@@ -876,7 +908,7 @@
         }
 
         var worksSummary = currentInquiryWorks.map(function (w, i) {
-          return (i + 1) + '. ' + w.title + ' (' + (w.price || '') + (w.dimensions ? ', ' + w.dimensions : '') + ')';
+          return (i + 1) + '. ' + w.title + ' (' + formatPrice(w.price) + (w.dimensions ? ', ' + w.dimensions : '') + ')';
         }).join('\n');
 
         var fullMsg = [

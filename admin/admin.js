@@ -154,9 +154,15 @@
     muse: [],
     inquiries: [],
     meta: {},
+    settings: {
+      hide_ai_artworks: false,
+      hide_all_prices: false
+    },
     editingId: null,
     views: [],
-    dragIndex: null
+    dragIndex: null,
+    colDragIndex: null,
+    orderDirty: false
   };
 
   function $(s) { return document.querySelector(s); }
@@ -208,7 +214,21 @@
     if (!copy.slug && copy.title) {
       copy.slug = copy.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     }
+    copy.is_ai_generated = copy.is_ai_generated === true;
+    if (copy.display_order !== undefined && copy.display_order !== null) {
+      var ord = parseInt(copy.display_order, 10);
+      copy.display_order = isNaN(ord) ? null : ord;
+    }
     return copy;
+  }
+
+  function sortArtworksByOrder(list) {
+    return (list || []).slice().sort(function (a, b) {
+      var oa = (a.display_order !== null && a.display_order !== undefined) ? Number(a.display_order) : Number(a.id || 0);
+      var ob = (b.display_order !== null && b.display_order !== undefined) ? Number(b.display_order) : Number(b.id || 0);
+      if (oa !== ob) return oa - ob;
+      return Number(a.id || 0) - Number(b.id || 0);
+    });
   }
 
   function api(url, opts) {
@@ -223,7 +243,45 @@
       if (url === '/api/artworks' && method === 'GET') {
         return sb.from('artworks').select('*').order('id', { ascending: true }).then(function (res) {
           if (res.error) throw res.error;
-          return { artworks: res.data || [] };
+          return { artworks: sortArtworksByOrder(res.data || []) };
+        });
+      }
+      if (url === '/api/artworks/reorder' && (method === 'PUT' || method === 'POST')) {
+        var reorderBody = JSON.parse(opts.body || '{}');
+        var orderIds = Array.isArray(reorderBody.order) ? reorderBody.order : [];
+        return Promise.all(orderIds.map(function (aid, idx) {
+          return sb.from('artworks').update({ display_order: idx + 1 }).eq('id', aid).then(function (r) {
+            if (r.error) throw r.error;
+            return r;
+          });
+        })).then(function () {
+          return sb.from('artworks').select('*').order('id', { ascending: true }).then(function (all) {
+            if (all.error) throw all.error;
+            return { artworks: sortArtworksByOrder(all.data || []) };
+          });
+        });
+      }
+      if (url === '/api/settings' && method === 'GET') {
+        return sb.from('site_settings').select('*').eq('id', 1).maybeSingle().then(function (res) {
+          if (res.error || !res.data) {
+            return { settings: { hide_ai_artworks: false, hide_all_prices: false } };
+          }
+          return { settings: res.data };
+        }).catch(function () {
+          return { settings: { hide_ai_artworks: false, hide_all_prices: false } };
+        });
+      }
+      if (url === '/api/settings' && (method === 'PUT' || method === 'POST' || method === 'PATCH')) {
+        var sBody = JSON.parse(opts.body || '{}');
+        var upsertData = {
+          id: 1,
+          hide_ai_artworks: sBody.hide_ai_artworks === true,
+          hide_all_prices: sBody.hide_all_prices === true,
+          updated_at: new Date().toISOString()
+        };
+        return sb.from('site_settings').upsert([upsertData], { onConflict: 'id' }).select().then(function (res) {
+          if (res.error) throw res.error;
+          return { settings: (res.data && res.data[0]) || upsertData };
         });
       }
       if (url === '/api/artworks' && method === 'POST') {
@@ -442,14 +500,18 @@
       api('/api/artworks'),
       api('/api/muse'),
       api('/api/inquiries'),
-      api('/api/meta')
+      api('/api/meta'),
+      api('/api/settings').catch(function () { return { settings: { hide_ai_artworks: false, hide_all_prices: false } }; })
     ]).then(function (results) {
-      state.artworks = results[0].artworks || [];
+      state.artworks = sortArtworksByOrder(results[0].artworks || []);
       state.muse = results[1].muse || [];
       state.inquiries = results[2].inquiries || [];
       state.meta = results[3] || {};
+      state.settings = (results[4] && results[4].settings) || { hide_ai_artworks: false, hide_all_prices: false };
+      state.orderDirty = false;
       populateAllDropdowns();
       updateNavBadges();
+      renderSiteControls();
       renderCollection();
       renderMuseAdmin();
       renderCategories();
@@ -461,15 +523,104 @@
     });
   }
 
+  function renderSiteControls() {
+    var aiBtn = $('#toggleHideAiBtn');
+    var aiLabel = $('#toggleHideAiLabel');
+    var priceBtn = $('#toggleHidePricesBtn');
+    var priceLabel = $('#toggleHidePricesLabel');
+    var saveOrderBtn = $('#saveCatalogOrderBtn');
+
+    if (aiBtn && aiLabel) {
+      var hideAi = !!state.settings.hide_ai_artworks;
+      aiBtn.classList.toggle('is-hidden', hideAi);
+      aiLabel.textContent = hideAi
+        ? 'AI Artworks: Hidden from Website (Click to Show)'
+        : 'AI Artworks: Visible on Website (Click to Hide)';
+    }
+    if (priceBtn && priceLabel) {
+      var hidePrices = !!state.settings.hide_all_prices;
+      priceBtn.classList.toggle('is-hidden', hidePrices);
+      priceLabel.textContent = hidePrices
+        ? 'All Prices: Hidden (Price on Request) (Click to Show)'
+        : 'All Prices: Visible on Website (Click to Hide)';
+    }
+    if (saveOrderBtn) {
+      saveOrderBtn.disabled = !state.orderDirty;
+      saveOrderBtn.className = state.orderDirty ? 'btn btn-green' : 'btn btn-outline';
+      saveOrderBtn.textContent = state.orderDirty ? 'Save Catalogue Order *' : 'Save Catalogue Order';
+    }
+  }
+
+  function updateSiteSetting(patch) {
+    var next = {
+      hide_ai_artworks: patch.hasOwnProperty('hide_ai_artworks') ? !!patch.hide_ai_artworks : !!state.settings.hide_ai_artworks,
+      hide_all_prices: patch.hasOwnProperty('hide_all_prices') ? !!patch.hide_all_prices : !!state.settings.hide_all_prices
+    };
+    return api('/api/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(next)
+    }).then(function (data) {
+      state.settings = (data && data.settings) || next;
+      renderSiteControls();
+      showToast('Website visibility setting updated.');
+    }).catch(function (err) {
+      showToast('Could not save setting: ' + err.message, true);
+    });
+  }
+
+  function moveArtworkOrder(fromIdx, toIdx) {
+    if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= state.artworks.length || toIdx >= state.artworks.length) {
+      return;
+    }
+    var moved = state.artworks.splice(fromIdx, 1)[0];
+    state.artworks.splice(toIdx, 0, moved);
+    state.artworks.forEach(function (a, i) { a.display_order = i + 1; });
+    state.orderDirty = true;
+    renderSiteControls();
+    renderCollection();
+  }
+
+  function saveCatalogOrder() {
+    var orderIds = state.artworks.map(function (a) { return a.id; });
+    var btn = $('#saveCatalogOrderBtn');
+    if (btn) btn.disabled = true;
+    api('/api/artworks/reorder', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order: orderIds })
+    }).then(function (data) {
+      state.artworks = sortArtworksByOrder(data.artworks || state.artworks);
+      state.orderDirty = false;
+      renderSiteControls();
+      renderCollection();
+      showToast('Catalogue artwork order saved to website.');
+    }).catch(function (err) {
+      showToast('Failed to save order: ' + err.message, true);
+      renderSiteControls();
+    });
+  }
+
   // ---------- COLLECTION TAB ----------
   function renderCollection() {
     var q = ($('#colSearch').value || '').toLowerCase().trim();
     var catFilter = $('#colCategoryFilter').value;
     var statusFilter = $('#colStatusFilter').value;
+    var aiFilter = $('#colAiFilter') ? $('#colAiFilter').value : 'all';
+    var canReorder = !q && catFilter === 'All' && statusFilter === 'all' && aiFilter === 'all';
+
+    var hintEl = $('#orderHintText');
+    if (hintEl) {
+      hintEl.textContent = canReorder
+        ? 'Drag cards or use # order selector to arrange'
+        : 'Clear search & filters to reorder artworks';
+    }
 
     var list = state.artworks.filter(function (a) {
       var st = (a.status || 'published').toLowerCase();
       if (statusFilter !== 'all' && st !== statusFilter) return false;
+      if (aiFilter === 'ai' && !a.is_ai_generated) return false;
+      if (aiFilter === 'original' && a.is_ai_generated) return false;
       if (catFilter !== 'All' && !matchCategoryFilter(a.category, catFilter) && a.category !== catFilter) return false;
       if (!q) return true;
       var hay = [a.id, a.title, a.artist, a.category, a.medium, a.dimensions, a.price].filter(Boolean).join(' ').toLowerCase();
@@ -484,19 +635,37 @@
       return;
     }
 
-    grid.innerHTML = list.map(function (a) {
+    var totalCount = state.artworks.length;
+    grid.innerHTML = list.map(function (a, idx) {
       var st = (a.status || 'published').toLowerCase();
+      var isAi = !!a.is_ai_generated;
+      var orderControlsHtml = '';
+      if (canReorder) {
+        var posOpts = state.artworks.map(function (_item, posIdx) {
+          return '<option value="' + posIdx + '" ' + (posIdx === idx ? 'selected' : '') + '>Order #' + (posIdx + 1) + '</option>';
+        }).join('');
+        orderControlsHtml = [
+          '<div class="col-order-row">',
+          '  <select class="col-order-select" data-col-order-select="' + idx + '" aria-label="Artwork display order">' + posOpts + '</select>',
+          '  <button type="button" class="col-order-btn" data-col-move="' + idx + ':-1" ' + (idx === 0 ? 'disabled' : '') + ' title="Move earlier">←</button>',
+          '  <button type="button" class="col-order-btn" data-col-move="' + idx + ':1" ' + (idx === totalCount - 1 ? 'disabled' : '') + ' title="Move later">→</button>',
+          '</div>'
+        ].join('');
+      }
+
       return [
-        '<article class="col-card">',
+        '<article class="col-card" ' + (canReorder ? 'draggable="true" data-col-idx="' + idx + '"' : '') + '>',
         '  <div class="col-card-img" data-edit-id="' + a.id + '">',
         '    <img loading="lazy" src="' + escapeHtml(formatImgUrl(a.image)) + '" alt="' + escapeHtml(a.title) + '" />',
         '    <span class="status-pill ' + escapeHtml(st) + '">' + escapeHtml(st) + '</span>',
+        (isAi ? '    <span class="ai-pill">AI Image</span>' : ''),
         '    <span class="id-pill">#' + a.id + '</span>',
         '  </div>',
         '  <div class="col-card-body">',
         '    <div class="col-card-cat">' + escapeHtml(a.category) + '</div>',
         '    <h3 class="col-card-title">' + escapeHtml(a.title) + '</h3>',
         '    <div class="col-card-sub">' + escapeHtml(a.dimensions || '') + ' · <strong>' + escapeHtml(a.price || '') + '</strong></div>',
+        orderControlsHtml,
         '    <div class="col-card-actions">',
         '      <button type="button" class="btn btn-dark btn-sm" data-edit-id="' + a.id + '">Edit Posting</button>',
         '      <button type="button" class="btn btn-danger btn-sm" data-delete-id="' + a.id + '">Delete</button>',
@@ -518,6 +687,48 @@
         deleteArtwork(+btn.getAttribute('data-delete-id'));
       };
     });
+
+    if (canReorder) {
+      $$('[data-col-order-select]').forEach(function (sel) {
+        sel.onchange = function () {
+          moveArtworkOrder(+sel.getAttribute('data-col-order-select'), +sel.value);
+        };
+      });
+      $$('[data-col-move]').forEach(function (btn) {
+        btn.onclick = function (e) {
+          e.stopPropagation();
+          var parts = btn.getAttribute('data-col-move').split(':');
+          moveArtworkOrder(+parts[0], +parts[0] + (+parts[1]));
+        };
+      });
+      $$('.col-card[data-col-idx]').forEach(function (card) {
+        card.addEventListener('dragstart', function (e) {
+          state.colDragIndex = +card.getAttribute('data-col-idx');
+          card.classList.add('dragging');
+          if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+        });
+        card.addEventListener('dragend', function () {
+          state.colDragIndex = null;
+          $$('.col-card').forEach(function (c) { c.classList.remove('dragging', 'drag-over'); });
+        });
+        card.addEventListener('dragover', function (e) {
+          if (state.colDragIndex === null) return;
+          e.preventDefault();
+          card.classList.add('drag-over');
+        });
+        card.addEventListener('dragleave', function () {
+          card.classList.remove('drag-over');
+        });
+        card.addEventListener('drop', function (e) {
+          if (state.colDragIndex === null) return;
+          e.preventDefault();
+          var targetIdx = +card.getAttribute('data-col-idx');
+          var fromIdx = state.colDragIndex;
+          state.colDragIndex = null;
+          moveArtworkOrder(fromIdx, targetIdx);
+        });
+      });
+    }
   }
 
   // ---------- EDITOR TAB ----------
@@ -534,6 +745,7 @@
     });
     setPanelCountValue(1);
     $('#fStatus').value = 'published';
+    if ($('#fIsAi')) $('#fIsAi').value = 'false';
     $('#fMuseEnabled').checked = false;
     $('#museImageSelectWrap').style.display = 'none';
 
@@ -560,6 +772,7 @@
     setPanelCountValue(a.panel_count || 1);
 
     $('#fStatus').value = a.status || 'published';
+    if ($('#fIsAi')) $('#fIsAi').value = a.is_ai_generated ? 'true' : 'false';
     $('#fPrice').value = a.price || '';
     $('#fHeightCm').value = a.height_cm || '';
     $('#fWidthCm').value = a.width_cm || '';
@@ -862,6 +1075,7 @@
       category: category,
       orientation: getSelectFieldValue(getFieldConfig('fOrientation')) || 'Portrait',
       status: status,
+      is_ai_generated: $('#fIsAi') ? ($('#fIsAi').value === 'true') : false,
       medium: getSelectFieldValue(getFieldConfig('fMedium')) || 'Oil on canvas',
       support: getSelectFieldValue(getFieldConfig('fSupport')),
       price: finalPrice,
@@ -1163,6 +1377,21 @@
     $('#colSearch').addEventListener('input', renderCollection);
     $('#colCategoryFilter').addEventListener('change', renderCollection);
     $('#colStatusFilter').addEventListener('change', renderCollection);
+    if ($('#colAiFilter')) $('#colAiFilter').addEventListener('change', renderCollection);
+
+    if ($('#toggleHideAiBtn')) {
+      $('#toggleHideAiBtn').onclick = function () {
+        updateSiteSetting({ hide_ai_artworks: !state.settings.hide_ai_artworks });
+      };
+    }
+    if ($('#toggleHidePricesBtn')) {
+      $('#toggleHidePricesBtn').onclick = function () {
+        updateSiteSetting({ hide_all_prices: !state.settings.hide_all_prices });
+      };
+    }
+    if ($('#saveCatalogOrderBtn')) {
+      $('#saveCatalogOrderBtn').onclick = saveCatalogOrder;
+    }
 
     // Wire all Select + Custom fields uniformly
     SELECT_FIELDS.forEach(function (cfg) {

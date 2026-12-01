@@ -41,6 +41,8 @@ CREATE TABLE IF NOT EXISTS public.artworks (
     views JSONB DEFAULT '[]'::jsonb,
     notes TEXT,
     slug TEXT,
+    is_ai_generated BOOLEAN DEFAULT false,
+    display_order INTEGER,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -49,6 +51,34 @@ CREATE TABLE IF NOT EXISTS public.artworks (
 CREATE INDEX IF NOT EXISTS idx_artworks_status ON public.artworks (status);
 CREATE INDEX IF NOT EXISTS idx_artworks_category ON public.artworks (category);
 CREATE INDEX IF NOT EXISTS idx_artworks_slug ON public.artworks (slug);
+CREATE INDEX IF NOT EXISTS idx_artworks_display_order ON public.artworks (display_order);
+CREATE INDEX IF NOT EXISTS idx_artworks_is_ai ON public.artworks (is_ai_generated);
+
+-- 1b. Create site_settings table for global storefront visibility controls
+CREATE TABLE IF NOT EXISTS public.site_settings (
+    id INTEGER PRIMARY KEY DEFAULT 1,
+    hide_ai_artworks BOOLEAN DEFAULT false,
+    hide_all_prices BOOLEAN DEFAULT false,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+INSERT INTO public.site_settings (id, hide_ai_artworks, hide_all_prices)
+VALUES (1, false, false)
+ON CONFLICT (id) DO NOTHING;
+
+GRANT SELECT ON TABLE public.site_settings TO anon;
+GRANT ALL ON TABLE public.site_settings TO authenticated;
+GRANT ALL ON TABLE public.site_settings TO service_role;
+
+ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public can view site settings" ON public.site_settings;
+CREATE POLICY "Public can view site settings" ON public.site_settings
+FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Admins can update site settings" ON public.site_settings;
+CREATE POLICY "Admins can update site settings" ON public.site_settings
+FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 -- 2. Create Storage Bucket for Artwork Images (Publicly readable, authenticated write)
 INSERT INTO storage.buckets (id, name, public)

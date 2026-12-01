@@ -15,6 +15,8 @@ ARTWORKS_JSON = File.join(DATA_DIR, 'artworks.json')
 ARTWORKS_JS = File.join(DATA_DIR, 'artworks.js')
 MUSE_JS = File.join(DATA_DIR, 'muse.js')
 INQUIRIES_JSON = File.join(DATA_DIR, 'inquiries.json')
+SETTINGS_JSON = File.join(DATA_DIR, 'settings.json')
+SETTINGS_JS = File.join(DATA_DIR, 'settings.js')
 PORT = (ENV['PORT'] || 4173).to_i
 
 FileUtils.mkdir_p(DATA_DIR)
@@ -83,6 +85,32 @@ end
 
 def save_inquiries(inquiries)
   File.write(INQUIRIES_JSON, "#{JSON.pretty_generate(inquiries)}\n", encoding: 'UTF-8')
+end
+
+def load_settings
+  defaults = { 'hide_ai_artworks' => false, 'hide_all_prices' => false }
+  return defaults unless File.exist?(SETTINGS_JSON)
+
+  data = JSON.parse(File.read(SETTINGS_JSON, encoding: 'UTF-8'))
+  defaults.merge(data.is_a?(Hash) ? data : {})
+rescue StandardError
+  defaults
+end
+
+def save_settings(settings)
+  clean = {
+    'hide_ai_artworks' => settings['hide_ai_artworks'] == true,
+    'hide_all_prices' => settings['hide_all_prices'] == true,
+    'updated_at' => Time.now.utc.iso8601
+  }
+  pretty = JSON.pretty_generate(clean)
+  File.write(SETTINGS_JSON, "#{pretty}\n", encoding: 'UTF-8')
+  File.write(
+    SETTINGS_JS,
+    "// Rivani Fine Art — Storefront Visibility Settings\nwindow.RIVANI_SETTINGS = #{pretty};\n",
+    encoding: 'UTF-8'
+  )
+  clean
 end
 
 def slugify(text)
@@ -185,6 +213,14 @@ def normalize_artwork(body, existing = nil, artworks = [])
 
   description = (body.key?('description') ? body['description'] : base['description']).to_s.strip
   notes = (body.key?('notes') ? body['notes'] : base['notes']).to_s.strip
+  is_ai_generated = body.key?('is_ai_generated') ? (body['is_ai_generated'] == true) : (base['is_ai_generated'] == true)
+  display_order = if body.key?('display_order') && !body['display_order'].nil?
+                    body['display_order'].to_i
+                  elsif !base['display_order'].nil?
+                    base['display_order'].to_i
+                  else
+                    new_id
+                  end
 
   {
     'id' => new_id,
@@ -223,6 +259,8 @@ def normalize_artwork(body, existing = nil, artworks = [])
     'views' => views,
     'notes' => notes,
     'slug' => slug,
+    'is_ai_generated' => is_ai_generated,
+    'display_order' => display_order,
     'updated_at' => Time.now.utc.iso8601
   }
 end
@@ -329,13 +367,50 @@ mount_api(server, '/api/meta') do |_req, res|
   end
 end
 
+# API: Site visibility settings
+mount_api(server, '/api/settings') do |req, res|
+  DATA_LOCK.synchronize do
+    case req.request_method
+    when 'GET'
+      next json_response(res, 200, { settings: load_settings })
+    when 'PUT', 'PATCH', 'POST'
+      body = parse_json_body(req)
+      current = load_settings
+      current['hide_ai_artworks'] = body['hide_ai_artworks'] == true if body.key?('hide_ai_artworks')
+      current['hide_all_prices'] = body['hide_all_prices'] == true if body.key?('hide_all_prices')
+      saved = save_settings(current)
+      next json_response(res, 200, { settings: saved })
+    else
+      next json_response(res, 405, { error: 'Method not allowed' })
+    end
+  end
+end
+
 # API: Artworks collection + item endpoints
 mount_api(server, '/api/artworks') do |req, res|
   path_suffix = req.path_info.to_s.sub(%r{\A/}, '')
   DATA_LOCK.synchronize do
     artworks = load_artworks
 
-    if path_suffix.empty?
+    if path_suffix == 'reorder' && %w[PUT POST].include?(req.request_method)
+      body = parse_json_body(req)
+      order_ids = Array(body['order']).map(&:to_i)
+      by_id = artworks.each_with_object({}) { |a, h| h[a['id'].to_i] = a }
+      reordered = []
+      order_ids.each_with_index do |aid, idx|
+        art = by_id.delete(aid)
+        next unless art
+
+        art['display_order'] = idx + 1
+        reordered << art
+      end
+      by_id.values.each_with_index do |art, extra_idx|
+        art['display_order'] = reordered.length + extra_idx + 1
+        reordered << art
+      end
+      save_artworks(reordered)
+      next json_response(res, 200, { artworks: reordered })
+    elsif path_suffix.empty?
       case req.request_method
       when 'GET'
         next json_response(res, 200, { artworks: artworks })
