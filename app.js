@@ -119,6 +119,7 @@
         }
         artworks = filterPublicArtworks(rawArtworks);
         window.RIVANI_ARTWORKS = artworks;
+        renderTierFilters();
         renderArt();
         renderCount();
         renderMuse();
@@ -130,7 +131,9 @@
   }
   syncFromSupabase();
 
+  var COLLECTION_TIERS = ['All', 'Rivani Diamond', 'Rivani Gold', 'Rivani Silver', 'Rivani Masters'];
   var filter = 'All';
+  var tierFilter = 'All';
   var query = '';
   var shortlist = storage.get('rivaniShortlist', []);
   var currentInquiryWorks = [];
@@ -265,6 +268,35 @@
     });
   }
 
+  function getTierClass(tier) {
+    if (!tier) return '';
+    var t = tier.toLowerCase();
+    if (t.indexOf('diamond') !== -1) return 'diamond';
+    if (t.indexOf('gold') !== -1) return 'gold';
+    if (t.indexOf('silver') !== -1) return 'silver';
+    if (t.indexOf('masters') !== -1) return 'masters';
+    return '';
+  }
+
+  function renderTierFilters() {
+    var container = $('#tierFilters');
+    if (!container) return;
+    container.innerHTML = COLLECTION_TIERS
+      .map(function (t) {
+        var label = t === 'All' ? 'All Editions' : t;
+        return '<button class="tier-btn ' + (tierFilter === t ? 'active' : '') + '" data-tier-filter="' + escapeHtml(t) + '">' + escapeHtml(label) + '</button>';
+      })
+      .join('');
+
+    $$('[data-tier-filter]').forEach(function (b) {
+      b.onclick = function () {
+        tierFilter = b.getAttribute('data-tier-filter');
+        renderTierFilters();
+        renderArt();
+      };
+    });
+  }
+
   function formatPrice(val) {
     if (siteSettings.hide_all_prices) return 'Price on Request';
     if (!val || /price on request/i.test(String(val).trim())) return 'Price on Request';
@@ -282,6 +314,7 @@
     var q = query.toLowerCase().trim();
     return artworks.filter(function (a) {
       if (!matchCategoryFilter(a.category, filter)) return false;
+      if (tierFilter !== 'All' && a.collection_tier !== tierFilter) return false;
       if (!q) return true;
       var haystack = [
         a.title,
@@ -289,6 +322,7 @@
         a.source_title,
         a.artist,
         a.category,
+        a.collection_tier,
         a.medium,
         a.support,
         a.framed_description,
@@ -320,10 +354,14 @@
         var frameSnippet = a.framed_description || a.frame_type || 'Custom Archival Frame';
         var title = escapeHtml(a.title);
         var displayPrice = formatPrice(a.price);
+        var tierBadgeHtml = a.collection_tier
+          ? '    <span class="tier-badge ' + getTierClass(a.collection_tier) + '">' + escapeHtml(a.collection_tier) + '</span>'
+          : '';
         return [
           '<article class="art-card">',
           '  <div class="image-wrap" data-open="' + a.id + '">',
           '    <img loading="lazy" src="' + escapeHtml(a.image) + '" alt="' + title + ' by ' + escapeHtml(a.artist) + '">',
+          tierBadgeHtml,
           '    <button class="save-btn ' + (isSaved ? 'saved' : '') + '" data-save="' + a.id + '" aria-label="Shortlist ' + title + '">',
           '      ' + (isSaved ? '♥' : '♡'),
           '    </button>',
@@ -384,6 +422,7 @@
     var formatted = formatPrice(a.price);
     var priceDisplay = formatted === 'Price on Request' ? 'Price on Request' : formatted + ' (Bespoke Frame Included)';
     var panelRow = (a.panel_count && a.panel_count > 1) ? '<div><span>PANEL COUNT</span><b>' + a.panel_count + ' Panels</b></div>' : '';
+    var tierRow = a.collection_tier ? '<div><span>COLLECTION</span><b>' + escapeHtml(a.collection_tier) + '</b></div>' : '';
     var framedDimRow = a.framed_dimensions ? '<div><span>FRAMED DIMENSIONS</span><b>' + escapeHtml(a.framed_dimensions) + '</b></div>' : '';
 
     $('#modalContent').innerHTML = [
@@ -397,6 +436,7 @@
       '    <h2>' + title + '</h2>',
       '    <p class="lead">' + escapeHtml(a.description) + '</p>',
       '    <div class="details">',
+      tierRow,
       '      <div><span>MEDIUM & SUPPORT</span><b>' + escapeHtml(a.medium) + '</b></div>',
       (a.dimensions ? '<div><span>ARTWORK DIMENSIONS</span><b>' + escapeHtml(a.dimensions) + '</b></div>' : ''),
       '      <div><span>ORIENTATION</span><b>' + escapeHtml(a.orientation || 'Standard') + '</b></div>',
@@ -826,6 +866,7 @@
     initHeroSlideshow();
     initAdvisorySlideshow();
     renderFilters();
+    renderTierFilters();
     renderArt();
     renderMuse();
     renderCount();

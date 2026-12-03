@@ -214,7 +214,12 @@
     if (!copy.slug && copy.title) {
       copy.slug = copy.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     }
-    copy.is_ai_generated = copy.is_ai_generated === true;
+    if (copy.hasOwnProperty('is_ai_generated')) {
+      copy.is_ai_generated = copy.is_ai_generated === true;
+    }
+    if (copy.hasOwnProperty('collection_tier')) {
+      copy.collection_tier = copy.collection_tier ? String(copy.collection_tier).trim() : null;
+    }
     if (copy.display_order !== undefined && copy.display_order !== null) {
       var ord = parseInt(copy.display_order, 10);
       copy.display_order = isNaN(ord) ? null : ord;
@@ -601,13 +606,41 @@
     });
   }
 
+  var COLLECTION_TIERS = ['Rivani Diamond', 'Rivani Gold', 'Rivani Silver', 'Rivani Masters'];
+
+  function getTierClass(tier) {
+    if (!tier) return '';
+    var t = tier.toLowerCase();
+    if (t.indexOf('diamond') !== -1) return 'diamond';
+    if (t.indexOf('gold') !== -1) return 'gold';
+    if (t.indexOf('silver') !== -1) return 'silver';
+    if (t.indexOf('masters') !== -1) return 'masters';
+    return '';
+  }
+
+  function updateArtworkTier(id, tierValue) {
+    var val = tierValue ? String(tierValue).trim() : null;
+    api('/api/artworks/' + id, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ collection_tier: val })
+    }).then(function (data) {
+      state.artworks = sortArtworksByOrder(data.artworks || state.artworks);
+      renderCollection();
+      showToast(val ? ('Marked as ' + val) : 'Collection tier cleared.');
+    }).catch(function (err) {
+      showToast('Failed to update tier: ' + err.message, true);
+    });
+  }
+
   // ---------- COLLECTION TAB ----------
   function renderCollection() {
     var q = ($('#colSearch').value || '').toLowerCase().trim();
     var catFilter = $('#colCategoryFilter').value;
     var statusFilter = $('#colStatusFilter').value;
     var aiFilter = $('#colAiFilter') ? $('#colAiFilter').value : 'all';
-    var canReorder = !q && catFilter === 'All' && statusFilter === 'all' && aiFilter === 'all';
+    var tierFilter = $('#colTierFilter') ? $('#colTierFilter').value : 'all';
+    var canReorder = !q && catFilter === 'All' && statusFilter === 'all' && aiFilter === 'all' && tierFilter === 'all';
 
     var hintEl = $('#orderHintText');
     if (hintEl) {
@@ -621,9 +654,11 @@
       if (statusFilter !== 'all' && st !== statusFilter) return false;
       if (aiFilter === 'ai' && !a.is_ai_generated) return false;
       if (aiFilter === 'original' && a.is_ai_generated) return false;
+      if (tierFilter === 'unassigned' && a.collection_tier) return false;
+      if (tierFilter !== 'all' && tierFilter !== 'unassigned' && a.collection_tier !== tierFilter) return false;
       if (catFilter !== 'All' && !matchCategoryFilter(a.category, catFilter) && a.category !== catFilter) return false;
       if (!q) return true;
-      var hay = [a.id, a.title, a.artist, a.category, a.medium, a.dimensions, a.price].filter(Boolean).join(' ').toLowerCase();
+      var hay = [a.id, a.title, a.artist, a.category, a.collection_tier, a.medium, a.dimensions, a.price].filter(Boolean).join(' ').toLowerCase();
       return hay.indexOf(q) !== -1;
     });
 
@@ -653,18 +688,27 @@
         ].join('');
       }
 
+      var tierVal = a.collection_tier || '';
+      var tierOpts = '<option value="">Tier: Unassigned</option>' + COLLECTION_TIERS.map(function (t) {
+        return '<option value="' + escapeHtml(t) + '" ' + (tierVal === t ? 'selected' : '') + '>' + escapeHtml(t) + '</option>';
+      }).join('');
+
       return [
         '<article class="col-card" ' + (canReorder ? 'draggable="true" data-col-idx="' + idx + '"' : '') + '>',
         '  <div class="col-card-img" data-edit-id="' + a.id + '">',
         '    <img loading="lazy" src="' + escapeHtml(formatImgUrl(a.image)) + '" alt="' + escapeHtml(a.title) + '" />',
         '    <span class="status-pill ' + escapeHtml(st) + '">' + escapeHtml(st) + '</span>',
         (isAi ? '    <span class="ai-pill">AI Image</span>' : ''),
+        (tierVal ? '    <span class="tier-pill ' + getTierClass(tierVal) + '">' + escapeHtml(tierVal.replace(/^Rivani\s+/i, '')) + '</span>' : ''),
         '    <span class="id-pill">#' + a.id + '</span>',
         '  </div>',
         '  <div class="col-card-body">',
         '    <div class="col-card-cat">' + escapeHtml(a.category) + '</div>',
         '    <h3 class="col-card-title">' + escapeHtml(a.title) + '</h3>',
         '    <div class="col-card-sub">' + escapeHtml(a.dimensions || '') + ' · <strong>' + escapeHtml(a.price || '') + '</strong></div>',
+        '    <div class="col-tier-row">',
+        '      <select class="col-tier-select" data-col-tier-id="' + a.id + '" aria-label="Rivani Collection Tier">' + tierOpts + '</select>',
+        '    </div>',
         orderControlsHtml,
         '    <div class="col-card-actions">',
         '      <button type="button" class="btn btn-dark btn-sm" data-edit-id="' + a.id + '">Edit Posting</button>',
@@ -685,6 +729,14 @@
       btn.onclick = function (e) {
         e.stopPropagation();
         deleteArtwork(+btn.getAttribute('data-delete-id'));
+      };
+    });
+
+    $$('[data-col-tier-id]').forEach(function (sel) {
+      sel.onclick = function (e) { e.stopPropagation(); };
+      sel.onchange = function (e) {
+        e.stopPropagation();
+        updateArtworkTier(+sel.getAttribute('data-col-tier-id'), sel.value);
       };
     });
 
@@ -746,6 +798,7 @@
     setPanelCountValue(1);
     $('#fStatus').value = 'published';
     if ($('#fIsAi')) $('#fIsAi').value = 'false';
+    if ($('#fCollectionTier')) $('#fCollectionTier').value = '';
     $('#fMuseEnabled').checked = false;
     $('#museImageSelectWrap').style.display = 'none';
 
@@ -773,6 +826,7 @@
 
     $('#fStatus').value = a.status || 'published';
     if ($('#fIsAi')) $('#fIsAi').value = a.is_ai_generated ? 'true' : 'false';
+    if ($('#fCollectionTier')) $('#fCollectionTier').value = a.collection_tier || '';
     $('#fPrice').value = a.price || '';
     $('#fHeightCm').value = a.height_cm || '';
     $('#fWidthCm').value = a.width_cm || '';
@@ -1076,6 +1130,7 @@
       orientation: getSelectFieldValue(getFieldConfig('fOrientation')) || 'Portrait',
       status: status,
       is_ai_generated: $('#fIsAi') ? ($('#fIsAi').value === 'true') : false,
+      collection_tier: $('#fCollectionTier') ? ($('#fCollectionTier').value || null) : null,
       medium: getSelectFieldValue(getFieldConfig('fMedium')) || 'Oil on canvas',
       support: getSelectFieldValue(getFieldConfig('fSupport')),
       price: finalPrice,
@@ -1378,6 +1433,7 @@
     $('#colCategoryFilter').addEventListener('change', renderCollection);
     $('#colStatusFilter').addEventListener('change', renderCollection);
     if ($('#colAiFilter')) $('#colAiFilter').addEventListener('change', renderCollection);
+    if ($('#colTierFilter')) $('#colTierFilter').addEventListener('change', renderCollection);
 
     if ($('#toggleHideAiBtn')) {
       $('#toggleHideAiBtn').onclick = function () {

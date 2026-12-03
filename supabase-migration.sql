@@ -3,15 +3,17 @@
 -- Run this in your Supabase SQL Editor (Dashboard -> SQL Editor -> New Query)
 -- ==============================================================================
 
--- 1. Add AI-generated flag and display_order to artworks table
+-- 1. Add AI-generated flag, display_order, and collection_tier to artworks table
 ALTER TABLE public.artworks ADD COLUMN IF NOT EXISTS is_ai_generated BOOLEAN DEFAULT false;
 ALTER TABLE public.artworks ADD COLUMN IF NOT EXISTS display_order INTEGER;
+ALTER TABLE public.artworks ADD COLUMN IF NOT EXISTS collection_tier TEXT;
 
 -- Initialize display_order for existing artworks
 UPDATE public.artworks SET display_order = id WHERE display_order IS NULL;
 
 CREATE INDEX IF NOT EXISTS idx_artworks_display_order ON public.artworks (display_order);
 CREATE INDEX IF NOT EXISTS idx_artworks_is_ai ON public.artworks (is_ai_generated);
+CREATE INDEX IF NOT EXISTS idx_artworks_collection_tier ON public.artworks (collection_tier);
 
 -- 2. Create site_settings table for global website controls
 CREATE TABLE IF NOT EXISTS public.site_settings (

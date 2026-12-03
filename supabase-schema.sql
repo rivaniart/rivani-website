@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS public.artworks (
     slug TEXT,
     is_ai_generated BOOLEAN DEFAULT false,
     display_order INTEGER,
+    collection_tier TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -53,6 +54,7 @@ CREATE INDEX IF NOT EXISTS idx_artworks_category ON public.artworks (category);
 CREATE INDEX IF NOT EXISTS idx_artworks_slug ON public.artworks (slug);
 CREATE INDEX IF NOT EXISTS idx_artworks_display_order ON public.artworks (display_order);
 CREATE INDEX IF NOT EXISTS idx_artworks_is_ai ON public.artworks (is_ai_generated);
+CREATE INDEX IF NOT EXISTS idx_artworks_collection_tier ON public.artworks (collection_tier);
 
 -- 1b. Create site_settings table for global storefront visibility controls
 CREATE TABLE IF NOT EXISTS public.site_settings (

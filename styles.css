@@ -406,6 +406,54 @@ button, input, textarea {
   color: var(--ink);
 }
 
+.tier-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: -18px 0 32px;
+}
+.tier-btn {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.tier-btn:hover:not(.active) {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.tier-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.tier-badge {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(18, 17, 15, 0.82);
+  backdrop-filter: blur(4px);
+  z-index: 2;
+}
+.tier-badge.diamond { background: rgba(29, 78, 107, 0.9); }
+.tier-badge.gold { background: rgba(140, 106, 31, 0.9); }
+.tier-badge.silver { background: rgba(92, 99, 106, 0.9); }
+.tier-badge.masters { background: rgba(59, 28, 50, 0.9); }
+
 .search-inline {
   margin-left: auto;
   display: flex;

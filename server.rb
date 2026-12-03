@@ -214,6 +214,8 @@ def normalize_artwork(body, existing = nil, artworks = [])
   description = (body.key?('description') ? body['description'] : base['description']).to_s.strip
   notes = (body.key?('notes') ? body['notes'] : base['notes']).to_s.strip
   is_ai_generated = body.key?('is_ai_generated') ? (body['is_ai_generated'] == true) : (base['is_ai_generated'] == true)
+  collection_tier = (body.key?('collection_tier') ? body['collection_tier'] : base['collection_tier']).to_s.strip
+  collection_tier = nil if collection_tier.empty?
   display_order = if body.key?('display_order') && !body['display_order'].nil?
                     body['display_order'].to_i
                   elsif !base['display_order'].nil?
@@ -260,6 +262,7 @@ def normalize_artwork(body, existing = nil, artworks = [])
     'notes' => notes,
     'slug' => slug,
     'is_ai_generated' => is_ai_generated,
+    'collection_tier' => collection_tier,
     'display_order' => display_order,
     'updated_at' => Time.now.utc.iso8601
   }
