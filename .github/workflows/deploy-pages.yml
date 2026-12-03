@@ -26,11 +26,10 @@ jobs:
 
       - name: Assemble public storefront only (exclude /admin and server files)
         run: |
-          mkdir -p _site/data _site/assets _site/newvoices
+          mkdir -p _site/data _site/assets
           cp index.html styles.css app.js manifest.json final.mp3 _site/
           cp data/artworks.js data/artworks.json data/muse.js data/supabase-config.js data/settings.js _site/data/
           cp -R assets/* _site/assets/
-          cp -R newvoices/* _site/newvoices/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
