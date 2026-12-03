@@ -1,175 +1,1588 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>New Voices by Rivani — Emerging &amp; Young Artists</title>
-  <meta name="description" content="New Voices by Rivani Fine Art — fresh, original works from emerging and young Indian artists." />
-  <link rel="stylesheet" href="./newvoices.css?v=10.0" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rivani Fine Art — New Voices (Vol. 01)</title>
+  <!-- Google Fonts: Instrument Serif, JetBrains Mono, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F6F4EF',
+            surface: '#EFECE6',
+            ink: '#141413',
+            slate: '#5C5B57',
+            hairline: '#DCD8CE',
+            vermilion: '#D9381E',
+          },
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            sans: ['"Inter"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Strict Architectural Monograph Overrides: 0px Radius, Zero Drop Shadows */
+    *, *::before, *::after {
+      border-radius: 0px !important;
+      box-shadow: none !important;
+    }
+
+    body {
+      background-color: #F6F4EF;
+      color: #141413;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Linen Paper Grain Texture Overlay */
+    .linen-grain {
+      background-image: radial-gradient(rgba(20, 20, 19, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F6F4EF;
+      border-left: 1px solid #DCD8CE;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #141413;
+    }
+
+    /* Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 1px;
+      background: #141413;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      background: #D9381E;
+      border: 1px solid #141413;
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      background: #D9381E;
+      border: 1px solid #141413;
+      cursor: pointer;
+    }
+
+    /* Waveform bar animation */
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+    .bar-playing {
+      animation: eqPulse 0.9s ease-in-out infinite;
+    }
+
+    /* Gallery Frame & Studio Masking Tape */
+    .museum-frame {
+      border: 8px solid #1A1918;
+      padding: 12px;
+      background: #FAF9F6;
+      outline: 1px solid #DCD8CE;
+    }
+    .studio-wall-bg {
+      background-color: #E7E3DA;
+      background-image:
+        linear-gradient(90deg, rgba(20,20,19,0.03) 1px, transparent 1px),
+        linear-gradient(rgba(20,20,19,0.03) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .masking-tape {
+      background-color: rgba(235, 224, 198, 0.88);
+      border-left: 1px dashed rgba(20,20,19,0.18);
+      border-right: 1px dashed rgba(20,20,19,0.18);
+    }
+  </style>
 </head>
-<body>
-  <header class="nv-header">
-    <a href="./" class="nv-brand">
-      <span class="nv-dot"></span>
-      <span>NEW VOICES <em>by Rivani</em></span>
-    </a>
-    <nav class="nv-nav">
-      <a href="#works">WORKS</a>
-      <a href="#manifesto">ABOUT</a>
-      <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener">ARTIST OPEN CALL ↗</a>
-      <a href="/" id="nvMainSiteLink" class="nv-pill-link">RIVANI MAIN ↗</a>
-    </nav>
+<body class="linen-grain selection:bg-ink selection:text-canvas">
+
+  <!-- 1. STICKY MINIMAL HAIRLINE HEADER -->
+  <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm border-b border-hairline">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-baseline gap-3">
+        <a href="https://rivaniart.co/" class="font-serif text-2xl sm:text-3xl tracking-tight text-ink leading-none hover:text-vermilion transition-colors">
+          RIVANI FINE ART
+        </a>
+        <span class="hidden md:inline-block font-mono text-[11px] uppercase tracking-[0.08em] text-slate">
+          / NEW VOICES — VOL. 01
+        </span>
+      </div>
+
+      <!-- Center Architectural Navigation -->
+      <nav class="hidden lg:flex items-center gap-7 font-mono text-[11px] uppercase tracking-[0.08em]">
+        <a href="#exhibition" class="py-1 border-b border-transparent hover:border-ink transition-colors">
+          Exhibition (<span id="nav-exhibition-count">06</span>)
+        </a>
+        <a href="#manifesto" class="py-1 border-b border-transparent hover:border-ink transition-colors">
+          Manifesto
+        </a>
+        <a href="#scale-calibrator" class="py-1 border-b border-transparent hover:border-ink transition-colors">
+          Wall Scale
+        </a>
+        <button onclick="openArtistModal()" class="py-1 border-b border-transparent hover:border-vermilion hover:text-vermilion transition-colors uppercase">
+          Artist Open Call ↗
+        </button>
+        <a href="https://rivaniart.co/" class="py-1 border-b border-transparent hover:border-ink transition-colors text-slate">
+          Rivani Main ↗
+        </a>
+      </nav>
+
+      <!-- Right Controls: Dual View Switcher & Patron Ledger Bag -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div class="hidden sm:flex items-center border border-hairline bg-surface p-0.5 font-mono text-[10px] tracking-[0.06em]">
+          <button id="nav-btn-wall" onclick="setViewMode('wall')" class="px-2.5 py-1.5 bg-ink text-canvas transition-colors">
+            [ GALLERY WALL ]
+          </button>
+          <button id="nav-btn-index" onclick="setViewMode('index')" class="px-2.5 py-1.5 text-slate hover:text-ink transition-colors">
+            [ ARCHIVAL INDEX ]
+          </button>
+        </div>
+
+        <button onclick="openLedgerDrawer()" class="flex items-center gap-2 border border-ink px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] hover:bg-ink hover:text-canvas transition-colors">
+          <span class="w-2 h-2 bg-vermilion inline-block"></span>
+          <span>PATRON LEDGER (<span id="ledger-count">0</span>)</span>
+        </button>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <section class="nv-hero">
-      <div class="nv-hero-inner">
-        <span class="nv-tag">FRESH PERSPECTIVES · EMERGING ARTISTS</span>
-        <h1>Bold new voices.<br>Minimalist, original, alive.</h1>
-        <p>A dedicated space by Rivani Fine Art spotlighting young and emerging artists — accessible original works, fresh palettes, and direct studio provenance.</p>
-        <div class="nv-hero-actions">
-          <a href="#works" class="nv-btn primary">Explore Works ↓</a>
-          <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="nv-btn outline">Apply as an Artist ↗</a>
+  <!-- 2. ASYMMETRICAL SWISS GRID HERO SECTION -->
+  <section class="border-b border-hairline">
+    <div class="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Left Editorial Column (7 Cols) -->
+      <div class="lg:col-span-7 px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-24 lg:border-r border-hairline flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-3 mb-8">
+            <span class="w-2 h-2 bg-vermilion inline-block"></span>
+            <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-slate">
+              EXHIBITION 01 • DIRECT STUDIO PROVENANCE • MUMBAI / BENGALURU / NEW DELHI
+            </p>
+          </div>
+
+          <h1 class="font-serif text-6xl sm:text-7xl xl:text-[92px] leading-[0.94] tracking-[-0.03em] text-ink mb-8">
+            Collect before <br class="hidden sm:inline" />
+            the <span class="italic font-normal">consensus.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate max-w-xl leading-relaxed mb-10 font-light">
+            First-chapter works from India’s most uncompromising young painters, acquired directly from their studios before the market tells them what to paint.
+          </p>
+
+          <!-- Sharp 0px Rectangular CTAs -->
+          <div class="flex flex-wrap items-center gap-4">
+            <a href="#exhibition" class="bg-ink text-canvas px-7 py-4 font-mono text-xs uppercase tracking-[0.08em] border border-ink hover:bg-vermilion hover:border-vermilion transition-colors">
+              ENTER EXHIBITION ↓
+            </a>
+            <button onclick="openArtistModal()" class="bg-transparent text-ink px-7 py-4 font-mono text-xs uppercase tracking-[0.08em] border border-ink hover:bg-surface transition-colors">
+              SUBMIT STUDIO PORTFOLIO ↗
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Archival Footnote -->
+        <div class="mt-14 pt-6 border-t border-hairline grid grid-cols-3 gap-4 font-mono text-[11px] uppercase tracking-[0.06em] text-slate">
+          <div>
+            <span class="block text-ink font-medium">85% DIRECT</span>
+            <span>TO ARTIST STUDIO</span>
+          </div>
+          <div>
+            <span class="block text-ink font-medium">ARCHIVAL GRADE</span>
+            <span>MUSEUM PROVENANCE</span>
+          </div>
+          <div>
+            <span class="block text-ink font-medium">0% INTEREST</span>
+            <span>3-PART PATRON PLAN</span>
+          </div>
         </div>
       </div>
-    </section>
 
-    <section id="about-newvoices" class="nv-story">
-      <div class="nv-story-head">
-        <span class="nv-tag">WHAT IS NEW VOICES?</span>
-        <h2>Where emerging talent meets thoughtful collectors.</h2>
-        <p class="nv-story-lead">“Great collections don’t only look back at established masters — they listen early to the voices shaping tomorrow.”</p>
-      </div>
-      <div class="nv-pillars">
-        <article class="nv-pillar">
-          <span class="nv-pillar-num">01</span>
-          <h3>The Next Generation</h3>
-          <p>A dedicated stage for young, independent, and rising artists across India experimenting with bold colour, form, and contemporary storytelling.</p>
-        </article>
-        <article class="nv-pillar">
-          <span class="nv-pillar-num">02</span>
-          <h3>Curated by Rivani</h3>
-          <p>Every piece is hand-selected by the Rivani Fine Art curatorial desk for artistic originality, archival materials, and gallery-grade framing.</p>
-        </article>
-        <article class="nv-pillar">
-          <span class="nv-pillar-num">03</span>
-          <h3>Accessible Collecting</h3>
-          <p>Created for both seasoned patrons and first-time collectors — with transparent provenance, personal advisory, and insured pan-India delivery.</p>
-        </article>
-      </div>
-    </section>
+      <!-- Right Lead Artwork Spotlight & Studio Voice Note (5 Cols) -->
+      <div class="lg:col-span-5 px-4 sm:px-8 lg:px-10 py-10 sm:py-14 bg-surface/60 flex flex-col justify-between border-t lg:border-t-0 border-hairline">
+        <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-slate mb-4">
+          <span>LOT 01 / CURATORIAL LEAD</span>
+          <span class="text-ink flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 bg-vermilion inline-block"></span> AVAILABLE
+          </span>
+        </div>
 
-    <section id="works" class="nv-section">
-      <div class="nv-toolbar">
-        <div id="nvFilters" class="nv-filters"></div>
-        <div class="nv-search-wrap">
-          <input type="search" id="nvSearch" placeholder="Search artist, title, medium..." />
-          <span id="nvCount" class="nv-count"></span>
+        <!-- Lead Framed Artwork Container -->
+        <div class="my-auto py-4 flex flex-col items-center">
+          <div id="hero-art-frame" class="cursor-pointer group w-full max-w-[380px] museum-frame transition-transform duration-500 hover:scale-[1.01]">
+            <div id="hero-art-canvas" class="w-full aspect-[4/3] overflow-hidden bg-surface"></div>
+          </div>
+          <div class="w-full max-w-[380px] flex justify-between items-baseline mt-3 font-mono text-[11px] text-slate">
+            <span id="hero-art-artist">AARAV DESHMUKH (MUMBAI)</span>
+            <span id="hero-art-dims">75 × 100 CM</span>
+          </div>
+          <div class="w-full max-w-[380px] flex justify-between items-baseline mt-1">
+            <h2 id="hero-art-title" class="font-serif text-2xl text-ink">Dresden Geometric Horizon</h2>
+            <span id="hero-art-price" class="font-mono text-xs text-ink font-medium">₹38,000</span>
+          </div>
+        </div>
+
+        <!-- Interactive Web Audio API Studio Voice Note Player -->
+        <div class="mt-6 border border-hairline bg-canvas p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-3">
+              <button id="hero-audio-btn" onclick="toggleStudioAudio()" aria-label="Play Studio Voice Note" class="w-9 h-9 border border-ink bg-ink text-canvas flex items-center justify-center hover:bg-vermilion hover:border-vermilion transition-colors font-mono text-xs">
+                ▶
+              </button>
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-[0.08em] text-vermilion">
+                  STUDIO VOICE MEMO • 00:28
+                </p>
+                <p id="hero-audio-artist" class="font-mono text-[11px] text-ink">
+                  Aarav Deshmukh — Recorded in Studio
+                </p>
+              </div>
+            </div>
+            <span id="audio-status-label" class="font-mono text-[10px] uppercase tracking-[0.08em] text-slate">
+              READY
+            </span>
+          </div>
+
+          <!-- Dynamic Waveform Bars -->
+          <div id="waveform-container" class="h-8 flex items-center gap-[3px] px-1 border-y border-hairline/70 py-1.5 mb-3"></div>
+
+          <p id="hero-audio-quote" class="font-serif italic text-lg leading-snug text-ink/90">
+            “I scraped back the cobalt sky four times until the raw terracotta underpainting bled through like late monsoon light on wet concrete.”
+          </p>
         </div>
       </div>
-      <div id="nvGrid" class="nv-grid">
-        <div class="nv-loading">Loading New Voices collection…</div>
-      </div>
-    </section>
 
-    <section id="manifesto" class="nv-manifesto">
-      <div class="nv-manifesto-card">
-        <span class="nv-tag">THE MISSION</span>
-        <h2>Supporting the next wave of contemporary Indian art.</h2>
-        <p>Every piece in New Voices is handpicked for originality, energy, and craft. Are you a young or emerging artist? Submit your portfolio to join the collection.</p>
-        <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="nv-btn primary">Submit Portfolio at opencall.rivaniart.co ↗</a>
-      </div>
-    </section>
-  </main>
-
-  <footer class="nv-footer">
-    <div>
-      <strong>NEW VOICES BY RIVANI</strong>
-      <p>Emerging &amp; Young Artists Collective · Mumbai, India</p>
     </div>
-    <div class="nv-footer-links">
-      <a href="https://rivaniart.co/">Rivani Fine Art (Main)</a>
-      <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener">Artist Enrollment</a>
-      <a href="mailto:inquiry@rivaniart.com">inquiry@rivaniart.com</a>
-      <button type="button" class="nv-legal-link" data-open-legal="privacy">Privacy Policy (DPDPA 2023)</button>
-      <button type="button" class="nv-legal-link" data-open-legal="terms">Terms &amp; Disclosures</button>
-      <button type="button" class="nv-legal-link" data-open-legal="disclaimer">Authenticity &amp; Grievance</button>
+  </section>
+
+  <!-- 3. CURATORIAL MANIFESTO (3-COLUMN HAIRLINE GRID, ZERO BOXES/SHADOWS) -->
+  <section id="manifesto" class="border-b border-hairline bg-canvas">
+    <div class="max-w-[1600px] mx-auto">
+      <div class="px-4 sm:px-8 py-6 border-b border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-slate">
+          SECTION I — THE CURATORIAL THESIS
+        </span>
+        <span class="font-serif italic text-xl text-ink">
+          “Patronage is an act of early belief, not late speculation.”
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3">
+        <!-- Pillar 01 -->
+        <div class="p-6 sm:p-10 border-b md:border-b-0 md:border-r border-hairline flex flex-col justify-between hover:bg-surface/50 transition-colors">
+          <div>
+            <span class="font-mono text-xs text-vermilion tracking-[0.08em] block mb-4">
+              01 / THE UNPROVEN NAME
+            </span>
+            <h3 class="font-serif text-3xl text-ink mb-4 leading-tight">
+              Every master was once an unproven name.
+            </h3>
+            <p class="text-sm text-slate leading-relaxed">
+              We bypass secondary-market hype to acquire works at the exact inflection point where an emerging Indian painter discovers their singular visual language—before institutional consensus inflates access.
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-hairline font-mono text-[10px] uppercase tracking-[0.08em] text-slate">
+            CURATORIAL SELECTION RATE: 4.2% OF SUBMISSIONS
+          </div>
+        </div>
+
+        <!-- Pillar 02 -->
+        <div class="p-6 sm:p-10 border-b md:border-b-0 md:border-r border-hairline flex flex-col justify-between hover:bg-surface/50 transition-colors">
+          <div>
+            <span class="font-mono text-xs text-vermilion tracking-[0.08em] block mb-4">
+              02 / STUDIO TO WALL
+            </span>
+            <h3 class="font-serif text-3xl text-ink mb-4 leading-tight">
+              85% direct artist share. Zero gatekeeping.
+            </h3>
+            <p class="text-sm text-slate leading-relaxed">
+              Traditional galleries take up to half of an emerging artist’s livelihood. Every Rivani acquisition remits 85% directly to the studio, funding raw pigments, stretcher bars, and uninterrupted studio time.
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-hairline font-mono text-[10px] uppercase tracking-[0.08em] text-slate">
+            SIGNED ARCHIVAL PROVENANCE + INSURED CRATING
+          </div>
+        </div>
+
+        <!-- Pillar 03 -->
+        <div class="p-6 sm:p-10 flex flex-col justify-between hover:bg-surface/50 transition-colors">
+          <div>
+            <span class="font-mono text-xs text-vermilion tracking-[0.08em] block mb-4">
+              03 / TRANSPARENT PATRONAGE
+            </span>
+            <h3 class="font-serif text-3xl text-ink mb-4 leading-tight">
+              Direct studio access. Honest provenance.
+            </h3>
+            <p class="text-sm text-slate leading-relaxed">
+              Every work carries verified studio provenance, an optional 3-month 0% collector installment plan, and permanent inscription in the artist’s Patron Ledger.
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-hairline font-mono text-[10px] uppercase tracking-[0.08em] text-slate">
+            5-YEAR ARCHIVAL EXCHANGE GUARANTEE
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. INTERACTIVE EXHIBITION CONTROLS & DUAL-VIEW SYSTEM -->
+  <section id="exhibition" class="border-b border-hairline">
+    <div class="max-w-[1600px] mx-auto">
+
+      <!-- Exhibition Header & Filter Bar -->
+      <div class="px-4 sm:px-8 pt-12 pb-6 border-b border-hairline">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-vermilion block mb-2">
+              CATALOGUE RAISONNÉ • AUTUMN / WINTER
+            </span>
+            <h2 class="font-serif text-4xl sm:text-6xl tracking-tight text-ink">
+              New Voices — Volume 01
+            </h2>
+          </div>
+
+          <!-- Dual View Toggle (Mobile + Desktop) -->
+          <div class="flex items-center gap-2 self-start md:self-end">
+            <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-slate mr-2">VIEW:</span>
+            <button id="view-btn-wall" onclick="setViewMode('wall')" class="px-3.5 py-2 border border-ink bg-ink text-canvas font-mono text-[11px] uppercase tracking-[0.08em] transition-colors">
+              GALLERY WALL
+            </button>
+            <button id="view-btn-index" onclick="setViewMode('index')" class="px-3.5 py-2 border border-hairline bg-canvas text-ink hover:border-ink font-mono text-[11px] uppercase tracking-[0.08em] transition-colors">
+              ARCHIVAL INDEX
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Tabs + Live Search -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pt-4 border-t border-hairline">
+          <!-- Sharp Unboxed Tabs -->
+          <div id="category-tabs" class="flex flex-wrap items-center gap-6 sm:gap-8 font-mono text-xs uppercase tracking-[0.08em]">
+            <button data-cat="ALL" onclick="setCategory('ALL')" class="filter-tab pb-2 border-b-2 border-vermilion text-ink font-medium">
+              ALL
+            </button>
+            <button data-cat="Abstract" onclick="setCategory('Abstract')" class="filter-tab pb-2 border-b-2 border-transparent text-slate hover:text-ink transition-colors">
+              ABSTRACT
+            </button>
+            <button data-cat="Figurative" onclick="setCategory('Figurative')" class="filter-tab pb-2 border-b-2 border-transparent text-slate hover:text-ink transition-colors">
+              FIGURATIVE
+            </button>
+            <button data-cat="Landscape" onclick="setCategory('Landscape')" class="filter-tab pb-2 border-b-2 border-transparent text-slate hover:text-ink transition-colors">
+              LANDSCAPE
+            </button>
+            <button data-cat="Still Life" onclick="setCategory('Still Life')" class="filter-tab pb-2 border-b-2 border-transparent text-slate hover:text-ink transition-colors">
+              STILL LIFE
+            </button>
+            <button data-cat="Works on Paper" onclick="setCategory('Works on Paper')" class="filter-tab pb-2 border-b-2 border-transparent text-slate hover:text-ink transition-colors">
+              WORKS ON PAPER
+            </button>
+          </div>
+
+          <!-- Minimal Underlined Search + Installment Toggle -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+            <label class="flex items-center gap-2 cursor-pointer font-mono text-[11px] uppercase tracking-[0.06em] text-slate hover:text-ink">
+              <input type="checkbox" id="global-installment-toggle" onchange="renderExhibition()" class="accent-vermilion w-3.5 h-3.5 border border-ink">
+              <span>SHOW 3-MO INSTALLMENT</span>
+            </label>
+
+            <div class="relative min-w-[260px]">
+              <input
+                type="text"
+                id="search-input"
+                oninput="renderExhibition()"
+                placeholder="Search artist, title, or medium..."
+                class="w-full bg-transparent border-b border-ink py-1.5 pr-6 font-mono text-xs text-ink placeholder:text-slate/70 focus:outline-none focus:border-vermilion"
+              />
+              <span class="absolute right-0 top-1.5 font-mono text-xs text-slate">⌕</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 1: ASYMMETRICAL GALLERY WALL -->
+      <div id="gallery-wall-view" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12"></div>
+
+      <!-- VIEW 2: ARCHIVAL EXHIBITION INDEX (SORTABLE SWISS LEDGER TABLE) -->
+      <div id="archival-index-view" class="hidden overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-ink bg-surface font-mono text-[11px] uppercase tracking-[0.08em] text-slate">
+              <th class="py-4 px-4 sm:px-6 cursor-pointer hover:text-ink" onclick="sortIndex('id')">CAT # ↕</th>
+              <th class="py-4 px-4">PLATE</th>
+              <th class="py-4 px-4 cursor-pointer hover:text-ink" onclick="sortIndex('title')">WORK TITLE ↕</th>
+              <th class="py-4 px-4 cursor-pointer hover:text-ink" onclick="sortIndex('artist')">ARTIST / STUDIO ↕</th>
+              <th class="py-4 px-4">MEDIUM</th>
+              <th class="py-4 px-4">DIMENSIONS</th>
+              <th class="py-4 px-4">STATUS</th>
+              <th class="py-4 px-4 cursor-pointer hover:text-ink text-right" onclick="sortIndex('priceNum')">VALUATION ↕</th>
+              <th class="py-4 px-4 sm:px-6 text-right">ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="archival-index-tbody" class="divide-y divide-hairline font-sans text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="empty-state" class="hidden py-20 px-6 text-center">
+        <p class="font-serif italic text-3xl text-ink mb-2">No works match your archival query.</p>
+        <p class="font-mono text-xs uppercase tracking-[0.08em] text-slate mb-6">Adjust category filters or clear search terms.</p>
+        <button onclick="resetFilters()" class="border border-ink px-5 py-2.5 font-mono text-xs uppercase tracking-[0.08em] hover:bg-ink hover:text-canvas">
+          RESET CATALOGUE
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 5. INTERACTIVE LIVE WALL SCALE CALIBRATOR SECTION -->
+  <section id="scale-calibrator" class="border-b border-hairline bg-surface/40">
+    <div class="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Left Controls Panel (4 Cols) -->
+      <div class="lg:col-span-4 p-6 sm:p-10 lg:border-r border-hairline flex flex-col justify-between">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-vermilion block mb-2">
+            ARCHITECTURAL PROPORTION TOOL
+          </span>
+          <h2 class="font-serif text-4xl text-ink mb-4">
+            Wall Scale Calibrator
+          </h2>
+          <p class="text-sm text-slate leading-relaxed mb-8">
+            Gauge true spatial presence before acquiring. Select any work from Volume 01 and calibrate your sofa or wall span to verify exact physical proportions.
+          </p>
+
+          <!-- Artwork Selector -->
+          <div class="mb-6">
+            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] text-slate mb-2">
+              01 / SELECT WORK FROM EXHIBITION
+            </label>
+            <select id="calibrator-work-select" onchange="updateCalibrator()" class="w-full bg-canvas border border-ink px-3 py-2.5 font-mono text-xs text-ink focus:outline-none"></select>
+          </div>
+
+          <!-- Sofa / Wall Width Slider -->
+          <div class="mb-6">
+            <div class="flex justify-between font-mono text-[10px] uppercase tracking-[0.08em] mb-2">
+              <span class="text-slate">02 / SOFA BENCHMARK WIDTH</span>
+              <span id="sofa-width-readout" class="text-ink font-medium">220 CM (7.2 FT)</span>
+            </div>
+            <input type="range" id="sofa-width-slider" min="160" max="360" step="10" value="220" oninput="updateCalibrator()">
+            <div class="flex justify-between font-mono text-[9px] text-slate mt-1">
+              <span>160 CM (LOVESEAT)</span>
+              <span>260 CM</span>
+              <span>360 CM (GRAND)</span>
+            </div>
+          </div>
+
+          <!-- Wall Tone Swatches -->
+          <div class="mb-6">
+            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] text-slate mb-2">
+              03 / ARCHITECTURAL WALL FINISH
+            </label>
+            <div class="grid grid-cols-4 gap-2 font-mono text-[10px]">
+              <button onclick="setWallTone('#F6F4EF', '#141413', 'Warm Linen')" class="wall-tone-btn border border-ink p-2 text-center bg-[#F6F4EF] text-[#141413]">LINEN</button>
+              <button onclick="setWallTone('#D6D3CC', '#141413', 'Raw Concrete')" class="wall-tone-btn border border-hairline p-2 text-center bg-[#D6D3CC] text-[#141413]">CONCRETE</button>
+              <button onclick="setWallTone('#FFFFFF', '#141413', 'Gallery White')" class="wall-tone-btn border border-hairline p-2 text-center bg-[#FFFFFF] text-[#141413]">WHITE</button>
+              <button onclick="setWallTone('#3B1D1E', '#F6F4EF', 'Deep Burgundy')" class="wall-tone-btn border border-hairline p-2 text-center bg-[#3B1D1E] text-[#F6F4EF]">BURGUNDY</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mathematical Proportion Readout -->
+        <div class="pt-5 border-t border-hairline font-mono text-[11px] space-y-1.5">
+          <div class="flex justify-between">
+            <span class="text-slate">ARTWORK DIMENSIONS:</span>
+            <span id="cal-art-dims" class="text-ink">75 × 100 CM</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate">SOFA SPAN COVERAGE:</span>
+            <span id="cal-coverage-ratio" class="text-vermilion font-medium">45% (IDEAL GALLERY RATIO)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Live Spatial Room Preview (8 Cols) -->
+      <div id="calibrator-room-stage" class="lg:col-span-8 min-h-[460px] sm:min-h-[540px] p-6 sm:p-12 flex flex-col justify-between transition-colors duration-300 relative overflow-hidden" style="background-color: #F6F4EF; color: #141413;">
+        <div class="flex justify-between items-center font-mono text-[10px] uppercase tracking-[0.08em] opacity-75">
+          <span id="cal-wall-label">WALL FINISH: WARM LINEN (#F6F4EF)</span>
+          <span>CEILING HEIGHT: 305 CM (10 FT)</span>
+        </div>
+
+        <div class="my-auto py-8 flex flex-col items-center justify-end w-full">
+          <div id="cal-painting-wrapper" class="mb-8 transition-all duration-200 border-[6px] border-[#1A1918] p-2 bg-[#FAF9F6]" style="width: 180px;">
+            <div id="cal-painting-art" class="w-full aspect-[4/3] overflow-hidden"></div>
+          </div>
+
+          <div id="cal-sofa-silhouette" class="w-[300px] sm:w-[340px] flex flex-col items-center">
+            <div class="w-full h-14 border border-current/60 bg-current/5 grid grid-cols-3 divide-x divide-current/40">
+              <div></div><div></div><div></div>
+            </div>
+            <div class="w-[104%] h-7 border-x border-b border-current/70 bg-current/10"></div>
+            <div class="w-[92%] flex justify-between">
+              <div class="w-1.5 h-3 bg-current/80"></div>
+              <div class="w-1.5 h-3 bg-current/80"></div>
+            </div>
+            <div class="w-full mt-3 flex items-center gap-2 font-mono text-[10px] opacity-80">
+              <div class="h-[1px] flex-1 bg-current/50"></div>
+              <span id="cal-sofa-line-label">220 CM</span>
+              <div class="h-[1px] flex-1 bg-current/50"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center pt-4 border-t border-current/15">
+          <span id="cal-selected-title" class="font-serif italic text-xl">Dresden Geometric Horizon</span>
+          <button onclick="openCurrentCalibratedModal()" class="border border-current px-4 py-2 font-mono text-[11px] uppercase tracking-[0.08em] hover:bg-ink hover:text-canvas hover:border-ink transition-colors">
+            INSPECT MONOGRAPH →
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 6. FOOTER (ARCHITECTURAL COLOPHON) -->
+  <footer class="bg-canvas text-ink pb-20">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-12 grid grid-cols-1 md:grid-cols-12 gap-8 border-b border-hairline">
+      <div class="md:col-span-5">
+        <p class="font-serif text-3xl mb-3">RIVANI FINE ART — NEW VOICES</p>
+        <p class="text-sm text-slate max-w-sm leading-relaxed mb-6">
+          An independent curatorial platform dedicated to emerging painters across India. Direct studio provenance, transparent valuations, and permanent collector ledgers.
+        </p>
+        <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-slate">
+          MUMBAI • BENGALURU • NEW DELHI
+        </p>
+      </div>
+
+      <div class="md:col-span-4 font-mono text-xs space-y-2.5">
+        <p class="text-[10px] uppercase tracking-[0.08em] text-slate mb-3">EXHIBITION ARCHIVE</p>
+        <div><a href="#exhibition" class="hover:text-vermilion">VOL. 01 — NEW VOICES (CURRENT)</a></div>
+        <div><button onclick="openArtistModal()" class="hover:text-vermilion uppercase">VOL. 02 — ARTIST OPEN CALL</button></div>
+        <div><a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="hover:text-vermilion uppercase">OPENCALL.RIVANIART.CO ↗</a></div>
+        <div><a href="https://rivaniart.co/" class="hover:text-vermilion uppercase">RIVANI FINE ART (MAIN) ↗</a></div>
+        <div><a href="#scale-calibrator" class="hover:text-vermilion">ARCHITECTURAL SCALE TOOL</a></div>
+        <div><button onclick="openLedgerDrawer()" class="hover:text-vermilion uppercase">PATRON PROVENANCE LEDGER</button></div>
+      </div>
+
+      <div class="md:col-span-3 font-mono text-xs">
+        <p class="text-[10px] uppercase tracking-[0.08em] text-slate mb-3">CURATORIAL DESK</p>
+        <p class="mb-2">inquiry@rivaniart.com</p>
+        <p class="mb-3">+91 9820009498</p>
+        <p class="text-slate text-[11px] leading-relaxed mb-4">
+          Private studio viewings arranged in Mumbai, Bengaluru, and New Delhi by appointment.
+        </p>
+        <div class="space-y-1 text-[10px] uppercase tracking-[0.06em]">
+          <div><button onclick="openLegalModal()" class="underline hover:text-vermilion">PRIVACY POLICY (INDIA DPDPA 2023)</button></div>
+          <div><button onclick="openLegalModal()" class="underline hover:text-vermilion">TERMS &amp; E-COMMERCE DISCLOSURES</button></div>
+          <div><button onclick="openLegalModal()" class="underline hover:text-vermilion">AUTHENTICITY &amp; GRIEVANCE OFFICER</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row justify-between items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-slate">
+      <span>© 2026 RIVANI FINE ART. ALL RIGHTS RESERVED.</span>
+      <span>85% DIRECT STUDIO REMUNERATION • ARCHIVAL MONOGRAPH EDITION</span>
     </div>
   </footer>
 
-  <!-- Welcome Email Capture Popup -->
-  <div id="welcomeEmailModal" class="nv-modal" aria-hidden="true">
-    <div class="nv-modal-backdrop" data-welcome-close></div>
-    <div class="nv-modal-card nv-welcome-card" role="dialog" aria-modal="true" aria-labelledby="nvWelcomeTitle">
-      <button type="button" class="nv-modal-close" data-welcome-close aria-label="Close">×</button>
-      <span class="nv-tag">NEW VOICES COLLECTOR CIRCLE</span>
-      <h2 id="nvWelcomeTitle" style="margin: 6px 0 10px; font-size: 28px;">Keep in touch with New Voices.</h2>
-      <p style="color: var(--ink-soft); font-size: 14px; line-height: 1.6; margin: 0 0 20px;">Get early access to fresh drops, young artist spotlights, and studio previews from Rivani Fine Art.</p>
-      <form id="welcomeEmailForm" class="nv-welcome-form">
-        <input type="text" id="welcomeNameInput" placeholder="Your Name (optional)" autocomplete="name" />
-        <input type="email" id="welcomeEmailInput" placeholder="Enter your email address *" required autocomplete="email" />
-        <button type="submit" id="welcomeSubmitBtn" class="nv-btn primary" style="width: 100%;">STAY IN TOUCH</button>
-      </form>
-      <p id="welcomeStatus" style="font-size: 13px; margin: 10px 0 0; min-height: 18px;" aria-live="polite"></p>
-      <button type="button" class="nv-skip-btn" data-welcome-close>Continue to New Voices →</button>
+  <!-- 7. ARTWORK MONOGRAPH DETAIL MODAL -->
+  <div id="artwork-modal" class="fixed inset-0 z-50 hidden bg-ink/70 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
+    <div class="bg-canvas border border-ink w-full max-w-5xl max-h-[94vh] overflow-y-auto grid grid-cols-1 lg:grid-cols-12">
+
+      <div class="lg:col-span-6 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-hairline bg-surface/60 flex flex-col justify-between">
+        <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.08em] text-slate mb-4">
+          <span id="modal-cat-id">CAT. #101</span>
+          <div class="flex border border-ink bg-canvas">
+            <button id="modal-toggle-situ" onclick="setModalView('situ')" class="px-2.5 py-1 bg-ink text-canvas">IN SITU</button>
+            <button id="modal-toggle-studio" onclick="setModalView('studio')" class="px-2.5 py-1 text-ink">IN STUDIO</button>
+          </div>
+        </div>
+
+        <div id="modal-plate-container" class="my-auto py-6 flex items-center justify-center"></div>
+
+        <div class="pt-4 border-t border-hairline flex justify-between items-center font-mono text-[10px] uppercase tracking-[0.08em] text-slate">
+          <span id="modal-view-caption">FRAMED IN ARCHIVAL GALLERY WOOD</span>
+          <button onclick="jumpToCalibratorFromModal()" class="text-ink underline hover:text-vermilion">
+            TEST WALL SCALE ↗
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-start gap-4 mb-4">
+            <div>
+              <p id="modal-artist" class="font-mono text-xs uppercase tracking-[0.08em] text-vermilion mb-1">AARAV DESHMUKH</p>
+              <h2 id="modal-title" class="font-serif text-3xl sm:text-4xl text-ink leading-tight">Artwork Title</h2>
+            </div>
+            <button onclick="closeArtworkModal()" class="border border-ink w-9 h-9 flex items-center justify-center font-mono text-sm hover:bg-ink hover:text-canvas">✕</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 py-4 border-y border-hairline font-mono text-[11px] mb-5">
+            <div>
+              <span class="text-slate block text-[10px]">MEDIUM</span>
+              <span id="modal-medium" class="text-ink">—</span>
+            </div>
+            <div>
+              <span class="text-slate block text-[10px]">DIMENSIONS</span>
+              <span id="modal-dims" class="text-ink">—</span>
+            </div>
+            <div>
+              <span class="text-slate block text-[10px]">FRAMING</span>
+              <span id="modal-framing" class="text-ink">—</span>
+            </div>
+            <div>
+              <span class="text-slate block text-[10px]">STUDIO SHARE</span>
+              <span class="text-ink">85% Direct to Artist</span>
+            </div>
+          </div>
+
+          <div class="mb-6">
+            <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-slate block mb-1.5">
+              CURATORIAL &amp; STUDIO NOTE
+            </span>
+            <p id="modal-studio-note" class="font-serif italic text-xl leading-snug text-ink bg-surface p-4 border-l-2 border-vermilion">“...”</p>
+          </div>
+
+          <div class="border border-hairline p-4 mb-6 bg-canvas">
+            <div class="flex justify-between items-baseline mb-2">
+              <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-slate">VALUATION</span>
+              <span id="modal-price" class="font-mono text-xl font-medium text-ink">₹38,000</span>
+            </div>
+            <div id="modal-installment-row" class="flex justify-between items-center text-xs text-slate pt-2 border-t border-hairline">
+              <span>Or 3-Month Patron Plan (0% APR):</span>
+              <span id="modal-installment" class="font-mono text-ink font-medium">—</span>
+            </div>
+          </div>
+
+          <div class="border border-ink p-4 bg-surface/40 mb-6">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-ink font-medium">✦ ARCHIVAL PATRON LEDGER CERTIFICATE</span>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 bg-ink text-canvas">PROVENANCE</span>
+            </div>
+            <p class="text-xs text-slate leading-relaxed">
+              Includes signed physical provenance dossier, insured pan-India crating, and Rivani’s 5-year archival credit exchange guarantee.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="modal-reserve-btn" onclick="reserveFromModal()" class="flex-1 bg-ink text-canvas py-3.5 px-6 font-mono text-xs uppercase tracking-[0.08em] hover:bg-vermilion transition-colors">
+            ADD TO PATRON LEDGER →
+          </button>
+          <button onclick="closeArtworkModal()" class="border border-ink py-3.5 px-5 font-mono text-xs uppercase tracking-[0.08em] hover:bg-surface">CLOSE</button>
+        </div>
+      </div>
+
     </div>
   </div>
 
-  <!-- Legal & Indian Law Compliance Modal -->
-  <div id="legalModal" class="nv-modal" aria-hidden="true">
-    <div class="nv-modal-backdrop" data-legal-close></div>
-    <div class="nv-modal-card" style="max-width: 680px;" role="dialog" aria-modal="true" aria-labelledby="nvLegalTitle">
-      <button type="button" class="nv-modal-close" data-legal-close aria-label="Close">×</button>
-      <span class="nv-tag">LEGAL &amp; COMPLIANCE (INDIA)</span>
-      <h2 id="nvLegalTitle" style="margin: 4px 0 18px;">Privacy, Terms &amp; Regulatory Disclosures</h2>
-      <div class="nv-legal-sections">
-        <section>
-          <h4>1. Privacy Policy (Digital Personal Data Protection Act, 2023)</h4>
-          <p>Rivani Fine Art (Mumbai, India) acts as the Data Fiduciary for personal information (name, email address, phone number) submitted via New Voices. Your data is used solely to respond to acquisition inquiries, artist open-call communications, and collector updates. Withdraw consent or request deletion anytime at <a href="mailto:inquiry@rivaniart.com">inquiry@rivaniart.com</a>.</p>
-        </section>
-        <section>
-          <h4>2. Terms of Sale &amp; Consumer Protection (E-Commerce) Rules, 2020</h4>
-          <p>All listed prices are in Indian Rupees (INR / ₹) unless marked "Price on Request." Works are sold subject to availability and confirmation, with insured pan-India transit. Due to the bespoke nature of original art and custom framing, sales are final unless damaged in transit (report within 48 hours of delivery with unboxing video/photos).</p>
-        </section>
-        <section>
-          <h4>3. Authenticity, AI Disclosure &amp; Grievance Officer (IT Act, 2000)</h4>
-          <p>Original works carry a Rivani Fine Art Certificate of Authenticity. Any AI-assisted/AI-generated works, if displayed, are tagged accordingly. Digital displays may show slight colour variance.</p>
-          <p><strong>Grievance Officer (India):</strong> Curatorial Desk, Rivani Fine Art, Mumbai, Maharashtra, India · Email: <a href="mailto:inquiry@rivaniart.com">inquiry@rivaniart.com</a> · Phone/WhatsApp: +91 9820009498 (Acknowledged within 48 hours; resolved within 30 days).</p>
-        </section>
+  <!-- 8. PATRON LEDGER SLIDE-OVER DRAWER -->
+  <div id="ledger-drawer" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-[1px] flex justify-end">
+    <div class="bg-canvas border-l border-ink w-full max-w-lg h-full flex flex-col justify-between overflow-y-auto">
+      <div class="p-6 sm:p-8">
+        <div class="flex items-center justify-between pb-5 border-b border-ink mb-6">
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-vermilion block">DIRECT STUDIO ACQUISITION</span>
+            <h2 class="font-serif text-3xl text-ink">Patron Ledger</h2>
+          </div>
+          <button onclick="closeLedgerDrawer()" class="border border-ink w-9 h-9 flex items-center justify-center font-mono text-sm hover:bg-ink hover:text-canvas">✕</button>
+        </div>
+
+        <div id="ledger-items-container" class="space-y-4 mb-8"></div>
+
+        <form id="patron-form" onsubmit="submitPatronInquiry(event)" class="space-y-4 border-t border-hairline pt-6">
+          <p class="font-mono text-[10px] uppercase tracking-[0.08em] text-slate">COLLECTOR REGISTRATION &amp; PROVENANCE INSCRIPTION</p>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">FULL NAME (FOR CERTIFICATE)</label>
+            <input type="text" id="patron-name" required placeholder="e.g. Rohan Mehta" class="w-full bg-transparent border border-ink px-3 py-2 text-sm focus:outline-none focus:border-vermilion">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">EMAIL ADDRESS</label>
+              <input type="email" id="patron-email" required placeholder="rohan@domain.com" class="w-full bg-transparent border border-ink px-3 py-2 text-sm focus:outline-none focus:border-vermilion">
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">DELIVERY CITY</label>
+              <input type="text" id="patron-city" required placeholder="Mumbai / Bengaluru" class="w-full bg-transparent border border-ink px-3 py-2 text-sm focus:outline-none focus:border-vermilion">
+            </div>
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">PREFERRED SETTLEMENT</label>
+            <select id="patron-plan" class="w-full bg-canvas border border-ink px-3 py-2 font-mono text-xs focus:outline-none">
+              <option>Full Studio Transfer (Immediate Crating)</option>
+              <option>3-Month 0% Patron Installment Plan</option>
+              <option>Request Private Video Studio Walkthrough First</option>
+            </select>
+          </div>
+          <button type="submit" id="ledger-submit-btn" class="w-full bg-ink text-canvas py-4 font-mono text-xs uppercase tracking-[0.08em] hover:bg-vermilion transition-colors">
+            LOCK 48-HOUR COLLECTOR HOLD →
+          </button>
+        </form>
+
+        <div id="ledger-confirmation" class="hidden border border-ink bg-surface p-6 mt-6">
+          <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-vermilion block mb-2">✦ 48-HOUR STUDIO HOLD CONFIRMED</span>
+          <h3 class="font-serif text-2xl text-ink mb-2">Your Patron Dossier is Reserved.</h3>
+          <p class="text-xs text-slate leading-relaxed mb-4">Our curatorial desk has logged your reservation and will reach out shortly with provenance confirmation.</p>
+          <button onclick="resetLedgerConfirmation()" class="border border-ink px-4 py-2 font-mono text-[10px] uppercase tracking-[0.08em] hover:bg-ink hover:text-canvas">RETURN TO EXHIBITION</button>
+        </div>
+      </div>
+
+      <div class="p-6 border-t border-hairline bg-surface/50 font-mono text-[10px] text-slate flex justify-between">
+        <span>INSURED FINE ART LOGISTICS</span>
+        <span>14-DAY HOME APPROVAL</span>
       </div>
     </div>
   </div>
 
-  <!-- Cookie & Data Privacy Consent Banner -->
-  <div id="cookieBanner" class="nv-cookie-banner" style="display: none;" role="region" aria-label="Cookie and Privacy Consent">
-    <div class="nv-cookie-text">
-      <strong>Privacy &amp; Cookies (India DPDPA 2023)</strong>
-      <p>We use essential browser storage for your preferences. By clicking "Accept All", you consent to our <button type="button" class="nv-cookie-link" data-open-legal="privacy">Privacy Policy &amp; Terms</button>.</p>
-    </div>
-    <div class="nv-cookie-actions">
-      <button type="button" id="cookieEssentialBtn" class="nv-btn outline" style="padding: 8px 14px; font-size: 12px;">Essential Only</button>
-      <button type="button" id="cookieAcceptBtn" class="nv-btn primary" style="padding: 8px 14px; font-size: 12px;">Accept All</button>
+  <!-- 9. ARTIST OPEN CALL MODAL (VOL. 02 SUBMISSIONS) -->
+  <div id="artist-modal" class="fixed inset-0 z-50 hidden bg-ink/70 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-canvas border border-ink w-full max-w-2xl p-6 sm:p-10">
+      <div class="flex justify-between items-start pb-5 border-b border-ink mb-6">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-vermilion block mb-1">NO SUBMISSION FEES • 85% ARTIST REMUNERATION</span>
+          <h2 class="font-serif text-3xl sm:text-4xl text-ink">Submit Studio Portfolio — Vol. 02</h2>
+        </div>
+        <button onclick="closeArtistModal()" class="border border-ink w-9 h-9 flex items-center justify-center font-mono text-sm hover:bg-ink hover:text-canvas">✕</button>
+      </div>
+
+      <form id="artist-application-form" onsubmit="submitArtistApplication(event)" class="space-y-4">
+        <p class="text-sm text-slate leading-relaxed mb-4">
+          Open to independent painters and works-on-paper artists under 35 practicing anywhere in India. Or apply directly at <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="underline text-ink">opencall.rivaniart.co ↗</a>.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">ARTIST NAME</label>
+            <input type="text" id="app-name" required placeholder="Full Name" class="w-full bg-transparent border border-ink px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion">
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">STUDIO CITY &amp; YEAR OF BIRTH</label>
+            <input type="text" id="app-city" required placeholder="e.g. Vadodara, 1999" class="w-full bg-transparent border border-ink px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">EMAIL / PHONE</label>
+            <input type="text" id="app-contact" required placeholder="artist@studio.in" class="w-full bg-transparent border border-ink px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion">
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">PORTFOLIO DRIVE OR INSTAGRAM URL</label>
+            <input type="url" id="app-url" required placeholder="https://..." class="w-full bg-transparent border border-ink px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion">
+          </div>
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">YOUR STUDIO NOTE: WHAT VISUAL PROBLEM ARE YOU CURRENTLY OBSESSED WITH?</label>
+          <textarea id="app-note" rows="3" required placeholder="Tell us in two honest sentences..." class="w-full bg-transparent border border-ink px-3 py-2 text-sm focus:outline-none focus:border-vermilion"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" onclick="closeArtistModal()" class="border border-ink px-5 py-3 font-mono text-xs uppercase tracking-[0.08em] hover:bg-surface">CANCEL</button>
+          <button type="submit" class="bg-ink text-canvas px-6 py-3 font-mono text-xs uppercase tracking-[0.08em] hover:bg-vermilion transition-colors">TRANSMIT PORTFOLIO DOSSIER →</button>
+        </div>
+      </form>
+
+      <div id="artist-confirmation" class="hidden border border-ink bg-surface p-6 mt-4">
+        <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-vermilion block mb-2">✦ DOSSIER LOGGED IN CURATORIAL QUEUE</span>
+        <h3 class="font-serif text-2xl text-ink mb-2">Thank you for sharing your studio voice.</h3>
+        <p class="text-xs text-slate leading-relaxed mb-4">Our curatorial committee reviews every submission individually without algorithmic filtering. Expect a personal response within 14 days.</p>
+        <button onclick="closeArtistModal()" class="bg-ink text-canvas px-5 py-2.5 font-mono text-[10px] uppercase tracking-[0.08em]">RETURN TO GALLERY</button>
+      </div>
     </div>
   </div>
 
-  <!-- Detail Modal -->
-  <div id="nvModal" class="nv-modal" aria-hidden="true">
-    <div class="nv-modal-backdrop" id="nvModalCloseBg"></div>
-    <div class="nv-modal-card" role="dialog" aria-modal="true">
-      <button type="button" class="nv-modal-close" id="nvModalClose">×</button>
-      <div id="nvModalBody"></div>
+  <!-- 10. WELCOME "KEEP IN TOUCH" EMAIL CAPTURE MODAL -->
+  <div id="welcome-modal" class="fixed inset-0 z-50 hidden bg-ink/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-canvas border border-ink w-full max-w-md p-8 text-center relative">
+      <button onclick="closeWelcomeModal(true)" aria-label="Close" class="border border-ink w-8 h-8 flex items-center justify-center font-mono text-xs absolute top-4 right-4 hover:bg-ink hover:text-canvas">✕</button>
+      <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-vermilion block mb-2">THE RIVANI COLLECTOR CIRCLE</span>
+      <h2 class="font-serif text-3xl text-ink mb-2">Keep in touch with New Voices.</h2>
+      <p class="text-sm text-slate leading-relaxed mb-6">Receive private invitations to new releases, emerging studio spotlights, and curated acquisitions before they go public.</p>
+      <form id="welcome-email-form" onsubmit="submitWelcomeEmail(event)" class="space-y-3 text-left">
+        <input type="text" id="welcome-name" placeholder="Your Name (optional)" class="w-full bg-transparent border border-ink px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion">
+        <input type="email" id="welcome-email" required placeholder="Enter your email address *" class="w-full bg-transparent border border-ink px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion">
+        <button type="submit" id="welcome-submit-btn" class="w-full bg-ink text-canvas py-3 font-mono text-xs uppercase tracking-[0.08em] hover:bg-vermilion transition-colors">
+          STAY IN TOUCH →
+        </button>
+      </form>
+      <p id="welcome-status" class="font-mono text-[11px] mt-3 min-h-[16px]"></p>
+      <button onclick="closeWelcomeModal(true)" class="mt-2 font-mono text-[10px] uppercase tracking-[0.08em] text-slate underline hover:text-ink">
+        Continue to Exhibition →
+      </button>
     </div>
   </div>
 
-  <script>
-    if (window.location.hostname.indexOf('newvoices.') === 0) {
-      var ml = document.getElementById('nvMainSiteLink');
-      if (ml) ml.href = 'https://rivaniart.co/';
-    }
-  </script>
+  <!-- 11. INDIAN LAW COMPLIANCE & DISCLAIMERS MODAL -->
+  <div id="legal-modal" class="fixed inset-0 z-50 hidden bg-ink/70 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-canvas border border-ink w-full max-w-2xl p-6 sm:p-10 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start pb-4 border-b border-ink mb-6">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-vermilion block mb-1">LEGAL &amp; COMPLIANCE (INDIA)</span>
+          <h2 class="font-serif text-3xl text-ink">Privacy, Terms &amp; Regulatory Disclosures</h2>
+        </div>
+        <button onclick="closeLegalModal()" class="border border-ink w-9 h-9 flex items-center justify-center font-mono text-sm hover:bg-ink hover:text-canvas">✕</button>
+      </div>
+      <div class="space-y-5 text-sm text-slate leading-relaxed">
+        <div class="pb-4 border-b border-hairline">
+          <h4 class="font-mono text-xs uppercase tracking-[0.06em] text-ink mb-1.5">1. Privacy Policy (Digital Personal Data Protection Act, 2023)</h4>
+          <p>Rivani Fine Art (Mumbai, India) acts as the Data Fiduciary for personal information (name, email, phone, city) voluntarily submitted via our Keep-in-Touch form, Patron Ledger, or Artist Open Call. Your data is used solely to manage inquiries, provenance certificates, and collector updates. Withdraw consent or request deletion anytime at <a href="mailto:inquiry@rivaniart.com" class="underline text-ink">inquiry@rivaniart.com</a>.</p>
+        </div>
+        <div class="pb-4 border-b border-hairline">
+          <h4 class="font-mono text-xs uppercase tracking-[0.06em] text-ink mb-1.5">2. Terms of Sale &amp; Consumer Protection (E-Commerce) Rules, 2020</h4>
+          <p>All listed prices are in Indian Rupees (INR / ₹) unless marked "Price on Request." Every work is sold subject to availability and final studio confirmation, with insured pan-India transit. Due to the bespoke nature of original fine art and custom framing, sales are final unless damaged in transit (report within 48 hours of delivery with unboxing video/photos).</p>
+        </div>
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-[0.06em] text-ink mb-1.5">3. Authenticity, AI Disclosure &amp; Grievance Redressal (IT Act, 2000)</h4>
+          <p class="mb-2">Original works include a Rivani Fine Art Certificate of Authenticity. Any AI-generated or AI-assisted works, if displayed, are tagged accordingly. Digital displays may show slight colour variance compared to physical pigments.</p>
+          <p><strong class="text-ink">Grievance Officer (India):</strong> Curatorial Desk, Rivani Fine Art, Mumbai, Maharashtra, India · Email: <a href="mailto:inquiry@rivaniart.com" class="underline text-ink">inquiry@rivaniart.com</a> · Phone: +91 9820009498 (Acknowledged within 48 hours; resolved within 30 days).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. MINIMALIST DPDPA PRIVACY NOTICE BAR -->
+  <div id="dpdpa-banner" class="fixed bottom-0 inset-x-0 z-40 bg-canvas border-t border-ink px-4 sm:px-8 py-3.5 hidden">
+    <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <p class="font-mono text-[11px] text-slate leading-relaxed">
+        <span class="text-ink font-medium uppercase">PRIVACY &amp; ARCHIVAL COOKIES (INDIA DPDPA 2023):</span>
+        We use strictly essential local storage to preserve your Patron Ledger selections. <button onclick="openLegalModal()" class="underline text-ink hover:text-vermilion">Read Privacy &amp; Terms</button>.
+      </p>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="dismissPrivacy('essential')" class="border border-ink px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink hover:bg-surface">
+          ESSENTIAL ONLY
+        </button>
+        <button onclick="dismissPrivacy('all')" class="bg-ink text-canvas px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] hover:bg-vermilion transition-colors">
+          ACKNOWLEDGE
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./data/supabase-config.js?v=10.0"></script>
-  <script src="./data/newvoices-artworks.js?v=10.0"></script>
-  <script src="./newvoices.js?v=10.0"></script>
+  <script src="./data/supabase-config.js?v=11.0"></script>
+  <script src="./data/newvoices-artworks.js?v=11.0"></script>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC (WIRED TO SUPABASE + STATIC FALLBACK) -->
+  <script>
+    const ACQUISITION_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzug_SlaVDnXd-pi6uC7LCzgih8sCLhxCcII3UNM9Z0VVGoKLRIHDRK7Phb7fWMmTKi/exec';
+
+    let ARTWORKS = [];
+    let SITE_SETTINGS = { hide_ai_artworks: false, hide_all_prices: false };
+
+    let state = {
+      viewMode: 'wall',
+      category: 'ALL',
+      cardStudioModes: {},
+      ledgerItems: [],
+      activeModalId: null,
+      modalView: 'situ',
+      sortField: 'id',
+      sortAsc: true,
+      isAudioPlaying: false,
+      audioContext: null,
+      audioInterval: null
+    };
+
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function resolveImg(path) {
+      if (!path) return './assets/images/02_Dresden_Geometric_City.png';
+      if (path.indexOf('http') === 0) return path;
+      if (path.indexOf('/') === 0) return '.' + path;
+      return './' + path;
+    }
+
+    function parsePriceNum(art) {
+      if (art.price_inr && Number(art.price_inr) > 0) return Number(art.price_inr);
+      const digits = String(art.price || '').replace(/[^\d]/g, '');
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function formatDisplayPrice(art) {
+      if (SITE_SETTINGS.hide_all_prices) return 'Price on Request';
+      const raw = String(art.price || '').trim();
+      if (!raw || /price on request/i.test(raw)) return 'Price on Request';
+      const n = parsePriceNum(art);
+      if (n > 0) return '₹' + n.toLocaleString('en-IN');
+      return raw.charAt(0) === '₹' ? raw : '₹' + raw;
+    }
+
+    function formatINR(num) {
+      if (SITE_SETTINGS.hide_all_prices || !num || num <= 0) return 'Price on Request';
+      return '₹' + Number(num).toLocaleString('en-IN');
+    }
+
+    function normalizeArtworkRecord(a, idx) {
+      const w = Number(a.width_cm) || 80;
+      const h = Number(a.height_cm) || 100;
+      const isLandscape = w >= h;
+      return Object.assign({}, a, {
+        idStr: 'RVN-' + String(a.id),
+        widthCm: w,
+        heightCm: h,
+        priceNum: parsePriceNum(a),
+        imgUrl: resolveImg(a.image || a.primary_image),
+        colSpan: idx % 3 === 0 ? 'xl:col-span-7' : 'xl:col-span-5',
+        aspectClass: isLandscape ? 'aspect-[4/3]' : 'aspect-[4/5]',
+        studioNote: a.description || a.notes || 'Original studio work presented with archival provenance.'
+      });
+    }
+
+    async function loadArtworksData() {
+      let list = Array.isArray(window.NEWVOICES_ARTWORKS) ? window.NEWVOICES_ARTWORKS : [];
+      if (window.sbClient && typeof window.sbClient.from === 'function') {
+        try {
+          const [artRes, setRes] = await Promise.all([
+            window.sbClient.from('artworks').select('*').order('id', { ascending: true }),
+            window.sbClient.from('site_settings').select('*').eq('id', 1).maybeSingle()
+          ]);
+          if (setRes && setRes.data) {
+            SITE_SETTINGS.hide_ai_artworks = setRes.data.hide_ai_artworks === true;
+            SITE_SETTINGS.hide_all_prices = setRes.data.hide_all_prices === true;
+          }
+          if (artRes && artRes.data) {
+            const nvRows = artRes.data.filter(a => a && a.site_section === 'newvoices');
+            if (nvRows.length > 0) list = nvRows;
+          }
+        } catch (e) {
+          console.warn('Supabase sync fallback to local New Voices dataset:', e);
+        }
+      }
+
+      const visible = list.filter(a => {
+        if (!a) return false;
+        if (a.status === 'draft' || a.status === 'hidden') return false;
+        if (SITE_SETTINGS.hide_ai_artworks && a.is_ai_generated === true) return false;
+        return true;
+      }).sort((a, b) => {
+        const oa = (a.display_order !== null && a.display_order !== undefined) ? Number(a.display_order) : Number(a.id || 0);
+        const ob = (b.display_order !== null && b.display_order !== undefined) ? Number(b.display_order) : Number(b.id || 0);
+        return oa !== ob ? oa - ob : Number(a.id || 0) - Number(b.id || 0);
+      });
+
+      ARTWORKS = visible.map((a, idx) => normalizeArtworkRecord(a, idx));
+      populateAfterLoad();
+    }
+
+    function populateAfterLoad() {
+      const countStr = String(ARTWORKS.length).padStart(2, '0');
+      const navCount = document.getElementById('nav-exhibition-count');
+      if (navCount) navCount.textContent = countStr;
+      const allTab = document.querySelector('[data-cat="ALL"]');
+      if (allTab) allTab.textContent = `ALL (${countStr})`;
+
+      if (ARTWORKS.length > 0) {
+        const lead = ARTWORKS[0];
+        document.getElementById('hero-art-canvas').innerHTML = `<img src="${escapeHtml(lead.imgUrl)}" alt="${escapeHtml(lead.title)}" class="w-full h-full object-cover" />`;
+        document.getElementById('hero-art-frame').onclick = () => openArtworkModal(lead.id);
+        document.getElementById('hero-art-artist').textContent = (lead.artist || 'EMERGING ARTIST').toUpperCase();
+        document.getElementById('hero-art-dims').textContent = `${lead.widthCm} × ${lead.heightCm} CM`;
+        document.getElementById('hero-art-title').textContent = lead.title;
+        document.getElementById('hero-art-price').textContent = formatDisplayPrice(lead);
+        document.getElementById('hero-audio-artist').textContent = `${lead.artist || 'Artist'} — Studio Note`;
+        document.getElementById('hero-audio-quote').textContent = `“${lead.studioNote}”`;
+      }
+
+      const select = document.getElementById('calibrator-work-select');
+      select.innerHTML = '';
+      ARTWORKS.forEach(art => {
+        const opt = document.createElement('option');
+        opt.value = art.id;
+        opt.textContent = `${art.idStr} — ${art.title} (${art.widthCm}×${art.heightCm} cm)`;
+        select.appendChild(opt);
+      });
+
+      renderExhibition();
+      updateCalibrator();
+      updateLedgerUI();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildWaveform();
+      loadArtworksData();
+      initComplianceAndWelcome();
+    });
+
+    // =========================================================================
+    // STUDIO VOICE NOTE SYNTHESIZER
+    // =========================================================================
+    function buildWaveform() {
+      const container = document.getElementById('waveform-container');
+      const heights = [30, 55, 40, 85, 65, 95, 45, 70, 100, 60, 35, 80, 90, 50, 75, 40, 88, 62, 45, 92, 55, 70, 38, 82, 60, 48, 76, 40];
+      container.innerHTML = heights.map((h, i) => `
+        <div class="wave-bar flex-1 bg-ink transition-all duration-200" style="height: ${h}%; animation-delay: ${(i * 0.06).toFixed(2)}s;"></div>
+      `).join('');
+    }
+
+    function toggleStudioAudio() {
+      const btn = document.getElementById('hero-audio-btn');
+      const status = document.getElementById('audio-status-label');
+      const bars = document.querySelectorAll('.wave-bar');
+      if (!state.isAudioPlaying) {
+        state.isAudioPlaying = true;
+        btn.textContent = '❚❚';
+        status.textContent = 'PLAYING STUDIO TAPE...';
+        status.classList.add('text-vermilion');
+        bars.forEach(b => { b.classList.add('bar-playing', 'bg-vermilion'); b.classList.remove('bg-ink'); });
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!state.audioContext) state.audioContext = new AudioCtx();
+          if (state.audioContext.state === 'suspended') state.audioContext.resume();
+          const playCadence = () => {
+            if (!state.isAudioPlaying) return;
+            const osc = state.audioContext.createOscillator();
+            const gain = state.audioContext.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(145 + Math.random() * 65, state.audioContext.currentTime);
+            gain.gain.setValueAtTime(0.001, state.audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.025, state.audioContext.currentTime + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, state.audioContext.currentTime + 0.32);
+            osc.connect(gain); gain.connect(state.audioContext.destination);
+            osc.start(); osc.stop(state.audioContext.currentTime + 0.34);
+          };
+          playCadence();
+          state.audioInterval = setInterval(playCadence, 420);
+        } catch (e) {}
+      } else {
+        state.isAudioPlaying = false;
+        btn.textContent = '▶';
+        status.textContent = 'PAUSED';
+        status.classList.remove('text-vermilion');
+        bars.forEach(b => { b.classList.remove('bar-playing', 'bg-vermilion'); b.classList.add('bg-ink'); });
+        if (state.audioInterval) clearInterval(state.audioInterval);
+      }
+    }
+
+    // =========================================================================
+    // FILTERING, VIEW SWITCHING & EXHIBITION RENDERING
+    // =========================================================================
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const wallView = document.getElementById('gallery-wall-view');
+      const indexView = document.getElementById('archival-index-view');
+      const btnsWall = [document.getElementById('nav-btn-wall'), document.getElementById('view-btn-wall')];
+      const btnsIndex = [document.getElementById('nav-btn-index'), document.getElementById('view-btn-index')];
+
+      if (mode === 'wall') {
+        wallView.classList.remove('hidden'); indexView.classList.add('hidden');
+        btnsWall.forEach(b => { b.classList.add('bg-ink', 'text-canvas'); b.classList.remove('text-slate', 'bg-canvas'); });
+        btnsIndex.forEach(b => { b.classList.remove('bg-ink', 'text-canvas'); b.classList.add('text-slate'); });
+      } else {
+        wallView.classList.add('hidden'); indexView.classList.remove('hidden');
+        btnsIndex.forEach(b => { b.classList.add('bg-ink', 'text-canvas'); b.classList.remove('text-slate', 'bg-canvas'); });
+        btnsWall.forEach(b => { b.classList.remove('bg-ink', 'text-canvas'); b.classList.add('text-slate'); });
+      }
+      renderExhibition();
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        if (tab.dataset.cat === cat) {
+          tab.classList.add('border-vermilion', 'text-ink', 'font-medium');
+          tab.classList.remove('border-transparent', 'text-slate');
+        } else {
+          tab.classList.remove('border-vermilion', 'text-ink', 'font-medium');
+          tab.classList.add('border-transparent', 'text-slate');
+        }
+      });
+      renderExhibition();
+    }
+
+    function resetFilters() {
+      state.category = 'ALL';
+      document.getElementById('search-input').value = '';
+      setCategory('ALL');
+    }
+
+    function getFilteredArtworks() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      return ARTWORKS.filter(art => {
+        const matchesCat = state.category === 'ALL' || (art.category && art.category.toLowerCase().includes(state.category.toLowerCase()));
+        const matchesQuery = !q ||
+          (art.title || '').toLowerCase().includes(q) ||
+          (art.artist || '').toLowerCase().includes(q) ||
+          (art.medium || '').toLowerCase().includes(q) ||
+          (art.category || '').toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+    }
+
+    function toggleCardStudio(event, id) {
+      event.stopPropagation();
+      state.cardStudioModes[id] = !state.cardStudioModes[id];
+      renderExhibition();
+    }
+
+    function renderExhibition() {
+      const list = getFilteredArtworks();
+      const showInstallment = document.getElementById('global-installment-toggle').checked;
+      const wallContainer = document.getElementById('gallery-wall-view');
+      const indexBody = document.getElementById('archival-index-tbody');
+      const emptyState = document.getElementById('empty-state');
+
+      if (list.length === 0) {
+        wallContainer.innerHTML = ''; indexBody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      wallContainer.innerHTML = list.map(art => {
+        const isStudio = !!state.cardStudioModes[art.id];
+        const isReserved = state.ledgerItems.includes(art.id);
+        const priceLabel = formatDisplayPrice(art);
+        const showPlan = showInstallment && !SITE_SETTINGS.hide_all_prices && art.priceNum > 0;
+        const monthly = Math.round(art.priceNum / 3);
+        const isSold = (art.status || '').toLowerCase() === 'sold';
+
+        return `
+          <article class="${art.colSpan} border-b border-r border-hairline p-6 sm:p-10 flex flex-col justify-between bg-canvas hover:bg-surface/40 transition-colors">
+            <div>
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-slate mb-6">
+                <span>${escapeHtml(art.idStr)} • ${escapeHtml(art.category)}</span>
+                <div class="flex border border-ink bg-canvas">
+                  <button onclick="toggleCardStudio(event, ${art.id})" class="px-2 py-1 transition-colors ${!isStudio ? 'bg-ink text-canvas' : 'text-slate hover:text-ink'}">IN SITU</button>
+                  <button onclick="toggleCardStudio(event, ${art.id})" class="px-2 py-1 transition-colors ${isStudio ? 'bg-ink text-canvas' : 'text-slate hover:text-ink'}">IN STUDIO</button>
+                </div>
+              </div>
+
+              <div onclick="openArtworkModal(${art.id})" class="cursor-pointer group w-full py-8 px-4 sm:px-8 mb-6 flex items-center justify-center border border-hairline transition-colors ${isStudio ? 'studio-wall-bg' : 'bg-[#ECE9E1]'}">
+                ${isStudio ? `
+                  <div class="relative w-full max-w-[340px] ${art.aspectClass} border border-ink/30">
+                    <div class="masking-tape w-12 h-3.5 absolute -top-2 -left-3 -rotate-12 z-10"></div>
+                    <div class="masking-tape w-12 h-3.5 absolute -top-2 -right-3 rotate-12 z-10"></div>
+                    <div class="masking-tape w-12 h-3.5 absolute -bottom-2 -left-3 rotate-12 z-10"></div>
+                    <div class="masking-tape w-12 h-3.5 absolute -bottom-2 -right-3 -rotate-12 z-10"></div>
+                    <div class="w-full h-full overflow-hidden">
+                      <img loading="lazy" src="${escapeHtml(art.imgUrl)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover" />
+                    </div>
+                  </div>
+                ` : `
+                  <div class="w-full max-w-[340px] museum-frame transition-transform duration-500 group-hover:scale-[1.015]">
+                    <div class="w-full ${art.aspectClass} overflow-hidden">
+                      <img loading="lazy" src="${escapeHtml(art.imgUrl)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover" />
+                    </div>
+                  </div>
+                `}
+              </div>
+
+              <div class="flex items-baseline justify-between gap-4 mb-1">
+                <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-vermilion">${escapeHtml(art.artist || 'Emerging Artist')}</p>
+                <span class="font-mono text-[10px] uppercase tracking-[0.06em] ${isSold ? 'text-slate' : 'text-ink'}">${isSold ? '○ ACQUIRED' : '● AVAILABLE'}</span>
+              </div>
+
+              <h3 onclick="openArtworkModal(${art.id})" class="cursor-pointer font-serif text-3xl text-ink hover:text-vermilion transition-colors mb-2">${escapeHtml(art.title)}</h3>
+              <p class="font-mono text-[11px] text-slate mb-4">${escapeHtml(art.medium || '')} • ${art.widthCm} × ${art.heightCm} cm</p>
+
+              <div class="border-l border-ink/40 pl-3.5 py-1 mb-6">
+                <span class="font-mono text-[9px] uppercase tracking-[0.08em] text-slate block mb-1">STUDIO NOTE</span>
+                <p class="font-serif italic text-lg leading-snug text-ink/90">“${escapeHtml(art.studioNote)}”</p>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-hairline">
+              <div class="flex items-baseline justify-between mb-4">
+                <div>
+                  <span class="font-mono text-base font-medium text-ink">${escapeHtml(priceLabel)}</span>
+                  <span class="block font-mono text-[10px] text-slate mt-0.5">
+                    ${showPlan ? `OR ${formatINR(monthly)} × 3 MOS (0% INTEREST)` : 'INCL. ARCHIVAL FRAMING & PROVENANCE'}
+                  </span>
+                </div>
+                <button onclick="selectWorkInCalibrator(${art.id})" class="font-mono text-[10px] uppercase tracking-[0.08em] text-slate hover:text-ink underline">CALIBRATE WALL SCALE</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="openArtworkModal(${art.id})" class="border border-ink py-2.5 px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-ink hover:bg-surface transition-colors">MONOGRAPH SHEET</button>
+                <button onclick="toggleLedgerItem(${art.id})" class="py-2.5 px-3 font-mono text-[11px] uppercase tracking-[0.08em] border transition-colors ${isReserved ? 'bg-vermilion border-vermilion text-canvas' : 'bg-ink border-ink text-canvas hover:bg-vermilion hover:border-vermilion'}">
+                  ${isReserved ? '✓ IN LEDGER' : 'RESERVE / INQUIRE'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      const sortedList = [...list].sort((a, b) => {
+        let valA = a[state.sortField];
+        let valB = b[state.sortField];
+        if (typeof valA === 'string') return state.sortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+        return state.sortAsc ? (valA - valB) : (valB - valA);
+      });
+
+      indexBody.innerHTML = sortedList.map(art => {
+        const isReserved = state.ledgerItems.includes(art.id);
+        return `
+          <tr class="hover:bg-surface/70 transition-colors">
+            <td class="py-4 px-4 sm:px-6 font-mono text-xs text-slate">${escapeHtml(art.idStr)}</td>
+            <td class="py-3 px-4">
+              <div onclick="openArtworkModal(${art.id})" class="cursor-pointer w-14 h-11 border border-ink overflow-hidden">
+                <img loading="lazy" src="${escapeHtml(art.imgUrl)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover" />
+              </div>
+            </td>
+            <td class="py-4 px-4"><button onclick="openArtworkModal(${art.id})" class="font-serif text-2xl text-ink hover:text-vermilion text-left">${escapeHtml(art.title)}</button></td>
+            <td class="py-4 px-4 font-mono text-xs"><span class="text-ink block">${escapeHtml(art.artist || 'Emerging Artist')}</span></td>
+            <td class="py-4 px-4 text-xs text-slate max-w-[220px]">${escapeHtml(art.medium || '')}</td>
+            <td class="py-4 px-4 font-mono text-xs whitespace-nowrap">${art.widthCm} × ${art.heightCm} cm</td>
+            <td class="py-4 px-4 font-mono text-[10px] uppercase whitespace-nowrap"><span class="text-ink">● ${escapeHtml((art.status || 'available').toUpperCase())}</span></td>
+            <td class="py-4 px-4 font-mono text-xs font-medium text-right whitespace-nowrap">${escapeHtml(formatDisplayPrice(art))}</td>
+            <td class="py-4 px-4 sm:px-6 text-right whitespace-nowrap">
+              <button onclick="toggleLedgerItem(${art.id})" class="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] border ${isReserved ? 'bg-vermilion border-vermilion text-canvas' : 'border-ink text-ink hover:bg-ink hover:text-canvas'}">
+                ${isReserved ? 'IN LEDGER' : 'RESERVE'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function sortIndex(field) {
+      if (state.sortField === field) state.sortAsc = !state.sortAsc;
+      else { state.sortField = field; state.sortAsc = true; }
+      renderExhibition();
+    }
+
+    // =========================================================================
+    // INTERACTIVE WALL SCALE CALIBRATOR
+    // =========================================================================
+    function selectWorkInCalibrator(id) {
+      document.getElementById('calibrator-work-select').value = id;
+      updateCalibrator();
+      document.getElementById('scale-calibrator').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function updateCalibrator() {
+      if (!ARTWORKS.length) return;
+      const selectedId = Number(document.getElementById('calibrator-work-select').value);
+      const sofaWidthCm = parseInt(document.getElementById('sofa-width-slider').value, 10);
+      const art = ARTWORKS.find(a => a.id === selectedId) || ARTWORKS[0];
+
+      const feet = (sofaWidthCm / 30.48).toFixed(1);
+      document.getElementById('sofa-width-readout').textContent = `${sofaWidthCm} CM (${feet} FT)`;
+      document.getElementById('cal-sofa-line-label').textContent = `${sofaWidthCm} CM`;
+      document.getElementById('cal-art-dims').textContent = `${art.widthCm} × ${art.heightCm} CM`;
+      document.getElementById('cal-selected-title').textContent = `${art.title} by ${art.artist} — ${formatDisplayPrice(art)}`;
+
+      const ratioPercent = Math.round((art.widthCm / sofaWidthCm) * 100);
+      let assessment = 'GALLERY STATEMENT SCALE';
+      if (ratioPercent < 40) assessment = 'INTIMATE ACCENT SCALE';
+      else if (ratioPercent <= 70) assessment = 'IDEAL ARCHITECTURAL RATIO';
+      document.getElementById('cal-coverage-ratio').textContent = `${ratioPercent}% (${assessment})`;
+
+      const sofaPx = window.innerWidth < 640 ? 280 : 340;
+      const scaledPaintingPx = Math.max(75, Math.round((art.widthCm / sofaWidthCm) * sofaPx));
+      const wrapper = document.getElementById('cal-painting-wrapper');
+      const artBox = document.getElementById('cal-painting-art');
+      wrapper.style.width = `${scaledPaintingPx}px`;
+      artBox.className = `w-full ${art.aspectClass} overflow-hidden`;
+      artBox.innerHTML = `<img src="${escapeHtml(art.imgUrl)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover" />`;
+    }
+
+    function setWallTone(bgHex, textHex, labelName) {
+      const stage = document.getElementById('calibrator-room-stage');
+      stage.style.backgroundColor = bgHex;
+      stage.style.color = textHex;
+      document.getElementById('cal-wall-label').textContent = `WALL FINISH: ${labelName.toUpperCase()} (${bgHex})`;
+    }
+
+    function openCurrentCalibratedModal() {
+      const selectedId = Number(document.getElementById('calibrator-work-select').value);
+      openArtworkModal(selectedId);
+    }
+
+    // =========================================================================
+    // ARTWORK MONOGRAPH MODAL
+    // =========================================================================
+    function openArtworkModal(id) {
+      const art = ARTWORKS.find(a => a.id === Number(id));
+      if (!art) return;
+      state.activeModalId = art.id;
+      state.modalView = 'situ';
+
+      document.getElementById('modal-cat-id').textContent = `CAT. ${art.idStr} • ${(art.category || '').toUpperCase()}`;
+      document.getElementById('modal-artist').textContent = `${art.artist || 'Emerging Artist'}`;
+      document.getElementById('modal-title').textContent = art.title;
+      document.getElementById('modal-medium').textContent = art.medium || '—';
+      document.getElementById('modal-dims').textContent = art.dimensions || `${art.widthCm} × ${art.heightCm} cm`;
+      document.getElementById('modal-framing').textContent = art.framed_description || art.frame_type || 'Archival Gallery Frame';
+      document.getElementById('modal-studio-note').textContent = `“${art.studioNote}”`;
+      document.getElementById('modal-price').textContent = formatDisplayPrice(art);
+
+      const instRow = document.getElementById('modal-installment-row');
+      if (SITE_SETTINGS.hide_all_prices || art.priceNum <= 0) {
+        instRow.style.display = 'none';
+      } else {
+        instRow.style.display = 'flex';
+        document.getElementById('modal-installment').textContent = `${formatINR(Math.round(art.priceNum / 3))} × 3 mos`;
+      }
+
+      updateModalPlate();
+      updateModalReserveBtn();
+      document.getElementById('artwork-modal').classList.remove('hidden');
+    }
+
+    function setModalView(view) {
+      state.modalView = view;
+      updateModalPlate();
+    }
+
+    function updateModalPlate() {
+      const art = ARTWORKS.find(a => a.id === state.activeModalId);
+      if (!art) return;
+      const container = document.getElementById('modal-plate-container');
+      const btnSitu = document.getElementById('modal-toggle-situ');
+      const btnStudio = document.getElementById('modal-toggle-studio');
+      const caption = document.getElementById('modal-view-caption');
+
+      if (state.modalView === 'situ') {
+        btnSitu.classList.add('bg-ink', 'text-canvas'); btnStudio.classList.remove('bg-ink', 'text-canvas');
+        caption.textContent = (art.framed_description || 'FRAMED IN ARCHIVAL GALLERY WOOD').toUpperCase();
+        container.innerHTML = `<div class="w-full max-w-[340px] museum-frame"><div class="w-full ${art.aspectClass} overflow-hidden"><img src="${escapeHtml(art.imgUrl)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover" /></div></div>`;
+      } else {
+        btnStudio.classList.add('bg-ink', 'text-canvas'); btnSitu.classList.remove('bg-ink', 'text-canvas');
+        caption.textContent = 'UNFRAMED RAW WORK IN ARTIST STUDIO';
+        container.innerHTML = `
+          <div class="relative w-full max-w-[340px] ${art.aspectClass} border border-ink/40">
+            <div class="masking-tape w-12 h-3.5 absolute -top-2 -left-3 -rotate-12 z-10"></div>
+            <div class="masking-tape w-12 h-3.5 absolute -top-2 -right-3 rotate-12 z-10"></div>
+            <div class="w-full h-full overflow-hidden"><img src="${escapeHtml(art.imgUrl)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover" /></div>
+          </div>`;
+      }
+    }
+
+    function updateModalReserveBtn() {
+      const btn = document.getElementById('modal-reserve-btn');
+      const isReserved = state.ledgerItems.includes(state.activeModalId);
+      btn.textContent = isReserved ? '✓ RESERVED IN PATRON LEDGER' : 'ADD TO PATRON LEDGER →';
+    }
+
+    function reserveFromModal() {
+      if (!state.activeModalId) return;
+      if (!state.ledgerItems.includes(state.activeModalId)) {
+        state.ledgerItems.push(state.activeModalId);
+        updateLedgerUI(); renderExhibition();
+      }
+      closeArtworkModal();
+      openLedgerDrawer();
+    }
+
+    function jumpToCalibratorFromModal() {
+      const id = state.activeModalId;
+      closeArtworkModal();
+      selectWorkInCalibrator(id);
+    }
+
+    function closeArtworkModal() { document.getElementById('artwork-modal').classList.add('hidden'); }
+
+    // =========================================================================
+    // PATRON LEDGER SLIDE-OVER DRAWER
+    // =========================================================================
+    function toggleLedgerItem(id) {
+      const idx = state.ledgerItems.indexOf(id);
+      if (idx === -1) state.ledgerItems.push(id);
+      else state.ledgerItems.splice(idx, 1);
+      updateLedgerUI(); renderExhibition();
+    }
+
+    function updateLedgerUI() {
+      document.getElementById('ledger-count').textContent = state.ledgerItems.length;
+      const container = document.getElementById('ledger-items-container');
+      const form = document.getElementById('patron-form');
+
+      if (state.ledgerItems.length === 0) {
+        container.innerHTML = `
+          <div class="border border-hairline p-6 text-center bg-surface/40">
+            <p class="font-serif italic text-2xl text-ink mb-1">Your Patron Ledger is empty.</p>
+            <p class="font-mono text-[10px] uppercase tracking-[0.08em] text-slate">Select works from Volume 01 to place a 48-hour studio hold.</p>
+          </div>`;
+        form.classList.add('opacity-50', 'pointer-events-none');
+        return;
+      }
+
+      form.classList.remove('opacity-50', 'pointer-events-none');
+      let total = 0;
+      container.innerHTML = state.ledgerItems.map(id => {
+        const art = ARTWORKS.find(a => a.id === id);
+        if (!art) return '';
+        total += art.priceNum;
+        return `
+          <div class="border border-ink p-3.5 flex items-center justify-between gap-3 bg-canvas">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-12 border border-hairline overflow-hidden shrink-0"><img src="${escapeHtml(art.imgUrl)}" alt="" class="w-full h-full object-cover" /></div>
+              <div>
+                <span class="font-mono text-[10px] text-vermilion block">${escapeHtml(art.idStr)} • ${escapeHtml(art.artist)}</span>
+                <h4 class="font-serif text-xl text-ink leading-tight">${escapeHtml(art.title)}</h4>
+                <span class="font-mono text-xs text-slate">${escapeHtml(formatDisplayPrice(art))}</span>
+              </div>
+            </div>
+            <button onclick="toggleLedgerItem(${art.id})" class="font-mono text-xs text-slate hover:text-vermilion px-2">REMOVE</button>
+          </div>`;
+      }).join('') + `
+        <div class="pt-3 border-t border-ink flex justify-between items-baseline font-mono text-xs">
+          <span class="uppercase text-slate">TOTAL STUDIO VALUATION:</span>
+          <span class="text-base font-medium text-ink">${SITE_SETTINGS.hide_all_prices ? 'Price on Request' : formatINR(total)}</span>
+        </div>`;
+    }
+
+    function openLedgerDrawer() { updateLedgerUI(); document.getElementById('ledger-drawer').classList.remove('hidden'); }
+    function closeLedgerDrawer() { document.getElementById('ledger-drawer').classList.add('hidden'); }
+
+    function submitPatronInquiry(e) {
+      e.preventDefault();
+      const name = document.getElementById('patron-name').value.trim();
+      const email = document.getElementById('patron-email').value.trim();
+      const city = document.getElementById('patron-city').value.trim();
+      const plan = document.getElementById('patron-plan').value;
+      const worksSummary = state.ledgerItems.map(id => {
+        const a = ARTWORKS.find(x => x.id === id);
+        return a ? `${a.idStr} ${a.title} (${formatDisplayPrice(a)})` : '';
+      }).filter(Boolean).join(', ');
+
+      const formBody = new URLSearchParams();
+      formBody.append('name', name);
+      formBody.append('email', email);
+      formBody.append('city', city);
+      formBody.append('source', 'New Voices Patron Ledger');
+      formBody.append('works', worksSummary);
+      formBody.append('message', 'Settlement Plan: ' + plan);
+
+      fetch(ACQUISITION_ENDPOINT, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formBody.toString()
+      }).catch(() => {});
+
+      document.getElementById('patron-form').classList.add('hidden');
+      document.getElementById('ledger-confirmation').classList.remove('hidden');
+    }
+
+    function resetLedgerConfirmation() {
+      state.ledgerItems = [];
+      updateLedgerUI(); renderExhibition();
+      document.getElementById('ledger-confirmation').classList.add('hidden');
+      document.getElementById('patron-form').classList.remove('hidden');
+      document.getElementById('patron-form').reset();
+      closeLedgerDrawer();
+    }
+
+    // =========================================================================
+    // ARTIST OPEN CALL, WELCOME POPUP & DPDPA COMPLIANCE
+    // =========================================================================
+    function openArtistModal() {
+      document.getElementById('artist-application-form').classList.remove('hidden');
+      document.getElementById('artist-confirmation').classList.add('hidden');
+      document.getElementById('artist-modal').classList.remove('hidden');
+    }
+    function closeArtistModal() { document.getElementById('artist-modal').classList.add('hidden'); }
+
+    function submitArtistApplication(e) {
+      e.preventDefault();
+      const formBody = new URLSearchParams();
+      formBody.append('name', document.getElementById('app-name').value.trim());
+      formBody.append('city', document.getElementById('app-city').value.trim());
+      formBody.append('email', document.getElementById('app-contact').value.trim());
+      formBody.append('source', 'New Voices Artist Open Call');
+      formBody.append('works', document.getElementById('app-url').value.trim());
+      formBody.append('message', document.getElementById('app-note').value.trim());
+
+      fetch(ACQUISITION_ENDPOINT, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formBody.toString()
+      }).catch(() => {});
+
+      document.getElementById('artist-application-form').classList.add('hidden');
+      document.getElementById('artist-confirmation').classList.remove('hidden');
+      e.target.reset();
+    }
+
+    function openLegalModal() { document.getElementById('legal-modal').classList.remove('hidden'); }
+    function closeLegalModal() { document.getElementById('legal-modal').classList.add('hidden'); }
+
+    function closeWelcomeModal(markDone) {
+      if (markDone) {
+        try { localStorage.setItem('rivaniWelcomeDone', 'true'); } catch (e) {}
+      }
+      document.getElementById('welcome-modal').classList.add('hidden');
+    }
+
+    function submitWelcomeEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById('welcome-email').value.trim();
+      const name = document.getElementById('welcome-name').value.trim() || 'New Voices Subscriber';
+      const btn = document.getElementById('welcome-submit-btn');
+      const statusEl = document.getElementById('welcome-status');
+      if (!email) return;
+      btn.disabled = true; btn.textContent = 'SAVING...';
+
+      const formBody = new URLSearchParams();
+      formBody.append('name', name);
+      formBody.append('email', email);
+      formBody.append('source', 'New Voices Keep-in-Touch Popup');
+      formBody.append('works', 'New Voices Collector Circle');
+      formBody.append('message', 'Subscribed via New Voices Monograph Popup');
+
+      const driveReq = fetch(ACQUISITION_ENDPOINT, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formBody.toString()
+      }).catch(() => {});
+
+      const sbReq = (window.sbClient && typeof window.sbClient.from === 'function')
+        ? window.sbClient.from('newsletter_subscribers').insert([{ email, name, source: 'newvoices_welcome_popup' }]).then(() => {}, () => {})
+        : Promise.resolve();
+
+      Promise.all([driveReq, sbReq]).finally(() => {
+        try { localStorage.setItem('rivaniWelcomeDone', 'true'); } catch (e) {}
+        statusEl.textContent = 'Thank you — you are on the Rivani New Voices list.';
+        btn.textContent = 'SUBSCRIBED ✓';
+        setTimeout(() => closeWelcomeModal(true), 1400);
+      });
+    }
+
+    function dismissPrivacy(level) {
+      try { localStorage.setItem('rivaniCookieConsent', JSON.stringify({ level: level || 'all', at: new Date().toISOString() })); } catch (e) {}
+      document.getElementById('dpdpa-banner').classList.add('hidden');
+    }
+
+    function initComplianceAndWelcome() {
+      let consent = null;
+      try { consent = JSON.parse(localStorage.getItem('rivaniCookieConsent')); } catch (e) {}
+      if (!consent) document.getElementById('dpdpa-banner').classList.remove('hidden');
+
+      let done = false;
+      try { done = JSON.parse(localStorage.getItem('rivaniWelcomeDone') || 'false'); } catch (e) {}
+      if (!done) {
+        setTimeout(() => document.getElementById('welcome-modal').classList.remove('hidden'), 900);
+      }
+    }
+
+    window.addEventListener('resize', updateCalibrator);
+  </script>
 </body>
 </html>
