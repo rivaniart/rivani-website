@@ -92,9 +92,21 @@
   window.RIVANI_ARTWORKS = artworks;
   window.RIVANI_MUSE = muse;
 
+  var hasSupabase = !!(window.sbClient && typeof window.sbClient.from === 'function');
+  var supabaseSynced = !hasSupabase;
+  var fallbackTimer = null;
+
+  function renderSyncedStorefront() {
+    renderTierFilters();
+    renderArt();
+    renderCount();
+    renderMuse();
+    renderShortlist();
+  }
+
   // Live Supabase Sync: Fetch live published artworks & site visibility settings
   function syncFromSupabase() {
-    if (!window.sbClient || typeof window.sbClient.from !== 'function') return;
+    if (!hasSupabase) return;
     var artworksReq = window.sbClient
       .from('artworks')
       .select('*')
@@ -106,8 +118,16 @@
       .maybeSingle()
       .then(function (r) { return r; }, function () { return { data: null }; });
 
+    fallbackTimer = setTimeout(function () {
+      if (!supabaseSynced) {
+        supabaseSynced = true;
+        renderSyncedStorefront();
+      }
+    }, 3000);
+
     Promise.all([artworksReq, settingsReq])
       .then(function (results) {
+        if (fallbackTimer) clearTimeout(fallbackTimer);
         var res = results[0];
         var settingsRes = results[1];
         if (settingsRes && settingsRes.data) {
@@ -119,14 +139,14 @@
         }
         artworks = filterPublicArtworks(rawArtworks);
         window.RIVANI_ARTWORKS = artworks;
-        renderTierFilters();
-        renderArt();
-        renderCount();
-        renderMuse();
-        renderShortlist();
+        supabaseSynced = true;
+        renderSyncedStorefront();
       })
       .catch(function (e) {
+        if (fallbackTimer) clearTimeout(fallbackTimer);
         console.warn('Supabase storefront sync fallback to static dataset:', e);
+        supabaseSynced = true;
+        renderSyncedStorefront();
       });
   }
   syncFromSupabase();
@@ -270,11 +290,11 @@
 
   function getTierClass(tier) {
     if (!tier) return '';
-    var t = tier.toLowerCase();
+    var t = String(tier).toLowerCase();
     if (t.indexOf('diamond') !== -1) return 'diamond';
     if (t.indexOf('gold') !== -1) return 'gold';
     if (t.indexOf('silver') !== -1) return 'silver';
-    if (t.indexOf('masters') !== -1) return 'masters';
+    if (t.indexOf('master') !== -1) return 'masters';
     return '';
   }
 
@@ -872,10 +892,17 @@
     initAdvisorySlideshow();
     renderFilters();
     renderTierFilters();
-    renderArt();
-    renderMuse();
-    renderCount();
-    renderShortlist();
+    if (supabaseSynced) {
+      renderArt();
+      renderMuse();
+      renderCount();
+      renderShortlist();
+    } else {
+      var grid = $('#artGrid');
+      if (grid) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; padding: 60px 0; text-align: center; color: var(--ink-soft); font-family: \'Playfair Display\', serif; font-size: 18px;">Loading curated collection…</div>';
+      }
+    }
 
     var searchInput = $('#searchInput');
     if (searchInput) {
