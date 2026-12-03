@@ -986,6 +986,36 @@ h3 {
   color: var(--ink);
   font-family: inherit;
 }
+.backend-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 10px 14px 4px;
+}
+.switcher-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.05);
+  transition: all 0.18s ease;
+}
+.switcher-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.switcher-btn.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
 
 @media (max-width: 1080px) {
   .studio-shell { grid-template-columns: 1fr; }

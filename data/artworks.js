@@ -41,7 +41,9 @@ window.RIVANI_ARTWORKS = [
     ],
     "notes": "Title and medium proposed from the visible geometric composition; size estimated from proportions.",
     "slug": "warm-geometry-i",
-    "updated_at": "2026-11-25T12:51:20Z"
+    "updated_at": "2026-11-25T12:51:20Z",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 2,
@@ -84,7 +86,9 @@ window.RIVANI_ARTWORKS = [
     ],
     "notes": "Exact title, medium/support, artwork size, frame material and price taken from the supplied close-up card.",
     "slug": "seated-figure-in-ultramarine-rose",
-    "updated_at": "2026-11-25T12:51:09Z"
+    "updated_at": "2026-11-25T12:51:09Z",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 3,
@@ -127,7 +131,9 @@ window.RIVANI_ARTWORKS = [
     ],
     "notes": "Landscape title proposed; size estimated from the painting's horizontal proportions.",
     "slug": "valley-after-rain",
-    "updated_at": "2026-11-25T12:50:53Z"
+    "updated_at": "2026-11-25T12:50:53Z",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 4,
@@ -170,7 +176,9 @@ window.RIVANI_ARTWORKS = [
     ],
     "notes": "",
     "slug": "red-blue-gold-construct",
-    "updated_at": "2026-11-25T12:51:30Z"
+    "updated_at": "2026-11-25T12:51:30Z",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 5,
@@ -211,7 +219,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_5.jpg"
     ],
     "notes": "",
-    "slug": "sacred-cows-on-indigo"
+    "slug": "sacred-cows-on-indigo",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 6,
@@ -252,7 +262,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_6.jpg"
     ],
     "notes": "",
-    "slug": "the-royal-prince-ii"
+    "slug": "the-royal-prince-ii",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 7,
@@ -293,7 +305,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_7.jpg"
     ],
     "notes": "",
-    "slug": "procession-at-sunset"
+    "slug": "procession-at-sunset",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 8,
@@ -334,7 +348,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_8.jpg"
     ],
     "notes": "",
-    "slug": "courtly-procession-panel"
+    "slug": "courtly-procession-panel",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 9,
@@ -375,7 +391,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_9.jpg"
     ],
     "notes": "",
-    "slug": "woman-in-cobalt-sari"
+    "slug": "woman-in-cobalt-sari",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 10,
@@ -418,7 +436,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_23.jpg"
     ],
     "notes": "Artwork dimensions are per sheet; framed size is the overall four-work arrangement.",
-    "slug": "four-studies-of-everyday-life"
+    "slug": "four-studies-of-everyday-life",
+    "collection_tier": "Rivani Silver",
+    "site_section": "main"
   },
   {
     "id": 11,
@@ -461,7 +481,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_22.jpg"
     ],
     "notes": "Repeated artwork; normalized to identical catalogue data across Cards 11, 22.",
-    "slug": "monsoon-garden"
+    "slug": "monsoon-garden",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 12,
@@ -502,7 +524,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_12.jpg"
     ],
     "notes": "",
-    "slug": "breaking-tide"
+    "slug": "breaking-tide",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 13,
@@ -543,7 +567,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_13.jpg"
     ],
     "notes": "",
-    "slug": "garden-in-bloom"
+    "slug": "garden-in-bloom",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 14,
@@ -584,7 +610,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_14.jpg"
     ],
     "notes": "",
-    "slug": "green-valley"
+    "slug": "green-valley",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 15,
@@ -625,7 +653,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_15.jpg"
     ],
     "notes": "",
-    "slug": "golden-figure-mosaic"
+    "slug": "golden-figure-mosaic",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 16,
@@ -666,7 +696,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_16.jpg"
     ],
     "notes": "",
-    "slug": "srinathjee-in-a-flowering-garden"
+    "slug": "srinathjee-in-a-flowering-garden",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 17,
@@ -707,7 +739,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_17.jpg"
     ],
     "notes": "",
-    "slug": "earth-rust-slate"
+    "slug": "earth-rust-slate",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 18,
@@ -748,7 +782,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_18.jpg"
     ],
     "notes": "",
-    "slug": "mountain-pass-at-dawn"
+    "slug": "mountain-pass-at-dawn",
+    "collection_tier": "Rivani Gold",
+    "site_section": "main"
   },
   {
     "id": 19,
@@ -789,7 +825,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_19.jpg"
     ],
     "notes": "",
-    "slug": "tidal-moon"
+    "slug": "tidal-moon",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 20,
@@ -830,7 +868,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_20.jpg"
     ],
     "notes": "Artwork dimensions are per sheet; framed size is the stacked three-work arrangement.",
-    "slug": "coastal-studies-triptych"
+    "slug": "coastal-studies-triptych",
+    "collection_tier": "Rivani Masters",
+    "site_section": "main"
   },
   {
     "id": 21,
@@ -871,7 +911,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_21.jpg"
     ],
     "notes": "Artwork dimensions are per sheet; framed size is the four-work horizontal arrangement.",
-    "slug": "botanical-rhythms-quartet"
+    "slug": "botanical-rhythms-quartet",
+    "collection_tier": "Rivani Gold",
+    "site_section": "main"
   },
   {
     "id": 24,
@@ -912,7 +954,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_24.jpg"
     ],
     "notes": "",
-    "slug": "festival-procession"
+    "slug": "festival-procession",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 25,
@@ -953,7 +997,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_25.jpg"
     ],
     "notes": "Repeated artwork; normalized to identical catalogue data across Cards 25, 31.",
-    "slug": "harbour-in-winter-light"
+    "slug": "harbour-in-winter-light",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 26,
@@ -994,7 +1040,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_26.jpg"
     ],
     "notes": "",
-    "slug": "interlocking-terracotta-indigo"
+    "slug": "interlocking-terracotta-indigo",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 27,
@@ -1035,7 +1083,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_27.jpg"
     ],
     "notes": "",
-    "slug": "indigo-window-with-rust"
+    "slug": "indigo-window-with-rust",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 28,
@@ -1076,7 +1126,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_28.jpg"
     ],
     "notes": "",
-    "slug": "women-at-the-verandah"
+    "slug": "women-at-the-verandah",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 29,
@@ -1117,7 +1169,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_29.jpg"
     ],
     "notes": "",
-    "slug": "palace-courtyard"
+    "slug": "palace-courtyard",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 30,
@@ -1158,7 +1212,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_30.jpg"
     ],
     "notes": "",
-    "slug": "chromatic-gesture"
+    "slug": "chromatic-gesture",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 31,
@@ -1199,7 +1255,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_31.jpg"
     ],
     "notes": "Repeated artwork; normalized to identical catalogue data across Cards 25, 31.",
-    "slug": "harbour-in-winter-light-ii"
+    "slug": "harbour-in-winter-light-ii",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 32,
@@ -1240,7 +1298,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_32.jpg"
     ],
     "notes": "",
-    "slug": "black-sun-red-earth"
+    "slug": "black-sun-red-earth",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 33,
@@ -1281,7 +1341,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_33.jpg"
     ],
     "notes": "",
-    "slug": "clifftop-by-the-sea"
+    "slug": "clifftop-by-the-sea",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 34,
@@ -1324,7 +1386,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_38.jpg"
     ],
     "notes": "Repeated artwork; normalized to identical catalogue data across Cards 34, 38.",
-    "slug": "ganesha-in-ivory-ink"
+    "slug": "ganesha-in-ivory-ink",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 35,
@@ -1365,7 +1429,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_35.jpg"
     ],
     "notes": "",
-    "slug": "woman-in-a-dark-salon"
+    "slug": "woman-in-a-dark-salon",
+    "collection_tier": "Rivani Silver",
+    "site_section": "main"
   },
   {
     "id": 36,
@@ -1406,7 +1472,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_36.jpg"
     ],
     "notes": "",
-    "slug": "sunset-on-the-river"
+    "slug": "sunset-on-the-river",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 37,
@@ -1451,7 +1519,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_43.jpg"
     ],
     "notes": "Repeated artwork; normalized to identical catalogue data across Cards 37, 40, 43.",
-    "slug": "crimson-field-i"
+    "slug": "crimson-field-i",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 39,
@@ -1492,7 +1562,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_39.jpg"
     ],
     "notes": "",
-    "slug": "nocturne-in-gold-black"
+    "slug": "nocturne-in-gold-black",
+    "collection_tier": "Rivani Gold",
+    "site_section": "main"
   },
   {
     "id": 41,
@@ -1537,7 +1609,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_52.jpg"
     ],
     "notes": "Repeated artwork; normalized to identical catalogue data across Cards 41, 44, 52.",
-    "slug": "blessings-iii"
+    "slug": "blessings-iii",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 42,
@@ -1580,7 +1654,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_46.jpg"
     ],
     "notes": "Repeated artwork; normalized to identical catalogue data across Cards 42, 46.",
-    "slug": "american-diner-experience"
+    "slug": "american-diner-experience",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 45,
@@ -1623,7 +1699,9 @@ window.RIVANI_ARTWORKS = [
     ],
     "notes": "",
     "slug": "seated-woman-in-burgundy",
-    "updated_at": "2026-11-25T13:00:33Z"
+    "updated_at": "2026-11-25T13:00:33Z",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 47,
@@ -1664,7 +1742,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_47.jpg"
     ],
     "notes": "",
-    "slug": "goddess-fury"
+    "slug": "goddess-fury",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 48,
@@ -1705,7 +1785,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_48.jpg"
     ],
     "notes": "",
-    "slug": "yashoda-krishna"
+    "slug": "yashoda-krishna",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 49,
@@ -1746,7 +1828,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_49.jpg"
     ],
     "notes": "",
-    "slug": "meadow-under-blue-sky"
+    "slug": "meadow-under-blue-sky",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 50,
@@ -1787,7 +1871,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_50.jpg"
     ],
     "notes": "",
-    "slug": "crimson-passage"
+    "slug": "crimson-passage",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 51,
@@ -1828,7 +1914,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_51.jpg"
     ],
     "notes": "",
-    "slug": "smoke-moss-ash-abstract"
+    "slug": "smoke-moss-ash-abstract",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 53,
@@ -1869,7 +1957,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_53.jpg"
     ],
     "notes": "",
-    "slug": "coastal-village-in-pale-blue"
+    "slug": "coastal-village-in-pale-blue",
+    "collection_tier": "Rivani Diamond",
+    "site_section": "main"
   },
   {
     "id": 54,
@@ -1910,7 +2000,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_54.jpg"
     ],
     "notes": "Recognizable as the Vermeer composition; dimensions use the original painting's scale rather than the oversized room mock-up.",
-    "slug": "vermeer-inspired-girl"
+    "slug": "vermeer-inspired-girl",
+    "collection_tier": "Rivani Masters",
+    "site_section": "main"
   },
   {
     "id": 55,
@@ -1951,7 +2043,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_55.jpg"
     ],
     "notes": "",
-    "slug": "abstract-cityscape"
+    "slug": "abstract-cityscape",
+    "collection_tier": "Rivani Masters",
+    "site_section": "main"
   },
   {
     "id": 56,
@@ -1992,7 +2086,9 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_56.jpg"
     ],
     "notes": "",
-    "slug": "lilac-garden"
+    "slug": "lilac-garden",
+    "collection_tier": "Rivani Silver",
+    "site_section": "main"
   },
   {
     "id": 57,
@@ -2033,6 +2129,8 @@ window.RIVANI_ARTWORKS = [
       "assets/images/image_57.jpg"
     ],
     "notes": "",
-    "slug": "blue-green-garden-study"
+    "slug": "blue-green-garden-study",
+    "collection_tier": "Rivani Masters",
+    "site_section": "main"
   }
 ];

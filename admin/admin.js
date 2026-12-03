@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  var SITE_SECTION = window.RIVANI_SITE_SECTION || 'main';
+
   var FILTER_BUCKETS = [
     'Abstract',
     'Figurative',
@@ -244,11 +246,18 @@
     if (window.RivaniBackend && window.RivaniBackend.isSupabase()) {
       var sb = window.RivaniBackend.getClient();
 
+      function filterBySection(list) {
+        return (list || []).filter(function (a) {
+          if (SITE_SECTION === 'newvoices') return a.site_section === 'newvoices';
+          return !a.site_section || a.site_section === 'main';
+        });
+      }
+
       // Artworks endpoints
       if (url === '/api/artworks' && method === 'GET') {
         return sb.from('artworks').select('*').order('id', { ascending: true }).then(function (res) {
           if (res.error) throw res.error;
-          return { artworks: sortArtworksByOrder(res.data || []) };
+          return { artworks: sortArtworksByOrder(filterBySection(res.data)) };
         });
       }
       if (url === '/api/artworks/reorder' && (method === 'PUT' || method === 'POST')) {
@@ -262,7 +271,7 @@
         })).then(function () {
           return sb.from('artworks').select('*').order('id', { ascending: true }).then(function (all) {
             if (all.error) throw all.error;
-            return { artworks: sortArtworksByOrder(all.data || []) };
+            return { artworks: sortArtworksByOrder(filterBySection(all.data)) };
           });
         });
       }
@@ -292,11 +301,12 @@
       if (url === '/api/artworks' && method === 'POST') {
         var rawBody = JSON.parse(opts.body || '{}');
         var body = sanitizeArtworkForSupabase(rawBody);
+        body.site_section = SITE_SECTION;
         body.updated_at = new Date().toISOString();
         return sb.from('artworks').insert([body]).select().then(function (res) {
           if (res.error) throw res.error;
           return sb.from('artworks').select('*').order('id', { ascending: true }).then(function (all) {
-            return { artwork: res.data[0], artworks: all.data || [] };
+            return { artwork: res.data[0], artworks: sortArtworksByOrder(filterBySection(all.data)) };
           });
         });
       }
@@ -308,7 +318,7 @@
         return sb.from('artworks').update(body).eq('id', id).select().then(function (res) {
           if (res.error) throw res.error;
           return sb.from('artworks').select('*').order('id', { ascending: true }).then(function (all) {
-            return { artwork: res.data ? res.data[0] : body, artworks: all.data || [] };
+            return { artwork: res.data ? res.data[0] : body, artworks: sortArtworksByOrder(filterBySection(all.data)) };
           });
         });
       }
@@ -317,7 +327,7 @@
         return sb.from('artworks').delete().eq('id', id).then(function (res) {
           if (res.error) throw res.error;
           return sb.from('artworks').select('*').order('id', { ascending: true }).then(function (all) {
-            return { artworks: all.data || [] };
+            return { artworks: sortArtworksByOrder(filterBySection(all.data)) };
           });
         });
       }

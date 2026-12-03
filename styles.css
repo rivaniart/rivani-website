@@ -649,6 +649,157 @@ button, input, textarea {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* Footer Legal Links */
+.footer-legal-links {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.legal-link-btn {
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  padding: 0;
+}
+.legal-link-btn:hover { color: var(--ink); }
+
+/* Welcome Email Capture Modal */
+.welcome-modal-panel {
+  max-width: 460px;
+  padding: 40px 34px 32px;
+  text-align: center;
+}
+.welcome-popup-body h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+  margin: 6px 0 10px;
+}
+.welcome-sub {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin: 0 0 22px;
+}
+.welcome-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.welcome-form input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+  background: #fff;
+  color: var(--ink);
+  box-sizing: border-box;
+}
+.welcome-form input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+.welcome-skip-btn {
+  margin-top: 14px;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+/* Legal Modal */
+.legal-modal-panel {
+  max-width: 680px;
+  padding: 36px 32px;
+}
+.legal-modal-body h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  margin: 4px 0 20px;
+}
+.legal-sections section {
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.legal-sections section:last-child {
+  border-bottom: 0;
+  margin-bottom: 0;
+}
+.legal-sections h4 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+.legal-sections p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin: 0 0 6px;
+}
+
+/* Cookie Banner */
+.cookie-banner {
+  position: fixed;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  max-width: 780px;
+  margin: 0 auto;
+  background: rgba(250, 249, 246, 0.97);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 16px 20px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.cookie-banner-text {
+  flex: 1;
+  min-width: 240px;
+}
+.cookie-banner-text strong {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 4px;
+}
+.cookie-banner-text p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.cookie-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+.cookie-banner-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-cookie {
+  padding: 9px 14px;
+  font-size: 10px;
+}
 .view-link {
   background: none;
   border: 0;

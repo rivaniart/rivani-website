@@ -80,7 +80,8 @@
 
   function filterPublicArtworks(list) {
     return sortArtworksByOrder(list).filter(function (a) {
-      if (!a || a.status === 'draft' || a.status === 'hidden') return false;
+      if (!a || (a.site_section && a.site_section !== 'main')) return false;
+      if (a.status === 'draft' || a.status === 'hidden') return false;
       if (siteSettings.hide_ai_artworks && a.is_ai_generated === true) return false;
       return true;
     });
@@ -1089,6 +1090,127 @@
     window.closeDrawer = closeDrawer;
     window.sendShortlistEmail = sendShortlistEmail;
     window.playChime = playChime;
+
+    initComplianceAndWelcome();
+  }
+
+  function initComplianceAndWelcome() {
+    // 1. Cookie Consent Banner (DPDPA 2023)
+    var cookieBanner = $('#cookieBanner');
+    var consent = storage.get('rivaniCookieConsent', null);
+    if (cookieBanner && !consent) {
+      cookieBanner.style.display = 'flex';
+    }
+    var acceptBtn = $('#cookieAcceptBtn');
+    var essentialBtn = $('#cookieEssentialBtn');
+    if (acceptBtn) {
+      acceptBtn.onclick = function () {
+        storage.set('rivaniCookieConsent', { level: 'all', at: new Date().toISOString() });
+        if (cookieBanner) cookieBanner.style.display = 'none';
+      };
+    }
+    if (essentialBtn) {
+      essentialBtn.onclick = function () {
+        storage.set('rivaniCookieConsent', { level: 'essential', at: new Date().toISOString() });
+        if (cookieBanner) cookieBanner.style.display = 'none';
+      };
+    }
+
+    // 2. Legal & Disclaimers Modal
+    var legalModal = $('#legalModal');
+    $$('[data-open-legal]').forEach(function (btn) {
+      btn.onclick = function () {
+        if (!legalModal) return;
+        legalModal.classList.add('open');
+        legalModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('lock');
+      };
+    });
+    $$('[data-legal-close]').forEach(function (el) {
+      el.onclick = function () {
+        if (!legalModal) return;
+        legalModal.classList.remove('open');
+        legalModal.setAttribute('aria-hidden', 'true');
+        syncBodyLock();
+      };
+    });
+
+    // 3. Welcome "Keep in Touch" Email Capture Popup
+    var welcomeModal = $('#welcomeEmailModal');
+    var alreadyDone = storage.get('rivaniWelcomeDone', false);
+    if (welcomeModal && !alreadyDone) {
+      setTimeout(function () {
+        welcomeModal.classList.add('open');
+        welcomeModal.setAttribute('aria-hidden', 'false');
+      }, 900);
+    }
+
+    function closeWelcome(markDone) {
+      if (markDone) storage.set('rivaniWelcomeDone', true);
+      if (!welcomeModal) return;
+      welcomeModal.classList.remove('open');
+      welcomeModal.setAttribute('aria-hidden', 'true');
+      syncBodyLock();
+    }
+
+    $$('[data-welcome-close]').forEach(function (el) {
+      el.onclick = function () { closeWelcome(true); };
+    });
+
+    var welcomeForm = $('#welcomeEmailForm');
+    if (welcomeForm) {
+      welcomeForm.onsubmit = function (e) {
+        e.preventDefault();
+        var email = readInputVal('#welcomeEmailInput');
+        var name = readInputVal('#welcomeNameInput') || 'Collector Subscriber';
+        var btn = $('#welcomeSubmitBtn');
+        var statusEl = $('#welcomeStatus');
+        if (!email) return;
+
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'SAVING...';
+        }
+
+        // Log to Google Drive Sheet (existing Apps Script endpoint)
+        var formBody = new URLSearchParams();
+        formBody.append('name', name);
+        formBody.append('email', email);
+        formBody.append('phone', '');
+        formBody.append('city', '');
+        formBody.append('source', 'Welcome Keep-in-Touch Popup');
+        formBody.append('works', 'Newsletter / Collector Circle');
+        formBody.append('message', 'Subscribed via Welcome Email Popup');
+
+        var driveReq = fetch(CONFIG.acquisitionEndpoint, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: formBody.toString()
+        }).catch(function () {});
+
+        // Also log to Supabase newsletter_subscribers table if available
+        var sbReq = (window.sbClient && typeof window.sbClient.from === 'function')
+          ? window.sbClient.from('newsletter_subscribers').insert([{
+              email: email,
+              name: name,
+              source: 'welcome_popup'
+            }]).then(function () {}, function () {})
+          : Promise.resolve();
+
+        Promise.all([driveReq, sbReq]).finally(function () {
+          storage.set('rivaniWelcomeDone', true);
+          if (statusEl) {
+            statusEl.style.color = '#195237';
+            statusEl.textContent = 'Thank you — you are on the Rivani Collector List.';
+          }
+          if (btn) {
+            btn.textContent = 'SUBSCRIBED ✓';
+          }
+          setTimeout(function () { closeWelcome(true); }, 1400);
+        });
+      };
+    }
   }
 
   if (document.readyState === 'loading') {

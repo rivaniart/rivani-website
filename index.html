@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf9f6" />
   <meta name="description" content="Rivani Fine Art — curated original art for thoughtful homes and private collections." />
   <title>Rivani Fine Art</title>
-  <link rel="stylesheet" href="styles.css?v=7.0" />
+  <link rel="stylesheet" href="styles.css?v=8.0" />
 </head>
 <body>
 <a class="skip" href="#available">Skip to available works</a>
@@ -232,8 +232,72 @@
     <p><strong>ARTIST ENROLLMENT</strong><br>
     <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="clean-link">Apply for Artist Enrollment (opencall.rivaniart.co) ↗</a></p>
     <p>© 2026 RIVANI FINE ART<br>MUMBAI · INDIA</p>
+    <p class="footer-legal-links">
+      <button type="button" class="text-btn legal-link-btn" data-open-legal="privacy">Privacy Policy (DPDPA 2023)</button> ·
+      <button type="button" class="text-btn legal-link-btn" data-open-legal="terms">Terms &amp; E-Commerce Disclosures</button> ·
+      <button type="button" class="text-btn legal-link-btn" data-open-legal="disclaimer">Authenticity &amp; Grievance</button>
+    </p>
   </div>
 </footer>
+
+<!-- Welcome Email Capture Popup -->
+<div id="welcomeEmailModal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop" data-welcome-close></div>
+  <div class="modal-panel welcome-modal-panel" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <button class="modal-close" data-welcome-close aria-label="Close">×</button>
+    <div class="welcome-popup-body">
+      <p class="eyebrow">THE RIVANI COLLECTOR CIRCLE</p>
+      <h2 id="welcomeTitle">Keep in touch with Rivani.</h2>
+      <p class="welcome-sub">Enter your email to receive private invitations to new collections, studio previews, and curated acquisitions.</p>
+      <form id="welcomeEmailForm" class="welcome-form">
+        <input type="text" id="welcomeNameInput" placeholder="Your Name (optional)" autocomplete="name" />
+        <input type="email" id="welcomeEmailInput" placeholder="Enter your email address *" required autocomplete="email" />
+        <button type="submit" id="welcomeSubmitBtn" class="button dark full">STAY IN TOUCH</button>
+      </form>
+      <p id="welcomeStatus" class="form-status" aria-live="polite"></p>
+      <button type="button" class="text-btn welcome-skip-btn" data-welcome-close>Continue to Gallery →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Legal & Indian Law Compliance Modal -->
+<div id="legalModal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop" data-legal-close></div>
+  <div class="modal-panel legal-modal-panel" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+    <button class="modal-close" data-legal-close aria-label="Close">×</button>
+    <div class="legal-modal-body">
+      <p class="eyebrow">LEGAL &amp; COMPLIANCE (INDIA)</p>
+      <h2 id="legalTitle">Privacy, Terms &amp; Regulatory Disclosures</h2>
+      <div class="legal-sections">
+        <section id="legal-privacy">
+          <h4>1. Privacy Policy (Digital Personal Data Protection Act, 2023)</h4>
+          <p>Rivani Fine Art (Mumbai, India) acts as the Data Fiduciary for personal information (such as your name, email address, phone number, and city) voluntarily submitted via our Keep-in-Touch form or Acquisition Inquiry forms. Your data is used solely to respond to art acquisition inquiries, coordinate viewings/delivery, and send curated collection updates. You may withdraw consent or request deletion of your personal data at any time by emailing <a href="mailto:inquiry@rivaniart.com">inquiry@rivaniart.com</a>.</p>
+        </section>
+        <section id="legal-terms">
+          <h4>2. Terms of Sale &amp; Consumer Protection (E-Commerce) Rules, 2020</h4>
+          <p>All listed prices are in Indian Rupees (INR / ₹) unless marked "Price on Request." Every work is sold subject to availability and final confirmation. Insured pan-India transit is arranged upon acquisition. Due to the bespoke and fragile nature of original fine art and custom framing, sales are final unless an artwork arrives damaged in transit (in which case photographic/video evidence must be shared within 48 hours of delivery).</p>
+        </section>
+        <section id="legal-disclaimer">
+          <h4>3. Authenticity, Colours &amp; Grievance Redressal (IT Act, 2000)</h4>
+          <p>Original works are accompanied by a Rivani Fine Art Certificate of Authenticity. Any AI-generated or AI-assisted works, if displayed, are tagged accordingly. Digital screen displays may show minor tonal variations compared to physical pigments and frames.</p>
+          <p><strong>Grievance Officer (India):</strong> Curatorial Desk, Rivani Fine Art, Mumbai, Maharashtra, India · Email: <a href="mailto:inquiry@rivaniart.com">inquiry@rivaniart.com</a> · Phone/WhatsApp: +91 9820009498. Grievances are acknowledged within 48 hours and resolved within 30 days.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cookie & Data Privacy Consent Banner -->
+<div id="cookieBanner" class="cookie-banner" style="display: none;" role="region" aria-label="Cookie and Privacy Consent">
+  <div class="cookie-banner-text">
+    <strong>Privacy &amp; Cookies (India DPDPA 2023)</strong>
+    <p>We use essential browser storage for your shortlist and inquiry preferences. By clicking "Accept All", you consent to our <button type="button" class="cookie-link" data-open-legal="privacy">Privacy Policy &amp; Terms</button>.</p>
+  </div>
+  <div class="cookie-banner-actions">
+    <button type="button" id="cookieEssentialBtn" class="button light-outline btn-cookie">Essential Only</button>
+    <button type="button" id="cookieAcceptBtn" class="button dark btn-cookie">Accept All</button>
+  </div>
+</div>
 
 <!-- Artwork Detail Modal -->
 <div id="modal" class="modal" aria-hidden="true">
@@ -329,10 +393,10 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data/supabase-config.js?v=7.0"></script>
-<script src="data/settings.js?v=7.0"></script>
-<script src="data/artworks.js?v=7.0"></script>
-<script src="data/muse.js?v=7.0"></script>
-<script src="app.js?v=7.0"></script>
+<script src="data/supabase-config.js?v=8.0"></script>
+<script src="data/settings.js?v=8.0"></script>
+<script src="data/artworks.js?v=8.0"></script>
+<script src="data/muse.js?v=8.0"></script>
+<script src="app.js?v=8.0"></script>
 </body>
 </html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>New Voices by Rivani — Emerging &amp; Young Artists</title>
+  <meta name="description" content="New Voices by Rivani Fine Art — fresh, original works from emerging and young Indian artists." />
+  <link rel="stylesheet" href="./newvoices.css?v=8.0" />
+</head>
+<body>
+  <header class="nv-header">
+    <a href="./" class="nv-brand">
+      <span class="nv-dot"></span>
+      <span>NEW VOICES <em>by Rivani</em></span>
+    </a>
+    <nav class="nv-nav">
+      <a href="#works">WORKS</a>
+      <a href="#manifesto">ABOUT</a>
+      <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener">ARTIST OPEN CALL ↗</a>
+      <a href="/" id="nvMainSiteLink" class="nv-pill-link">RIVANI MAIN ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="nv-hero">
+      <div class="nv-hero-inner">
+        <span class="nv-tag">FRESH PERSPECTIVES · EMERGING ARTISTS</span>
+        <h1>Bold new voices.<br>Minimalist, original, alive.</h1>
+        <p>A dedicated space by Rivani Fine Art spotlighting young and emerging artists — accessible original works, fresh palettes, and direct studio provenance.</p>
+        <div class="nv-hero-actions">
+          <a href="#works" class="nv-btn primary">Explore Works ↓</a>
+          <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="nv-btn outline">Apply as an Artist ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="works" class="nv-section">
+      <div class="nv-toolbar">
+        <div id="nvFilters" class="nv-filters"></div>
+        <div class="nv-search-wrap">
+          <input type="search" id="nvSearch" placeholder="Search artist, title, medium..." />
+          <span id="nvCount" class="nv-count"></span>
+        </div>
+      </div>
+      <div id="nvGrid" class="nv-grid">
+        <div class="nv-loading">Loading New Voices collection…</div>
+      </div>
+    </section>
+
+    <section id="manifesto" class="nv-manifesto">
+      <div class="nv-manifesto-card">
+        <span class="nv-tag">THE MISSION</span>
+        <h2>Supporting the next wave of contemporary Indian art.</h2>
+        <p>Every piece in New Voices is handpicked for originality, energy, and craft. Are you a young or emerging artist? Submit your portfolio to join the collection.</p>
+        <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="nv-btn primary">Submit Portfolio at opencall.rivaniart.co ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="nv-footer">
+    <div>
+      <strong>NEW VOICES BY RIVANI</strong>
+      <p>Emerging &amp; Young Artists Collective · Mumbai, India</p>
+    </div>
+    <div class="nv-footer-links">
+      <a href="/">Rivani Fine Art (Main)</a>
+      <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener">Artist Enrollment</a>
+      <a href="mailto:inquiry@rivaniart.com">inquiry@rivaniart.com</a>
+    </div>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div id="nvModal" class="nv-modal" aria-hidden="true">
+    <div class="nv-modal-backdrop" id="nvModalCloseBg"></div>
+    <div class="nv-modal-card" role="dialog" aria-modal="true">
+      <button type="button" class="nv-modal-close" id="nvModalClose">×</button>
+      <div id="nvModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    if (window.location.hostname.indexOf('newvoices.') === 0) {
+      var ml = document.getElementById('nvMainSiteLink');
+      if (ml) ml.href = 'https://rivaniart.co/';
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://rivaniart.co/data/supabase-config.js?v=8.0"></script>
+  <script src="./newvoices.js?v=8.0"></script>
+</body>
+</html>
