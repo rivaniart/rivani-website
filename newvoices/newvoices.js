@@ -1,6 +1,7 @@
 (function () {
   'use strict';
 
+  var ACQUISITION_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzug_SlaVDnXd-pi6uC7LCzgih8sCLhxCcII3UNM9Z0VVGoKLRIHDRK7Phb7fWMmTKi/exec';
   var artworks = [];
   var settings = { hide_ai_artworks: false, hide_all_prices: false };
   var activeFilter = 'All';
@@ -131,6 +132,8 @@
     $('#nvModalClose').onclick = function () { $('#nvModal').classList.remove('open'); };
     $('#nvModalCloseBg').onclick = function () { $('#nvModal').classList.remove('open'); };
 
+    initComplianceAndWelcome();
+
     if (!window.sbClient) {
       renderGrid();
       return;
@@ -171,6 +174,109 @@
       }
       renderGrid();
     });
+  }
+
+  function initComplianceAndWelcome() {
+    var cookieBanner = $('#cookieBanner');
+    var consent = null;
+    try { consent = JSON.parse(localStorage.getItem('rivaniCookieConsent')); } catch (e) {}
+    if (cookieBanner && !consent) {
+      cookieBanner.style.display = 'flex';
+    }
+    var acceptBtn = $('#cookieAcceptBtn');
+    var essentialBtn = $('#cookieEssentialBtn');
+    if (acceptBtn) {
+      acceptBtn.onclick = function () {
+        try { localStorage.setItem('rivaniCookieConsent', JSON.stringify({ level: 'all', at: new Date().toISOString() })); } catch (e) {}
+        if (cookieBanner) cookieBanner.style.display = 'none';
+      };
+    }
+    if (essentialBtn) {
+      essentialBtn.onclick = function () {
+        try { localStorage.setItem('rivaniCookieConsent', JSON.stringify({ level: 'essential', at: new Date().toISOString() })); } catch (e) {}
+        if (cookieBanner) cookieBanner.style.display = 'none';
+      };
+    }
+
+    var legalModal = $('#legalModal');
+    Array.prototype.slice.call(document.querySelectorAll('[data-open-legal]')).forEach(function (btn) {
+      btn.onclick = function () {
+        if (legalModal) legalModal.classList.add('open');
+      };
+    });
+    Array.prototype.slice.call(document.querySelectorAll('[data-legal-close]')).forEach(function (el) {
+      el.onclick = function () {
+        if (legalModal) legalModal.classList.remove('open');
+      };
+    });
+
+    var welcomeModal = $('#welcomeEmailModal');
+    var alreadyDone = false;
+    try { alreadyDone = JSON.parse(localStorage.getItem('rivaniWelcomeDone') || 'false'); } catch (e) {}
+    if (welcomeModal && !alreadyDone) {
+      setTimeout(function () {
+        welcomeModal.classList.add('open');
+      }, 900);
+    }
+
+    function closeWelcome(markDone) {
+      if (markDone) {
+        try { localStorage.setItem('rivaniWelcomeDone', 'true'); } catch (e) {}
+      }
+      if (welcomeModal) welcomeModal.classList.remove('open');
+    }
+
+    Array.prototype.slice.call(document.querySelectorAll('[data-welcome-close]')).forEach(function (el) {
+      el.onclick = function () { closeWelcome(true); };
+    });
+
+    var welcomeForm = $('#welcomeEmailForm');
+    if (welcomeForm) {
+      welcomeForm.onsubmit = function (e) {
+        e.preventDefault();
+        var email = ($('#welcomeEmailInput') && $('#welcomeEmailInput').value || '').trim();
+        var name = ($('#welcomeNameInput') && $('#welcomeNameInput').value || '').trim() || 'New Voices Subscriber';
+        var btn = $('#welcomeSubmitBtn');
+        var statusEl = $('#welcomeStatus');
+        if (!email) return;
+
+        if (btn) { btn.disabled = true; btn.textContent = 'SAVING...'; }
+
+        var formBody = new URLSearchParams();
+        formBody.append('name', name);
+        formBody.append('email', email);
+        formBody.append('phone', '');
+        formBody.append('city', '');
+        formBody.append('source', 'New Voices Keep-in-Touch Popup');
+        formBody.append('works', 'New Voices Collector Circle');
+        formBody.append('message', 'Subscribed via New Voices Welcome Popup');
+
+        var driveReq = fetch(ACQUISITION_ENDPOINT, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: formBody.toString()
+        }).catch(function () {});
+
+        var sbReq = (window.sbClient && typeof window.sbClient.from === 'function')
+          ? window.sbClient.from('newsletter_subscribers').insert([{
+              email: email,
+              name: name,
+              source: 'newvoices_welcome_popup'
+            }]).then(function () {}, function () {})
+          : Promise.resolve();
+
+        Promise.all([driveReq, sbReq]).finally(function () {
+          try { localStorage.setItem('rivaniWelcomeDone', 'true'); } catch (e) {}
+          if (statusEl) {
+            statusEl.style.color = '#2d6a4f';
+            statusEl.textContent = 'Thank you — welcome to New Voices!';
+          }
+          if (btn) btn.textContent = 'SUBSCRIBED ✓';
+          setTimeout(function () { closeWelcome(true); }, 1400);
+        });
+      };
+    }
   }
 
   if (document.readyState === 'loading') {

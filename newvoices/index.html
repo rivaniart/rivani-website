@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>New Voices by Rivani — Emerging &amp; Young Artists</title>
   <meta name="description" content="New Voices by Rivani Fine Art — fresh, original works from emerging and young Indian artists." />
-  <link rel="stylesheet" href="./newvoices.css?v=9.0" />
+  <link rel="stylesheet" href="./newvoices.css?v=10.0" />
 </head>
 <body>
   <header class="nv-header">
@@ -31,6 +31,31 @@
           <a href="#works" class="nv-btn primary">Explore Works ↓</a>
           <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="nv-btn outline">Apply as an Artist ↗</a>
         </div>
+      </div>
+    </section>
+
+    <section id="about-newvoices" class="nv-story">
+      <div class="nv-story-head">
+        <span class="nv-tag">WHAT IS NEW VOICES?</span>
+        <h2>Where emerging talent meets thoughtful collectors.</h2>
+        <p class="nv-story-lead">“Great collections don’t only look back at established masters — they listen early to the voices shaping tomorrow.”</p>
+      </div>
+      <div class="nv-pillars">
+        <article class="nv-pillar">
+          <span class="nv-pillar-num">01</span>
+          <h3>The Next Generation</h3>
+          <p>A dedicated stage for young, independent, and rising artists across India experimenting with bold colour, form, and contemporary storytelling.</p>
+        </article>
+        <article class="nv-pillar">
+          <span class="nv-pillar-num">02</span>
+          <h3>Curated by Rivani</h3>
+          <p>Every piece is hand-selected by the Rivani Fine Art curatorial desk for artistic originality, archival materials, and gallery-grade framing.</p>
+        </article>
+        <article class="nv-pillar">
+          <span class="nv-pillar-num">03</span>
+          <h3>Accessible Collecting</h3>
+          <p>Created for both seasoned patrons and first-time collectors — with transparent provenance, personal advisory, and insured pan-India delivery.</p>
+        </article>
       </div>
     </section>
 
@@ -63,11 +88,69 @@
       <p>Emerging &amp; Young Artists Collective · Mumbai, India</p>
     </div>
     <div class="nv-footer-links">
-      <a href="/">Rivani Fine Art (Main)</a>
+      <a href="https://rivaniart.co/">Rivani Fine Art (Main)</a>
       <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener">Artist Enrollment</a>
       <a href="mailto:inquiry@rivaniart.com">inquiry@rivaniart.com</a>
+      <button type="button" class="nv-legal-link" data-open-legal="privacy">Privacy Policy (DPDPA 2023)</button>
+      <button type="button" class="nv-legal-link" data-open-legal="terms">Terms &amp; Disclosures</button>
+      <button type="button" class="nv-legal-link" data-open-legal="disclaimer">Authenticity &amp; Grievance</button>
     </div>
   </footer>
+
+  <!-- Welcome Email Capture Popup -->
+  <div id="welcomeEmailModal" class="nv-modal" aria-hidden="true">
+    <div class="nv-modal-backdrop" data-welcome-close></div>
+    <div class="nv-modal-card nv-welcome-card" role="dialog" aria-modal="true" aria-labelledby="nvWelcomeTitle">
+      <button type="button" class="nv-modal-close" data-welcome-close aria-label="Close">×</button>
+      <span class="nv-tag">NEW VOICES COLLECTOR CIRCLE</span>
+      <h2 id="nvWelcomeTitle" style="margin: 6px 0 10px; font-size: 28px;">Keep in touch with New Voices.</h2>
+      <p style="color: var(--ink-soft); font-size: 14px; line-height: 1.6; margin: 0 0 20px;">Get early access to fresh drops, young artist spotlights, and studio previews from Rivani Fine Art.</p>
+      <form id="welcomeEmailForm" class="nv-welcome-form">
+        <input type="text" id="welcomeNameInput" placeholder="Your Name (optional)" autocomplete="name" />
+        <input type="email" id="welcomeEmailInput" placeholder="Enter your email address *" required autocomplete="email" />
+        <button type="submit" id="welcomeSubmitBtn" class="nv-btn primary" style="width: 100%;">STAY IN TOUCH</button>
+      </form>
+      <p id="welcomeStatus" style="font-size: 13px; margin: 10px 0 0; min-height: 18px;" aria-live="polite"></p>
+      <button type="button" class="nv-skip-btn" data-welcome-close>Continue to New Voices →</button>
+    </div>
+  </div>
+
+  <!-- Legal & Indian Law Compliance Modal -->
+  <div id="legalModal" class="nv-modal" aria-hidden="true">
+    <div class="nv-modal-backdrop" data-legal-close></div>
+    <div class="nv-modal-card" style="max-width: 680px;" role="dialog" aria-modal="true" aria-labelledby="nvLegalTitle">
+      <button type="button" class="nv-modal-close" data-legal-close aria-label="Close">×</button>
+      <span class="nv-tag">LEGAL &amp; COMPLIANCE (INDIA)</span>
+      <h2 id="nvLegalTitle" style="margin: 4px 0 18px;">Privacy, Terms &amp; Regulatory Disclosures</h2>
+      <div class="nv-legal-sections">
+        <section>
+          <h4>1. Privacy Policy (Digital Personal Data Protection Act, 2023)</h4>
+          <p>Rivani Fine Art (Mumbai, India) acts as the Data Fiduciary for personal information (name, email address, phone number) submitted via New Voices. Your data is used solely to respond to acquisition inquiries, artist open-call communications, and collector updates. Withdraw consent or request deletion anytime at <a href="mailto:inquiry@rivaniart.com">inquiry@rivaniart.com</a>.</p>
+        </section>
+        <section>
+          <h4>2. Terms of Sale &amp; Consumer Protection (E-Commerce) Rules, 2020</h4>
+          <p>All listed prices are in Indian Rupees (INR / ₹) unless marked "Price on Request." Works are sold subject to availability and confirmation, with insured pan-India transit. Due to the bespoke nature of original art and custom framing, sales are final unless damaged in transit (report within 48 hours of delivery with unboxing video/photos).</p>
+        </section>
+        <section>
+          <h4>3. Authenticity, AI Disclosure &amp; Grievance Officer (IT Act, 2000)</h4>
+          <p>Original works carry a Rivani Fine Art Certificate of Authenticity. Any AI-assisted/AI-generated works, if displayed, are tagged accordingly. Digital displays may show slight colour variance.</p>
+          <p><strong>Grievance Officer (India):</strong> Curatorial Desk, Rivani Fine Art, Mumbai, Maharashtra, India · Email: <a href="mailto:inquiry@rivaniart.com">inquiry@rivaniart.com</a> · Phone/WhatsApp: +91 9820009498 (Acknowledged within 48 hours; resolved within 30 days).</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cookie & Data Privacy Consent Banner -->
+  <div id="cookieBanner" class="nv-cookie-banner" style="display: none;" role="region" aria-label="Cookie and Privacy Consent">
+    <div class="nv-cookie-text">
+      <strong>Privacy &amp; Cookies (India DPDPA 2023)</strong>
+      <p>We use essential browser storage for your preferences. By clicking "Accept All", you consent to our <button type="button" class="nv-cookie-link" data-open-legal="privacy">Privacy Policy &amp; Terms</button>.</p>
+    </div>
+    <div class="nv-cookie-actions">
+      <button type="button" id="cookieEssentialBtn" class="nv-btn outline" style="padding: 8px 14px; font-size: 12px;">Essential Only</button>
+      <button type="button" id="cookieAcceptBtn" class="nv-btn primary" style="padding: 8px 14px; font-size: 12px;">Accept All</button>
+    </div>
+  </div>
 
   <!-- Detail Modal -->
   <div id="nvModal" class="nv-modal" aria-hidden="true">
@@ -85,8 +168,8 @@
     }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./data/supabase-config.js?v=9.0"></script>
-  <script src="./data/newvoices-artworks.js?v=9.0"></script>
-  <script src="./newvoices.js?v=9.0"></script>
+  <script src="./data/supabase-config.js?v=10.0"></script>
+  <script src="./data/newvoices-artworks.js?v=10.0"></script>
+  <script src="./newvoices.js?v=10.0"></script>
 </body>
 </html>
