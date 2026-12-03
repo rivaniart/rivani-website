@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p _site/data _site/assets
           cp index.html styles.css app.js manifest.json final.mp3 _site/
-          cp data/artworks.js data/artworks.json data/muse.js _site/data/
+          cp data/artworks.js data/artworks.json data/muse.js data/supabase-config.js data/settings.js _site/data/
           cp -R assets/* _site/assets/
 
       - name: Setup Pages
