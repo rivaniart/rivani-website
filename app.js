@@ -278,6 +278,14 @@
     return '';
   }
 
+  function renderTierDot(tier) {
+    if (!tier) return '';
+    var cls = getTierClass(tier);
+    if (!cls) return '';
+    var label = tier + ' Category';
+    return '<span class="tier-dot ' + cls + '" data-tooltip="' + escapeHtml(label) + '" aria-label="' + escapeHtml(label) + '" tabindex="0"></span>';
+  }
+
   function renderTierFilters() {
     var container = $('#tierFilters');
     if (!container) return;
@@ -354,14 +362,11 @@
         var frameSnippet = a.framed_description || a.frame_type || 'Custom Archival Frame';
         var title = escapeHtml(a.title);
         var displayPrice = formatPrice(a.price);
-        var tierBadgeHtml = a.collection_tier
-          ? '    <span class="tier-badge ' + getTierClass(a.collection_tier) + '">' + escapeHtml(a.collection_tier) + '</span>'
-          : '';
+        var tierDotHtml = renderTierDot(a.collection_tier);
         return [
           '<article class="art-card">',
           '  <div class="image-wrap" data-open="' + a.id + '">',
           '    <img loading="lazy" src="' + escapeHtml(a.image) + '" alt="' + title + ' by ' + escapeHtml(a.artist) + '">',
-          tierBadgeHtml,
           '    <button class="save-btn ' + (isSaved ? 'saved' : '') + '" data-save="' + a.id + '" aria-label="Shortlist ' + title + '">',
           '      ' + (isSaved ? '♥' : '♡'),
           '    </button>',
@@ -374,7 +379,7 @@
           '    <h3>' + title + '</h3>',
           '    <div class="specs">' + escapeHtml(a.medium) + ' · ' + escapeHtml(frameSnippet) + '</div>',
           '    <div class="price-row">',
-          '      <div class="price">' + escapeHtml(displayPrice) + '</div>',
+          '      <div class="price"><span>' + escapeHtml(displayPrice) + '</span>' + tierDotHtml + '</div>',
           '      <button class="view-link" data-open="' + a.id + '">VIEW DETAILS →</button>',
           '    </div>',
           '  </div>',
@@ -443,7 +448,7 @@
       panelRow,
       '      <div><span>FRAMING</span><b>' + escapeHtml(a.framed_description || a.frame_type || 'Custom Museum Frame') + '</b></div>',
       framedDimRow,
-      '      <div><span>PRICE</span><b>' + escapeHtml(priceDisplay) + '</b></div>',
+      '      <div><span>PRICE</span><b style="display:inline-flex;align-items:center;gap:8px;"><span>' + escapeHtml(priceDisplay) + '</span>' + renderTierDot(a.collection_tier) + '</b></div>',
       '      <div><span>AVAILABILITY</span><b>' + (a.status === 'sold' ? 'Acquired / Private Collection' : 'Available for Immediate Acquisition') + '</b></div>',
       '      <div><span>AUTHENTICITY</span><b>Registered Provenance & Certificate</b></div>',
       '    </div>',
