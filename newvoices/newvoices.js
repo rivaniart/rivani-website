@@ -16,10 +16,10 @@
   }
 
   function formatImg(path) {
-    if (!path) return 'https://rivaniart.co/assets/images/image_1.jpg';
+    if (!path) return './assets/images/02_Dresden_Geometric_City.png';
     if (path.indexOf('http') === 0) return path;
-    if (path.indexOf('/') === 0) return 'https://rivaniart.co' + path;
-    return 'https://rivaniart.co/' + path;
+    if (path.indexOf('/') === 0) return '.' + path;
+    return './' + path;
   }
 
   function formatPrice(val) {
@@ -101,7 +101,14 @@
       '    <h2 style="margin:0 0 6px;">' + escapeHtml(a.title) + '</h2>',
       '    <p style="margin:0 0 14px;color:var(--ink-soft);">By <strong>' + escapeHtml(a.artist || 'Emerging Artist') + '</strong></p>',
       '    <p style="line-height:1.6;color:var(--ink-soft);">' + escapeHtml(a.description || '') + '</p>',
-      '    <p style="font-size:13px;"><strong>Medium:</strong> ' + escapeHtml(a.medium || '—') + '<br><strong>Dimensions:</strong> ' + escapeHtml(a.dimensions || '—') + '<br><strong>Price:</strong> ' + escapeHtml(price) + '</p>',
+      '    <p style="font-size:13px;line-height:1.7;">' +
+             '<strong>Medium:</strong> ' + escapeHtml(a.medium || '—') + '<br>' +
+             '<strong>Dimensions:</strong> ' + escapeHtml(a.dimensions || '—') + '<br>' +
+             '<strong>Orientation:</strong> ' + escapeHtml(a.orientation || '—') + '<br>' +
+             '<strong>Framing:</strong> ' + escapeHtml(a.framed_description || a.frame_type || 'Custom Archival Frame') +
+             (a.framed_dimensions ? ' (' + escapeHtml(a.framed_dimensions) + ')' : '') + '<br>' +
+             '<strong>Price:</strong> ' + escapeHtml(price) +
+             '</p>',
       '    <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">',
       '      <a href="https://wa.me/919820009498?text=' + waMsg + '" target="_blank" rel="noopener" class="nv-btn whatsapp">Inquire on WhatsApp</a>',
       '      <a href="mailto:inquiry@rivaniart.com?subject=' + encodeURIComponent('New Voices Inquiry: ' + a.title) + '" class="nv-btn outline">Email Rivani</a>',
@@ -140,8 +147,15 @@
         settings.hide_all_prices = sRes.data.hide_all_prices === true;
       }
       var list = (res && res.data) ? res.data : [];
-      artworks = list.filter(function (a) {
-        if (!a || a.site_section !== 'newvoices') return false;
+      var nvList = list.filter(function (a) {
+        return a && a.site_section === 'newvoices';
+      });
+      // Fall back to static temporary dataset if Supabase hasn't been seeded with newvoices yet
+      if (!nvList.length && Array.isArray(window.NEWVOICES_ARTWORKS)) {
+        nvList = window.NEWVOICES_ARTWORKS;
+      }
+      artworks = nvList.filter(function (a) {
+        if (!a) return false;
         if (a.status === 'draft' || a.status === 'hidden') return false;
         if (settings.hide_ai_artworks && a.is_ai_generated === true) return false;
         return true;
@@ -152,6 +166,9 @@
       });
       renderGrid();
     }).catch(function () {
+      if (Array.isArray(window.NEWVOICES_ARTWORKS)) {
+        artworks = window.NEWVOICES_ARTWORKS;
+      }
       renderGrid();
     });
   }

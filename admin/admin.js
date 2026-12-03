@@ -400,6 +400,7 @@
   function formatImgUrl(path) {
     if (!path) return '/assets/images/image_1.jpg';
     if (path.indexOf('http') === 0 || path.indexOf('data:') === 0 || path.indexOf('/') === 0) return path;
+    if (SITE_SECTION === 'newvoices') return '../' + path;
     return '/' + path;
   }
 
