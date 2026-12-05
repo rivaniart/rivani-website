@@ -1,0 +1,365 @@
+// Rivani Fine Art & New Voices — DPDPA-Compliant Analytics, Heatmaps & Engagement Tracker
+(function () {
+  'use strict';
+
+  var SITE_SECTION = window.RIVANI_SITE_SECTION || 'main';
+  var CONSENT_KEY = 'rivaniCookieConsent';
+  var VISITOR_KEY = 'rivaniVisitorId';
+  var SESSION_KEY = 'rivaniSessionId_' + SITE_SECTION;
+  var GEO_CACHE_KEY = 'rivaniGeoCache';
+
+  var started = false;
+  var sessionStartMs = Date.now();
+  var maxScrollPct = 0;
+  var eventQueue = [];
+  var flushTimer = null;
+  var heartbeatTimer = null;
+  var modalTimer = null; // { id, title, startMs }
+  var cardTimers = {}; // artworkId -> { el, art, enterMs, totalMs }
+  var cardObserver = null;
+
+  function randomId(prefix) {
+    return prefix + '_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  }
+
+  function getOrCreateVisitorId() {
+    try {
+      var id = localStorage.getItem(VISITOR_KEY);
+      if (!id) {
+        id = randomId('rv');
+        localStorage.setItem(VISITOR_KEY, id);
+      }
+      return id;
+    } catch (e) {
+      return randomId('rv');
+    }
+  }
+
+  function getOrCreateSessionId() {
+    try {
+      var sid = sessionStorage.getItem(SESSION_KEY);
+      if (!sid) {
+        sid = randomId('ses');
+        sessionStorage.setItem(SESSION_KEY, sid);
+      }
+      return sid;
+    } catch (e) {
+      return randomId('ses');
+    }
+  }
+
+  function hasConsent() {
+    try {
+      var raw = localStorage.getItem(CONSENT_KEY);
+      if (!raw) return false;
+      var parsed = JSON.parse(raw);
+      return parsed && parsed.level === 'all';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function detectDevice() {
+    var ua = navigator.userAgent || '';
+    var deviceType = 'Desktop';
+    if (/ipad|tablet|playbook|silk/i.test(ua)) deviceType = 'Tablet';
+    else if (/mobi|android|iphone|ipod/i.test(ua)) deviceType = 'Mobile';
+
+    var os = 'Other';
+    if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Linux/i.test(ua)) os = 'Linux';
+
+    var browser = 'Other';
+    if (/Edg\//i.test(ua)) browser = 'Edge';
+    else if (/Chrome\//i.test(ua) && !/Chromium/i.test(ua)) browser = 'Chrome';
+    else if (/Safari\//i.test(ua) && !/Chrome/i.test(ua)) browser = 'Safari';
+    else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+
+    return {
+      device_type: deviceType,
+      os: os,
+      browser: browser,
+      screen_res: (window.screen ? window.screen.width + '×' + window.screen.height : '')
+    };
+  }
+
+  function fetchGeo() {
+    try {
+      var cached = sessionStorage.getItem(GEO_CACHE_KEY);
+      if (cached) return Promise.resolve(JSON.parse(cached));
+    } catch (e) {}
+
+    return fetch('https://ipwho.is/')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var geo = {
+          country: (d && d.country) || 'India',
+          region: (d && d.region) || '',
+          city: (d && d.city) || '',
+          timezone: (d && d.timezone && d.timezone.id) || (Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone : ''),
+          ip_org: (d && d.connection && d.connection.isp) || ''
+        };
+        try { sessionStorage.setItem(GEO_CACHE_KEY, JSON.stringify(geo)); } catch (e) {}
+        return geo;
+      })
+      .catch(function () {
+        return {
+          country: '',
+          region: '',
+          city: '',
+          timezone: (Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone : ''),
+          ip_org: ''
+        };
+      });
+  }
+
+  function getClient() {
+    return (window.sbClient && typeof window.sbClient.from === 'function') ? window.sbClient : null;
+  }
+
+  function queueEvent(evt) {
+    if (!hasConsent() || !getClient()) return;
+    eventQueue.push(Object.assign({
+      session_id: getOrCreateSessionId(),
+      visitor_id: getOrCreateVisitorId(),
+      site_section: SITE_SECTION
+    }, evt));
+    if (eventQueue.length >= 10) flushEvents();
+  }
+
+  function flushEvents() {
+    var sb = getClient();
+    if (!sb || !eventQueue.length) return;
+    var batch = eventQueue.splice(0, eventQueue.length);
+    sb.from('analytics_events').insert(batch).then(function (r) {
+      if (r && r.error) console.warn('Analytics event insert error:', r.error.message);
+    });
+  }
+
+  function updateSessionStats() {
+    var sb = getClient();
+    if (!sb || !hasConsent()) return;
+    var dur = Math.max(1, Math.round((Date.now() - sessionStartMs) / 1000));
+    sb.from('visitor_sessions').update({
+      duration_sec: dur,
+      max_scroll_pct: maxScrollPct,
+      last_seen_at: new Date().toISOString()
+    }).eq('session_id', getOrCreateSessionId()).then(function () {}, function () {});
+  }
+
+  function computeScrollPct() {
+    var docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, 1);
+    var pct = Math.min(100, Math.round(((window.scrollY + window.innerHeight) / docH) * 100));
+    if (pct > maxScrollPct) maxScrollPct = pct;
+  }
+
+  function startTracking() {
+    if (started || !hasConsent()) return;
+    var sb = getClient();
+    if (!sb) return;
+    started = true;
+
+    var vid = getOrCreateVisitorId();
+    var sid = getOrCreateSessionId();
+    var dev = detectDevice();
+    computeScrollPct();
+
+    fetchGeo().then(function (geo) {
+      var sessionRow = {
+        session_id: sid,
+        visitor_id: vid,
+        site_section: SITE_SECTION,
+        country: geo.country,
+        region: geo.region,
+        city: geo.city,
+        timezone: geo.timezone,
+        ip_org: geo.ip_org,
+        device_type: dev.device_type,
+        os: dev.os,
+        browser: dev.browser,
+        screen_res: dev.screen_res,
+        referrer: document.referrer ? document.referrer.slice(0, 200) : 'Direct',
+        landing_path: window.location.pathname || '/',
+        duration_sec: 1,
+        max_scroll_pct: maxScrollPct,
+        last_seen_at: new Date().toISOString()
+      };
+      var createdKey = 'rivaniSessionCreated_' + sid;
+      var alreadyCreated = false;
+      try { alreadyCreated = sessionStorage.getItem(createdKey) === '1'; } catch (e) {}
+
+      if (alreadyCreated) {
+        sb.from('visitor_sessions').update({
+          last_seen_at: new Date().toISOString(),
+          max_scroll_pct: maxScrollPct
+        }).eq('session_id', sid).then(function (r) {
+          if (r && r.error) console.warn('Analytics session update error:', r.error.message);
+        });
+      } else {
+        sb.from('visitor_sessions').insert([sessionRow]).then(function (r) {
+          if (r && r.error) {
+            console.warn('Analytics session insert error:', r.error.message);
+          } else {
+            try { sessionStorage.setItem(createdKey, '1'); } catch (e) {}
+          }
+        });
+      }
+    });
+
+    queueEvent({ event_type: 'page_view', meta: { path: window.location.pathname || '/' } });
+
+    window.addEventListener('scroll', computeScrollPct, { passive: true });
+
+    document.addEventListener('click', function (e) {
+      if (!hasConsent()) return;
+      var vw = Math.max(window.innerWidth, 1);
+      var docH = Math.max(document.documentElement.scrollHeight, 1);
+      var xPct = Math.round((e.clientX / vw) * 1000) / 10;
+      var yPct = Math.round((e.pageY / docH) * 1000) / 10;
+      var viewYPct = Math.round((e.clientY / Math.max(window.innerHeight, 1)) * 1000) / 10;
+      var targetTag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      queueEvent({
+        event_type: 'click_heatmap',
+        x_pct: xPct,
+        y_pct: yPct,
+        scroll_y_pct: viewYPct,
+        meta: { tag: targetTag }
+      });
+    }, { passive: true });
+
+    flushTimer = setInterval(flushEvents, 4000);
+    heartbeatTimer = setInterval(updateSessionStats, 12000);
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') {
+        flushCardDwells();
+        stopArtworkModalTimer();
+        flushEvents();
+        updateSessionStats();
+      }
+    });
+    window.addEventListener('pagehide', function () {
+      flushCardDwells();
+      stopArtworkModalTimer();
+      flushEvents();
+      updateSessionStats();
+    });
+  }
+
+  function flushCardDwells() {
+    var now = Date.now();
+    Object.keys(cardTimers).forEach(function (id) {
+      var rec = cardTimers[id];
+      if (rec.enterMs) {
+        rec.totalMs += (now - rec.enterMs);
+        rec.enterMs = null;
+      }
+      if (rec.totalMs >= 1500) {
+        queueEvent({
+          event_type: 'artwork_dwell',
+          artwork_id: Number(id),
+          artwork_title: rec.title,
+          duration_ms: Math.round(rec.totalMs),
+          meta: { source: 'grid_card' }
+        });
+        rec.totalMs = 0;
+      }
+    });
+  }
+
+  function stopArtworkModalTimer() {
+    if (!modalTimer) return;
+    var dur = Date.now() - modalTimer.startMs;
+    if (dur >= 800) {
+      queueEvent({
+        event_type: 'artwork_dwell',
+        artwork_id: Number(modalTimer.id),
+        artwork_title: modalTimer.title,
+        duration_ms: Math.round(dur),
+        meta: { source: 'detail_modal' }
+      });
+    }
+    modalTimer = null;
+  }
+
+  window.RivaniAnalytics = {
+    enable: function () {
+      startTracking();
+    },
+    trackArtworkView: function (art) {
+      if (!art) return;
+      queueEvent({
+        event_type: 'artwork_view',
+        artwork_id: Number(art.id),
+        artwork_title: art.title || ''
+      });
+      stopArtworkModalTimer();
+      modalTimer = { id: Number(art.id), title: art.title || '', startMs: Date.now() };
+    },
+    stopArtworkView: function () {
+      stopArtworkModalTimer();
+    },
+    trackArtworkLike: function (art, liked) {
+      if (!art) return;
+      queueEvent({
+        event_type: liked ? 'artwork_like' : 'artwork_unlike',
+        artwork_id: Number(art.id),
+        artwork_title: art.title || ''
+      });
+    },
+    identifyVisitor: function (info) {
+      var sb = getClient();
+      if (!sb || !hasConsent() || !info) return;
+      var patch = {};
+      if (info.name) patch.collector_name = String(info.name).slice(0, 120);
+      if (info.email) patch.collector_email = String(info.email).slice(0, 160);
+      if (info.city) patch.collector_city = String(info.city).slice(0, 100);
+      if (Object.keys(patch).length) {
+        sb.from('visitor_sessions').update(patch).eq('session_id', getOrCreateSessionId()).then(function () {}, function () {});
+      }
+    },
+    trackEvent: function (type, art, meta) {
+      queueEvent({
+        event_type: type,
+        artwork_id: art ? Number(art.id) : null,
+        artwork_title: art ? (art.title || '') : null,
+        meta: meta || {}
+      });
+    },
+    observeCards: function (selector, resolveArt) {
+      if (typeof IntersectionObserver === 'undefined') return;
+      if (cardObserver) cardObserver.disconnect();
+      cardObserver = new IntersectionObserver(function (entries) {
+        if (!hasConsent()) return;
+        var now = Date.now();
+        entries.forEach(function (entry) {
+          var art = resolveArt(entry.target);
+          if (!art || !art.id) return;
+          var key = String(art.id);
+          if (!cardTimers[key]) {
+            cardTimers[key] = { title: art.title || '', enterMs: null, totalMs: 0 };
+          }
+          if (entry.isIntersecting) {
+            if (!cardTimers[key].enterMs) cardTimers[key].enterMs = now;
+          } else if (cardTimers[key].enterMs) {
+            cardTimers[key].totalMs += (now - cardTimers[key].enterMs);
+            cardTimers[key].enterMs = null;
+          }
+        });
+      }, { threshold: 0.6 });
+
+      Array.prototype.slice.call(document.querySelectorAll(selector)).forEach(function (el) {
+        cardObserver.observe(el);
+      });
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startTracking);
+  } else {
+    startTracking();
+  }
+})();

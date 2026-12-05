@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>New Voices Studio — Emerging Artists Admin</title>
-  <link rel="stylesheet" href="./admin.css?v=9.0" />
-  <link rel="stylesheet" href="./admin-auth.css?v=9.0" />
+  <link rel="stylesheet" href="./admin.css?v=12.0" />
+  <link rel="stylesheet" href="./admin-auth.css?v=12.0" />
   <style>
     :root {
       --green: #e05a47;
@@ -87,6 +87,9 @@
         <button type="button" class="nav-item" data-tab="inquiries" style="display:none;">
           <span>Acquisition Inquiries</span>
           <span class="nav-badge" id="navCountInquiries">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="analytics" id="navAnalytics">
+          <span>Analytics &amp; Heatmaps</span>
         </button>
       </nav>
 
@@ -404,15 +407,90 @@
         <div id="categoriesView" class="categories-layout"></div>
       </section>
       <section id="tab-inquiries" class="tab-panel"><div id="inquiriesList"></div></section>
+
+      <!-- TAB 6: ANALYTICS & HEATMAPS -->
+      <section id="tab-analytics" class="tab-panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">VISITOR TELEMETRY &amp; COLLECTOR INSIGHTS</p>
+            <h1>Analytics &amp; Heatmaps</h1>
+          </div>
+          <div class="collection-controls">
+            <select id="anaSiteFilter" class="input">
+              <option value="all">All Websites (Main + New Voices)</option>
+              <option value="newvoices" selected>New Voices Only</option>
+              <option value="main">Rivani Main Only</option>
+            </select>
+            <select id="anaRangeFilter" class="input">
+              <option value="24h">Last 24 Hours</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d" selected>Last 30 Days</option>
+              <option value="all">All Time</option>
+            </select>
+            <button type="button" class="btn btn-outline" id="anaRefreshBtn">Refresh</button>
+            <button type="button" class="btn btn-dark" id="anaExportBtn">Export CSV</button>
+          </div>
+        </div>
+
+        <p id="anaStatusLine" class="summary-line">Click Refresh to load live visitor telemetry.</p>
+
+        <div class="ana-kpi-grid">
+          <div class="ana-kpi-card"><span class="ana-kpi-label">VISITOR SESSIONS</span><strong id="kpiSessions" class="ana-kpi-val">0</strong><span id="kpiVisitors" class="ana-kpi-sub">0 unique visitors</span></div>
+          <div class="ana-kpi-card"><span class="ana-kpi-label">AVG. TIME ON SITE</span><strong id="kpiAvgTime" class="ana-kpi-val">0s</strong><span id="kpiAvgScroll" class="ana-kpi-sub">0% avg scroll depth</span></div>
+          <div class="ana-kpi-card"><span class="ana-kpi-label">ARTWORK ENGAGEMENT</span><strong id="kpiArtViews" class="ana-kpi-val">0</strong><span id="kpiArtLikes" class="ana-kpi-sub">0 likes / shortlists</span></div>
+          <div class="ana-kpi-card"><span class="ana-kpi-label">IDENTIFIED COLLECTORS</span><strong id="kpiIdentified" class="ana-kpi-val">0</strong><span class="ana-kpi-sub">Matched by email / inquiry</span></div>
+        </div>
+
+        <div class="ana-two-col">
+          <div class="card">
+            <h3>Click Heatmap &amp; Page Zones</h3>
+            <p class="hint">Normalized click density from top (Hero) to bottom (Footer).</p>
+            <div class="ana-heatmap-wrap">
+              <div id="anaHeatmapCanvas" class="ana-heatmap-canvas">
+                <span class="ana-heatmap-guide" style="top:4%">Hero &amp; Navigation</span>
+                <span class="ana-heatmap-guide" style="top:24%">Exhibition Grid</span>
+                <span class="ana-heatmap-guide" style="top:58%">Editorial &amp; Wall Scale</span>
+                <span class="ana-heatmap-guide" style="top:84%">Footer &amp; Legal</span>
+              </div>
+              <div id="anaHeatmapZones"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Top Performing Artworks</h3>
+            <div class="ana-lb-tabs">
+              <button type="button" class="ana-lb-btn active" data-ana-lb="views">Most Viewed</button>
+              <button type="button" class="ana-lb-btn" data-ana-lb="dwell">Longest Viewed (Dwell)</button>
+              <button type="button" class="ana-lb-btn" data-ana-lb="likes">Most Liked / Shortlisted</button>
+            </div>
+            <div id="anaLeaderboardList"></div>
+          </div>
+        </div>
+
+        <div class="ana-three-col">
+          <div class="card"><h3>Visitor Geolocation</h3><div id="anaGeoBars"></div></div>
+          <div class="card"><h3>Devices &amp; Browsers</h3><div id="anaDeviceBars"></div></div>
+          <div class="card"><h3>Traffic Sources</h3><div id="anaRefBars"></div></div>
+        </div>
+
+        <div class="card">
+          <h3>Recent Visitors &amp; Identified Collectors (“By Whom”)</h3>
+          <div class="ana-table-wrap">
+            <table class="ana-table">
+              <thead><tr><th>Time</th><th>Site</th><th>Visitor / Collector</th><th>Location</th><th>Device</th><th>Time · Scroll</th><th>Artworks Viewed</th></tr></thead>
+              <tbody id="anaSessionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
   <script>
-    // If hosted on newvoices.rivaniart.co subdomain, link back to main domain admin
     if (window.location.hostname.indexOf('newvoices.') === 0) {
       var mBtn = document.getElementById('switchToMainBtn');
       if (mBtn) mBtn.href = 'https://rivaniart.co/admin/';
     }
   </script>
-  <script src="./admin.js?v=10.0"></script>
+  <script src="./admin.js?v=12.0"></script>
+  <script src="./analytics-panel.js?v=12.0"></script>
 </body>
 </html>

@@ -846,8 +846,8 @@
       </div>
       <div class="space-y-5 text-sm text-slate leading-relaxed">
         <div class="pb-4 border-b border-hairline">
-          <h4 class="font-mono text-xs uppercase tracking-[0.06em] text-ink mb-1.5">1. Privacy Policy (Digital Personal Data Protection Act, 2023)</h4>
-          <p>Rivani Fine Art (Mumbai, India) acts as the Data Fiduciary for personal information (name, email, phone, city) voluntarily submitted via our Keep-in-Touch form, Patron Ledger, or Artist Open Call. Your data is used solely to manage inquiries, provenance certificates, and collector updates. Withdraw consent or request deletion anytime at <a href="mailto:inquiry@rivaniart.com" class="underline text-ink">inquiry@rivaniart.com</a>.</p>
+          <h4 class="font-mono text-xs uppercase tracking-[0.06em] text-ink mb-1.5">1. Privacy Policy &amp; Telemetry (Digital Personal Data Protection Act, 2023)</h4>
+          <p>Rivani Fine Art (Mumbai, India) acts as the Data Fiduciary for information collected on New Voices. When you click <strong>"Acknowledge"</strong> on our Privacy &amp; Cookie bar, we collect: (a) pseudonymous session &amp; interaction analytics (page views, scroll depth, click heatmaps, artwork viewing duration, and Patron Ledger selections); (b) approximate geolocation (city, region, country, timezone derived from IP) and device/browser metadata; and (c) personal details (name, email, city) only when voluntarily submitted via our Keep-in-Touch popup, Patron Ledger, or Artist Open Call, which may be linked to your browsing session. Choose <strong>"Essential Only"</strong> to keep analytics disabled, or request erasure anytime at <a href="mailto:inquiry@rivaniart.com" class="underline text-ink">inquiry@rivaniart.com</a>.</p>
         </div>
         <div class="pb-4 border-b border-hairline">
           <h4 class="font-mono text-xs uppercase tracking-[0.06em] text-ink mb-1.5">2. Terms of Sale &amp; Consumer Protection (E-Commerce) Rules, 2020</h4>
@@ -880,9 +880,11 @@
     </div>
   </div>
 
+  <script>window.RIVANI_SITE_SECTION = 'newvoices';</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./data/supabase-config.js?v=11.0"></script>
-  <script src="./data/newvoices-artworks.js?v=11.0"></script>
+  <script src="./data/supabase-config.js?v=12.0"></script>
+  <script src="./data/newvoices-artworks.js?v=12.0"></script>
+  <script src="./data/analytics-tracker.js?v=13.0"></script>
 
   <!-- JAVASCRIPT APPLICATION LOGIC (WIRED TO SUPABASE + STATIC FALLBACK) -->
   <script>
@@ -1259,6 +1261,14 @@
           </tr>
         `;
       }).join('');
+      if (window.RivaniAnalytics) {
+        window.RivaniAnalytics.observeCards('#gallery-wall-view article', function (cardEl) {
+          const openEl = cardEl.querySelector('h3[onclick]');
+          if (!openEl) return null;
+          const m = (openEl.getAttribute('onclick') || '').match(/openArtworkModal\((\d+)\)/);
+          return m ? (ARTWORKS.find(x => x.id === Number(m[1])) || null) : null;
+        });
+      }
     }
 
     function sortIndex(field) {
@@ -1321,6 +1331,7 @@
     function openArtworkModal(id) {
       const art = ARTWORKS.find(a => a.id === Number(id));
       if (!art) return;
+      if (window.RivaniAnalytics) window.RivaniAnalytics.trackArtworkView(art);
       state.activeModalId = art.id;
       state.modalView = 'situ';
 
@@ -1397,15 +1408,23 @@
       selectWorkInCalibrator(id);
     }
 
-    function closeArtworkModal() { document.getElementById('artwork-modal').classList.add('hidden'); }
+    function closeArtworkModal() {
+      if (window.RivaniAnalytics) window.RivaniAnalytics.stopArtworkView();
+      document.getElementById('artwork-modal').classList.add('hidden');
+    }
 
     // =========================================================================
     // PATRON LEDGER SLIDE-OVER DRAWER
     // =========================================================================
     function toggleLedgerItem(id) {
       const idx = state.ledgerItems.indexOf(id);
-      if (idx === -1) state.ledgerItems.push(id);
+      const added = idx === -1;
+      if (added) state.ledgerItems.push(id);
       else state.ledgerItems.splice(idx, 1);
+      if (window.RivaniAnalytics) {
+        const artObj = ARTWORKS.find(a => a.id === Number(id));
+        if (artObj) window.RivaniAnalytics.trackArtworkLike(artObj, added);
+      }
       updateLedgerUI(); renderExhibition();
     }
 
@@ -1477,6 +1496,11 @@
         body: formBody.toString()
       }).catch(() => {});
 
+      if (window.RivaniAnalytics) {
+        window.RivaniAnalytics.identifyVisitor({ name, email, city });
+        window.RivaniAnalytics.trackEvent('inquiry_submit', null, { works: worksSummary, source: 'patron_ledger' });
+      }
+
       document.getElementById('patron-form').classList.add('hidden');
       document.getElementById('ledger-confirmation').classList.remove('hidden');
     }
@@ -1515,6 +1539,15 @@
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: formBody.toString()
       }).catch(() => {});
+
+      if (window.RivaniAnalytics) {
+        window.RivaniAnalytics.identifyVisitor({
+          name: document.getElementById('app-name').value.trim(),
+          email: document.getElementById('app-contact').value.trim(),
+          city: document.getElementById('app-city').value.trim()
+        });
+        window.RivaniAnalytics.trackEvent('artist_open_call', null, { source: 'newvoices_open_call' });
+      }
 
       document.getElementById('artist-application-form').classList.add('hidden');
       document.getElementById('artist-confirmation').classList.remove('hidden');
@@ -1557,6 +1590,11 @@
         ? window.sbClient.from('newsletter_subscribers').insert([{ email, name, source: 'newvoices_welcome_popup' }]).then(() => {}, () => {})
         : Promise.resolve();
 
+      if (window.RivaniAnalytics) {
+        window.RivaniAnalytics.identifyVisitor({ name, email });
+        window.RivaniAnalytics.trackEvent('email_subscribe', null, { source: 'newvoices_welcome_popup' });
+      }
+
       Promise.all([driveReq, sbReq]).finally(() => {
         try { localStorage.setItem('rivaniWelcomeDone', 'true'); } catch (e) {}
         statusEl.textContent = 'Thank you — you are on the Rivani New Voices list.';
@@ -1568,6 +1606,7 @@
     function dismissPrivacy(level) {
       try { localStorage.setItem('rivaniCookieConsent', JSON.stringify({ level: level || 'all', at: new Date().toISOString() })); } catch (e) {}
       document.getElementById('dpdpa-banner').classList.add('hidden');
+      if (level === 'all' && window.RivaniAnalytics) window.RivaniAnalytics.enable();
     }
 
     function initComplianceAndWelcome() {

@@ -220,6 +220,10 @@
       shortlist = shortlist.concat([id]);
       playChime();
     }
+    if (window.RivaniAnalytics) {
+      var artObj = artworks.find(function (x) { return x.id === id; });
+      if (artObj) window.RivaniAnalytics.trackArtworkLike(artObj, !wasIn);
+    }
     saveShortlist();
     renderArt();
     renderShortlist();
@@ -422,11 +426,21 @@
         openProduct(+el.getAttribute('data-open'));
       };
     });
+
+    if (window.RivaniAnalytics) {
+      window.RivaniAnalytics.observeCards('#artGrid .art-card', function (cardEl) {
+        var openEl = cardEl.querySelector('[data-open]');
+        if (!openEl) return null;
+        var aid = +openEl.getAttribute('data-open');
+        return artworks.find(function (x) { return x.id === aid; }) || null;
+      });
+    }
   }
 
   function openProduct(id) {
     var a = artworks.find(function (x) { return x.id === id; });
     if (!a) return;
+    if (window.RivaniAnalytics) window.RivaniAnalytics.trackArtworkView(a);
 
     var whatsappMsg = encodeURIComponent(
       "Hello Rivani Fine Art, I would like to inquire about acquiring '" + a.title + "' (" + formatPrice(a.price) + ", Dimensions: " + a.dimensions + ", Frame: " + (a.framed_description || 'Archival Frame') + "). Is this piece available for private viewing or pan-India delivery?"
@@ -521,6 +535,7 @@
   }
 
   function closeModal() {
+    if (window.RivaniAnalytics) window.RivaniAnalytics.stopArtworkView();
     var modal = $('#modal');
     if (modal) {
       modal.classList.remove('open');
@@ -835,6 +850,10 @@
     };
 
     var finishSuccess = function () {
+      if (window.RivaniAnalytics) {
+        window.RivaniAnalytics.identifyVisitor({ name: name, email: email || phone, city: opts.city });
+        window.RivaniAnalytics.trackEvent('inquiry_submit', works[0] || null, { count: works.length });
+      }
       if (statusEl) {
         statusEl.style.color = '#195237';
         statusEl.innerHTML = '✓ <strong>Thank you!</strong> Your acquisition request has been submitted. Our curatorial team will review your inquiry and connect with you shortly.';
@@ -1107,6 +1126,7 @@
       acceptBtn.onclick = function () {
         storage.set('rivaniCookieConsent', { level: 'all', at: new Date().toISOString() });
         if (cookieBanner) cookieBanner.style.display = 'none';
+        if (window.RivaniAnalytics) window.RivaniAnalytics.enable();
       };
     }
     if (essentialBtn) {
@@ -1197,6 +1217,11 @@
               source: 'welcome_popup'
             }]).then(function () {}, function () {})
           : Promise.resolve();
+
+        if (window.RivaniAnalytics) {
+          window.RivaniAnalytics.identifyVisitor({ name: name, email: email });
+          window.RivaniAnalytics.trackEvent('email_subscribe', null, { source: 'welcome_popup' });
+        }
 
         Promise.all([driveReq, sbReq]).finally(function () {
           storage.set('rivaniWelcomeDone', true);
