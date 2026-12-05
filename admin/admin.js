@@ -1524,20 +1524,24 @@
       });
     });
 
-    $('#fMuseEnabled').addEventListener('change', function (e) {
-      $('#museImageSelectWrap').style.display = e.target.checked ? 'block' : 'none';
-      refreshMuseImageOptions();
-    });
-
-    $('#museFileInput').addEventListener('change', function (e) {
-      handleUploadFiles(e.target.files, function (path) {
-        if (state.views.indexOf(path) === -1) state.views.push(path);
-        renderViews();
-        refreshMuseImageOptions(path);
-        updatePreview();
+    if ($('#fMuseEnabled')) {
+      $('#fMuseEnabled').addEventListener('change', function (e) {
+        if ($('#museImageSelectWrap')) $('#museImageSelectWrap').style.display = e.target.checked ? 'block' : 'none';
+        refreshMuseImageOptions();
       });
-      e.target.value = '';
-    });
+    }
+
+    if ($('#museFileInput')) {
+      $('#museFileInput').addEventListener('change', function (e) {
+        handleUploadFiles(e.target.files, function (path) {
+          if (state.views.indexOf(path) === -1) state.views.push(path);
+          renderViews();
+          refreshMuseImageOptions(path);
+          updatePreview();
+        });
+        e.target.value = '';
+      });
+    }
 
     $('#porToggleBtn').onclick = function () {
       $('#fPrice').value = 'Price on Request';
@@ -1572,36 +1576,42 @@
     });
     $('#saveDraftBtn').onclick = function () { saveArtwork('draft'); };
 
-    $('#museStandaloneFile').addEventListener('change', function (e) {
-      handleUploadFiles(e.target.files, function (path) {
-        $('#museNewImage').value = path;
+    if ($('#museStandaloneFile')) {
+      $('#museStandaloneFile').addEventListener('change', function (e) {
+        handleUploadFiles(e.target.files, function (path) {
+          if ($('#museNewImage')) $('#museNewImage').value = path;
+        });
+        e.target.value = '';
       });
-      e.target.value = '';
-    });
+    }
 
-    $('#addMuseEntryBtn').onclick = function () {
-      var aid = +$('#museLinkArtwork').value;
-      var img = $('#museNewImage').value.trim();
-      if (!aid || !img) {
-        showToast('Select an artwork and upload/enter an interior image.', true);
-        return;
-      }
-      api('/api/muse', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ artworkId: aid, image: img })
-      }).then(function (data) {
-        state.muse = data.muse || [];
-        $('#museNewImage').value = '';
-        updateNavBadges();
-        renderMuseAdmin();
-        showToast('Added to Muse Series.');
-      }).catch(function (err) {
-        showToast(err.message, true);
-      });
-    };
+    if ($('#addMuseEntryBtn')) {
+      $('#addMuseEntryBtn').onclick = function () {
+        var aid = +$('#museLinkArtwork').value;
+        var img = $('#museNewImage').value.trim();
+        if (!aid || !img) {
+          showToast('Select an artwork and upload/enter an interior image.', true);
+          return;
+        }
+        api('/api/muse', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ artworkId: aid, image: img })
+        }).then(function (data) {
+          state.muse = data.muse || [];
+          $('#museNewImage').value = '';
+          updateNavBadges();
+          renderMuseAdmin();
+          showToast('Added to Muse Series.');
+        }).catch(function (err) {
+          showToast(err.message, true);
+        });
+      };
+    }
 
-    $('#saveMuseOrderBtn').onclick = saveMuseOrder;
+    if ($('#saveMuseOrderBtn')) {
+      $('#saveMuseOrderBtn').onclick = saveMuseOrder;
+    }
 
     // Check Supabase authentication & setup status
     setupAuthAndBackend();
