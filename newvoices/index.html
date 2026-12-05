@@ -721,23 +721,9 @@
             <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">FULL NAME (FOR CERTIFICATE)</label>
             <input type="text" id="patron-name" required placeholder="e.g. Rohan Mehta" class="w-full bg-transparent border border-ink px-3 py-2 text-sm focus:outline-none focus:border-vermilion">
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">EMAIL ADDRESS</label>
-              <input type="email" id="patron-email" required placeholder="rohan@domain.com" class="w-full bg-transparent border border-ink px-3 py-2 text-sm focus:outline-none focus:border-vermilion">
-            </div>
-            <div>
-              <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">DELIVERY CITY</label>
-              <input type="text" id="patron-city" required placeholder="Mumbai / Bengaluru" class="w-full bg-transparent border border-ink px-3 py-2 text-sm focus:outline-none focus:border-vermilion">
-            </div>
-          </div>
           <div>
-            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">PREFERRED SETTLEMENT</label>
-            <select id="patron-plan" class="w-full bg-canvas border border-ink px-3 py-2 font-mono text-xs focus:outline-none">
-              <option>Full Studio Transfer (Immediate Crating)</option>
-              <option>3-Month 0% Patron Installment Plan</option>
-              <option>Request Private Video Studio Walkthrough First</option>
-            </select>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">EMAIL ADDRESS OR PHONE NUMBER</label>
+            <input type="text" id="patron-contact" required placeholder="e.g. rohan@domain.com or +91 98200 00000" class="w-full bg-transparent border border-ink px-3 py-2 text-sm focus:outline-none focus:border-vermilion">
           </div>
           <button type="submit" id="ledger-submit-btn" class="w-full bg-ink text-canvas py-4 font-mono text-xs uppercase tracking-[0.08em] hover:bg-vermilion transition-colors">
             LOCK 48-HOUR COLLECTOR HOLD →
@@ -1474,9 +1460,8 @@
     function submitPatronInquiry(e) {
       e.preventDefault();
       const name = document.getElementById('patron-name').value.trim();
-      const email = document.getElementById('patron-email').value.trim();
-      const city = document.getElementById('patron-city').value.trim();
-      const plan = document.getElementById('patron-plan').value;
+      const contact = document.getElementById('patron-contact').value.trim();
+      const isEmail = contact.indexOf('@') !== -1;
       const worksSummary = state.ledgerItems.map(id => {
         const a = ARTWORKS.find(x => x.id === id);
         return a ? `${a.idStr} ${a.title} (${formatDisplayPrice(a)})` : '';
@@ -1484,11 +1469,11 @@
 
       const formBody = new URLSearchParams();
       formBody.append('name', name);
-      formBody.append('email', email);
-      formBody.append('city', city);
+      formBody.append('email', isEmail ? contact : '');
+      formBody.append('phone', isEmail ? '' : contact);
       formBody.append('source', 'New Voices Patron Ledger');
       formBody.append('works', worksSummary);
-      formBody.append('message', 'Settlement Plan: ' + plan);
+      formBody.append('message', '48-Hour Collector Hold Request — Contact: ' + contact);
 
       fetch(ACQUISITION_ENDPOINT, {
         method: 'POST', mode: 'no-cors',
@@ -1497,7 +1482,7 @@
       }).catch(() => {});
 
       if (window.RivaniAnalytics) {
-        window.RivaniAnalytics.identifyVisitor({ name, email, city });
+        window.RivaniAnalytics.identifyVisitor({ name: name, email: contact });
         window.RivaniAnalytics.trackEvent('inquiry_submit', null, { works: worksSummary, source: 'patron_ledger' });
       }
 
