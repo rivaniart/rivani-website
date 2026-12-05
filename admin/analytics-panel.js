@@ -66,11 +66,19 @@
       return;
     }
 
+    var siteVal = $('#anaSiteFilter') ? $('#anaSiteFilter').value : 'all';
     if (statusEl) statusEl.textContent = 'Loading visitor sessions, heatmaps, and engagement telemetry…';
 
+    var sQuery = sb.from('visitor_sessions').select('*').order('started_at', { ascending: false }).limit(1000);
+    var eQuery = sb.from('analytics_events').select('*').order('created_at', { ascending: false }).limit(4000);
+    if (siteVal !== 'all') {
+      sQuery = sQuery.eq('site_section', siteVal);
+      eQuery = eQuery.eq('site_section', siteVal);
+    }
+
     Promise.all([
-      sb.from('visitor_sessions').select('*').order('started_at', { ascending: false }).limit(1000),
-      sb.from('analytics_events').select('*').order('created_at', { ascending: false }).limit(4000),
+      sQuery,
+      eQuery,
       sb.from('artworks').select('id,title,image,site_section,price').limit(500)
     ]).then(function (results) {
       var sRes = results[0];
@@ -364,7 +372,7 @@
         loadAnalytics(false);
       });
     }
-    if ($('#anaSiteFilter')) $('#anaSiteFilter').addEventListener('change', renderAnalytics);
+    if ($('#anaSiteFilter')) $('#anaSiteFilter').addEventListener('change', function () { loadAnalytics(true); });
     if ($('#anaRangeFilter')) $('#anaRangeFilter').addEventListener('change', renderAnalytics);
     if ($('#anaRefreshBtn')) $('#anaRefreshBtn').addEventListener('click', function () { loadAnalytics(true); });
     if ($('#anaExportBtn')) $('#anaExportBtn').addEventListener('click', exportAnalyticsCsv);

@@ -2,6 +2,7 @@
   'use strict';
 
   var SITE_SECTION = window.RIVANI_SITE_SECTION || 'main';
+  var OPENCALL_FEED_BASE = 'https://script.google.com/macros/s/AKfycbyLLD6ngxtEk3mK33qdEBL9GVksiJOzON9CR82LPto7jo3JsiPSuPYHH4ggW2eKAEZaCg/exec';
 
   var FILTER_BUCKETS = [
     'Abstract',
@@ -534,9 +535,130 @@
       renderInquiries();
       renderRecentList();
       populateMuseArtworkSelect();
+      syncOpenCallDrafts(true);
     }).catch(function (err) {
       showToast('Failed to load studio data: ' + err.message, true);
     });
+  }
+
+  function mapOpenCallGenre(genre) {
+    var g = String(genre || '').trim();
+    if (!g) return 'Abstract';
+    if (/abstract/i.test(g)) return 'Abstract';
+    if (/figurative|portrait|figure/i.test(g)) return 'Figurative';
+    if (/landscape|seascape/i.test(g)) return 'Landscape';
+    if (/still life/i.test(g)) return 'Still Life';
+    if (/paper|drawing|ink|watercolour|watercolor|print/i.test(g)) return 'Works on Paper';
+    if (/traditional|folk|pichwai|sacred|devotional/i.test(g)) return 'Traditional / Folk';
+    return g;
+  }
+
+  function syncOpenCallDrafts(silent) {
+    var feedName = SITE_SECTION === 'newvoices' ? 'newvoices' : 'rivani_main';
+    var url = OPENCALL_FEED_BASE + '?feed=' + feedName;
+    var btn = $('#syncOpenCallBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Syncing Open Call…';
+    }
+
+    return fetch(url)
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data || data.status !== 'success' || !Array.isArray(data.artists)) {
+          if (!silent) showToast('No Open Call feed data returned.', true);
+          return;
+        }
+        var toImport = data.artists.filter(function (item) {
+          var refId = String(item.refId || '').trim();
+          if (!refId) return false;
+          return !state.artworks.some(function (a) {
+            return (a.source_title && a.source_title === 'opencall:' + refId) ||
+                   (a.notes && a.notes.indexOf('Open Call Ref: ' + refId) !== -1);
+          });
+        });
+
+        if (!toImport.length) {
+          if (!silent) showToast('Open Call drafts are already up to date.');
+          return;
+        }
+
+        var chain = Promise.resolve();
+        var importedCount = 0;
+        toImport.forEach(function (item) {
+          chain = chain.then(function () {
+            var refId = String(item.refId || '').trim();
+            var artistName = String(item.artistName || 'Open Call Artist').trim();
+            var genre = String(item.artGenre || 'Abstract').trim();
+            var summary = String(item.artworksSummary || '').trim();
+            var title = (summary && summary.length <= 72)
+              ? summary
+              : (artistName + ' — ' + (genre || 'Open Call Submission'));
+
+            var imgs = Array.isArray(item.imageUrls)
+              ? item.imageUrls.map(function (u) { return String(u || '').trim(); }).filter(Boolean)
+              : [];
+
+            var descParts = [];
+            if (item.artistStatement) descParts.push(String(item.artistStatement).trim());
+            if (summary && summary !== title) descParts.push('Submitted Works: ' + summary);
+
+            var notesParts = ['Open Call Ref: ' + refId];
+            if (item.practiceYears) notesParts.push('Practice: ' + item.practiceYears + ' yrs');
+            if (item.socialLinks) notesParts.push('Social: ' + item.socialLinks);
+            if (item.driveFolderLink) notesParts.push('Drive Folder: ' + item.driveFolderLink);
+            if (item.publishedAt) notesParts.push('Pushed: ' + item.publishedAt);
+
+            var payload = {
+              title: title,
+              artist: artistName,
+              category: mapOpenCallGenre(genre),
+              orientation: 'Portrait',
+              status: 'draft',
+              medium: 'Oil on canvas',
+              support: 'canvas',
+              price: 'Price on Request',
+              panel_count: 1,
+              description: descParts.join('\n\n'),
+              notes: notesParts.join(' | '),
+              source_title: 'opencall:' + refId,
+              is_ai_generated: false,
+              image: imgs[0] || '/assets/images/image_1.jpg',
+              primary_image: imgs[0] || '/assets/images/image_1.jpg',
+              views: imgs.length ? imgs : ['/assets/images/image_1.jpg']
+            };
+
+            return api('/api/artworks', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            }).then(function (res) {
+              if (res && res.artworks) state.artworks = sortArtworksByOrder(res.artworks);
+              importedCount++;
+            }).catch(function (err) {
+              console.warn('Failed importing Open Call refId ' + refId + ':', err);
+            });
+          });
+        });
+
+        return chain.then(function () {
+          if (importedCount > 0) {
+            updateNavBadges();
+            renderCollection();
+            renderRecentList();
+            showToast('Imported ' + importedCount + ' Open Call artist draft(s)!');
+          }
+        });
+      })
+      .catch(function (err) {
+        if (!silent) showToast('Open Call sync failed: ' + err.message, true);
+      })
+      .finally(function () {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Sync Open Call Drafts';
+        }
+      });
   }
 
   function renderSiteControls() {
@@ -700,6 +822,7 @@
       }
 
       var tierVal = a.collection_tier || '';
+      var isOpenCall = !!(a.source_title && a.source_title.indexOf('opencall:') === 0);
       var tierOpts = '<option value="">Tier: Unassigned</option>' + COLLECTION_TIERS.map(function (t) {
         return '<option value="' + escapeHtml(t) + '" ' + (tierVal === t ? 'selected' : '') + '>' + escapeHtml(t) + '</option>';
       }).join('');
@@ -709,6 +832,7 @@
         '  <div class="col-card-img" data-edit-id="' + a.id + '">',
         '    <img loading="lazy" src="' + escapeHtml(formatImgUrl(a.image)) + '" alt="' + escapeHtml(a.title) + '" />',
         '    <span class="status-pill ' + escapeHtml(st) + '">' + escapeHtml(st) + '</span>',
+        (isOpenCall ? '    <span class="opencall-pill">Open Call</span>' : ''),
         (isAi ? '    <span class="ai-pill">AI Image</span>' : ''),
         (tierVal ? '    <span class="tier-pill ' + getTierClass(tierVal) + '">' + escapeHtml(tierVal.replace(/^Rivani\s+/i, '')) + '</span>' : ''),
         '    <span class="id-pill">#' + a.id + '</span>',
@@ -1458,6 +1582,9 @@
     }
     if ($('#saveCatalogOrderBtn')) {
       $('#saveCatalogOrderBtn').onclick = saveCatalogOrder;
+    }
+    if ($('#syncOpenCallBtn')) {
+      $('#syncOpenCallBtn').onclick = function () { syncOpenCallDrafts(false); };
     }
 
     // Wire all Select + Custom fields uniformly
