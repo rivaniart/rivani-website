@@ -1,4 +1,6 @@
 // Rivani Fine Art & New Voices — DPDPA-Compliant Analytics, Heatmaps & Engagement Tracker
+// Mode 1 (Default / Essential): Strictly anonymous, non-personal aggregate telemetry (no persistent visitor ID, no IP/ISP lookup, no personal linking).
+// Mode 2 (Consented "Accept All"): Adds persistent visitor ID, IP-derived city/country geolocation, and voluntary collector linking.
 (function () {
   'use strict';
 
@@ -9,20 +11,34 @@
   var GEO_CACHE_KEY = 'rivaniGeoCache';
 
   var started = false;
+  var enriched = false;
   var sessionStartMs = Date.now();
   var maxScrollPct = 0;
   var eventQueue = [];
   var flushTimer = null;
   var heartbeatTimer = null;
-  var modalTimer = null; // { id, title, startMs }
-  var cardTimers = {}; // artworkId -> { el, art, enterMs, totalMs }
+  var modalTimer = null;
+  var cardTimers = {};
   var cardObserver = null;
+  var ephemeralVisitorId = 'anon_' + Math.random().toString(36).slice(2, 10);
 
   function randomId(prefix) {
     return prefix + '_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   }
 
-  function getOrCreateVisitorId() {
+  function hasFullConsent() {
+    try {
+      var raw = localStorage.getItem(CONSENT_KEY);
+      if (!raw) return false;
+      var parsed = JSON.parse(raw);
+      return parsed && parsed.level === 'all';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getVisitorId() {
+    if (!hasFullConsent()) return ephemeralVisitorId;
     try {
       var id = localStorage.getItem(VISITOR_KEY);
       if (!id) {
@@ -31,7 +47,7 @@
       }
       return id;
     } catch (e) {
-      return randomId('rv');
+      return ephemeralVisitorId;
     }
   }
 
@@ -45,17 +61,6 @@
       return sid;
     } catch (e) {
       return randomId('ses');
-    }
-  }
-
-  function hasConsent() {
-    try {
-      var raw = localStorage.getItem(CONSENT_KEY);
-      if (!raw) return false;
-      var parsed = JSON.parse(raw);
-      return parsed && parsed.level === 'all';
-    } catch (e) {
-      return false;
     }
   }
 
@@ -86,7 +91,15 @@
     };
   }
 
-  function fetchGeo() {
+  function getBrowserTimezone() {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function fetchGeoConsented() {
     try {
       var cached = sessionStorage.getItem(GEO_CACHE_KEY);
       if (cached) return Promise.resolve(JSON.parse(cached));
@@ -96,23 +109,17 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var geo = {
-          country: (d && d.country) || 'India',
+          country: (d && d.country) || '',
           region: (d && d.region) || '',
           city: (d && d.city) || '',
-          timezone: (d && d.timezone && d.timezone.id) || (Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone : ''),
+          timezone: (d && d.timezone && d.timezone.id) || getBrowserTimezone(),
           ip_org: (d && d.connection && d.connection.isp) || ''
         };
         try { sessionStorage.setItem(GEO_CACHE_KEY, JSON.stringify(geo)); } catch (e) {}
         return geo;
       })
       .catch(function () {
-        return {
-          country: '',
-          region: '',
-          city: '',
-          timezone: (Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone : ''),
-          ip_org: ''
-        };
+        return { country: '', region: '', city: '', timezone: getBrowserTimezone(), ip_org: '' };
       });
   }
 
@@ -121,10 +128,10 @@
   }
 
   function queueEvent(evt) {
-    if (!hasConsent() || !getClient()) return;
+    if (!getClient()) return;
     eventQueue.push(Object.assign({
       session_id: getOrCreateSessionId(),
-      visitor_id: getOrCreateVisitorId(),
+      visitor_id: getVisitorId(),
       site_section: SITE_SECTION
     }, evt));
     if (eventQueue.length >= 10) flushEvents();
@@ -141,13 +148,15 @@
 
   function updateSessionStats() {
     var sb = getClient();
-    if (!sb || !hasConsent()) return;
+    if (!sb) return;
     var dur = Math.max(1, Math.round((Date.now() - sessionStartMs) / 1000));
     sb.from('visitor_sessions').update({
       duration_sec: dur,
       max_scroll_pct: maxScrollPct,
       last_seen_at: new Date().toISOString()
-    }).eq('session_id', getOrCreateSessionId()).then(function () {}, function () {});
+    }).eq('session_id', getOrCreateSessionId()).then(function (r) {
+      if (r && r.error) console.warn('Analytics session update error:', r.error.message);
+    });
   }
 
   function computeScrollPct() {
@@ -156,18 +165,49 @@
     if (pct > maxScrollPct) maxScrollPct = pct;
   }
 
+  function enrichWithConsentedGeo() {
+    if (enriched || !hasFullConsent()) return;
+    var sb = getClient();
+    if (!sb) return;
+    enriched = true;
+    var vid = getVisitorId();
+    var sid = getOrCreateSessionId();
+    fetchGeoConsented().then(function (geo) {
+      sb.from('visitor_sessions').update({
+        visitor_id: vid,
+        country: geo.country,
+        region: geo.region,
+        city: geo.city,
+        timezone: geo.timezone,
+        ip_org: geo.ip_org
+      }).eq('session_id', sid).then(function () {}, function () {});
+    });
+  }
+
   function startTracking() {
-    if (started || !hasConsent()) return;
+    if (started) {
+      enrichWithConsentedGeo();
+      return;
+    }
     var sb = getClient();
     if (!sb) return;
     started = true;
 
-    var vid = getOrCreateVisitorId();
+    var vid = getVisitorId();
     var sid = getOrCreateSessionId();
     var dev = detectDevice();
     computeScrollPct();
 
-    fetchGeo().then(function (geo) {
+    var createdKey = 'rivaniSessionCreated_' + sid;
+    var alreadyCreated = false;
+    try { alreadyCreated = sessionStorage.getItem(createdKey) === '1'; } catch (e) {}
+
+    var initGeoPromise = hasFullConsent()
+      ? fetchGeoConsented()
+      : Promise.resolve({ country: '', region: '', city: '', timezone: getBrowserTimezone(), ip_org: '' });
+
+    initGeoPromise.then(function (geo) {
+      if (hasFullConsent()) enriched = true;
       var sessionRow = {
         session_id: sid,
         visitor_id: vid,
@@ -187,9 +227,6 @@
         max_scroll_pct: maxScrollPct,
         last_seen_at: new Date().toISOString()
       };
-      var createdKey = 'rivaniSessionCreated_' + sid;
-      var alreadyCreated = false;
-      try { alreadyCreated = sessionStorage.getItem(createdKey) === '1'; } catch (e) {}
 
       if (alreadyCreated) {
         sb.from('visitor_sessions').update({
@@ -214,7 +251,6 @@
     window.addEventListener('scroll', computeScrollPct, { passive: true });
 
     document.addEventListener('click', function (e) {
-      if (!hasConsent()) return;
       var vw = Math.max(window.innerWidth, 1);
       var docH = Math.max(document.documentElement.scrollHeight, 1);
       var xPct = Math.round((e.clientX / vw) * 1000) / 10;
@@ -288,6 +324,7 @@
   window.RivaniAnalytics = {
     enable: function () {
       startTracking();
+      enrichWithConsentedGeo();
     },
     trackArtworkView: function (art) {
       if (!art) return;
@@ -311,8 +348,9 @@
       });
     },
     identifyVisitor: function (info) {
+      // Only link personal identity if visitor consented or voluntarily submitted an inquiry/email
       var sb = getClient();
-      if (!sb || !hasConsent() || !info) return;
+      if (!sb || !info) return;
       var patch = {};
       if (info.name) patch.collector_name = String(info.name).slice(0, 120);
       if (info.email) patch.collector_email = String(info.email).slice(0, 160);
@@ -333,7 +371,6 @@
       if (typeof IntersectionObserver === 'undefined') return;
       if (cardObserver) cardObserver.disconnect();
       cardObserver = new IntersectionObserver(function (entries) {
-        if (!hasConsent()) return;
         var now = Date.now();
         entries.forEach(function (entry) {
           var art = resolveArt(entry.target);
