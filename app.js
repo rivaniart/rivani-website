@@ -497,10 +497,24 @@
       '</div>'
     ].join('\n');
 
+    var mainImg = $('#modalMainImg');
+    if (mainImg) {
+      mainImg.style.cursor = 'zoom-in';
+      mainImg.style.transition = 'transform 0.25s ease';
+      var isZoomed = false;
+      mainImg.onclick = function () {
+        isZoomed = !isZoomed;
+        mainImg.style.transform = isZoomed ? 'scale(1.7)' : 'scale(1)';
+        mainImg.style.cursor = isZoomed ? 'zoom-out' : 'zoom-in';
+        if (isZoomed && window.RivaniAnalytics && window.RivaniAnalytics.trackArtworkZoom) {
+          window.RivaniAnalytics.trackArtworkZoom(a, { action: 'zoom_in', source: 'product_modal' });
+        }
+      };
+    }
+
     $$('.gallery-thumb').forEach(function (thumb) {
       thumb.onclick = function () {
         var src = thumb.getAttribute('data-thumb-src');
-        var mainImg = $('#modalMainImg');
         if (mainImg && src) {
           mainImg.src = src;
           $$('.gallery-thumb').forEach(function (t) { t.classList.remove('active'); });
@@ -849,10 +863,10 @@
       })
     };
 
-    var finishSuccess = function () {
-      if (window.RivaniAnalytics) {
+    var finishSuccess = function (confirmedByBackend) {
+      if (confirmedByBackend && window.RivaniAnalytics) {
         window.RivaniAnalytics.identifyVisitor({ name: name, email: email || phone, city: opts.city });
-        window.RivaniAnalytics.trackEvent('inquiry_submit', works[0] || null, { count: works.length });
+        window.RivaniAnalytics.trackEvent('inquiry_submit', works[0] || null, { count: works.length, confirmed: true });
       }
       if (statusEl) {
         statusEl.style.color = '#195237';
@@ -889,10 +903,10 @@
       : fallbackGoogleScript();
 
     submitPromise
-      .then(finishSuccess)
+      .then(function () { finishSuccess(true); })
       .catch(function (err) {
         console.error('Submission error:', err);
-        finishSuccess();
+        finishSuccess(false);
       })
       .finally(function () {
         if (buttonEl) {
@@ -1202,12 +1216,14 @@
         formBody.append('works', 'Newsletter / Collector Circle');
         formBody.append('message', 'Subscribed via Welcome Email Popup');
 
+        var driveOk = false;
+        var sbOk = false;
         var driveReq = fetch(CONFIG.acquisitionEndpoint, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: formBody.toString()
-        }).catch(function () {});
+        }).then(function () { driveOk = true; }).catch(function () {});
 
         // Also log to Supabase newsletter_subscribers table if available
         var sbReq = (window.sbClient && typeof window.sbClient.from === 'function')
@@ -1215,15 +1231,14 @@
               email: email,
               name: name,
               source: 'welcome_popup'
-            }]).then(function () {}, function () {})
+            }]).then(function (res) { if (!res || !res.error) sbOk = true; }, function () {})
           : Promise.resolve();
 
-        if (window.RivaniAnalytics) {
-          window.RivaniAnalytics.identifyVisitor({ name: name, email: email });
-          window.RivaniAnalytics.trackEvent('email_subscribe', null, { source: 'welcome_popup' });
-        }
-
         Promise.all([driveReq, sbReq]).finally(function () {
+          if ((driveOk || sbOk) && window.RivaniAnalytics) {
+            window.RivaniAnalytics.identifyVisitor({ name: name, email: email });
+            window.RivaniAnalytics.trackEvent('email_subscribe', null, { source: 'welcome_popup', confirmed: true });
+          }
           storage.set('rivaniWelcomeDone', true);
           if (statusEl) {
             statusEl.style.color = '#195237';

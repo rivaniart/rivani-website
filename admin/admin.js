@@ -2023,12 +2023,15 @@
         completeAuthenticatedEntry(session.user.email);
       } else {
         if (authModal) authModal.style.display = 'flex';
-        if (authBypassBtn) {
+        var isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        if (authBypassBtn && isLocalHost) {
           authBypassBtn.style.display = 'block';
           authBypassBtn.onclick = function () {
             window.localStorage.removeItem('rivani_force_supabase');
             location.href = location.pathname;
           };
+        } else if (authBypassBtn) {
+          authBypassBtn.style.display = 'none';
         }
       }
     });

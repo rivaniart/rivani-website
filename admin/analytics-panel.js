@@ -304,15 +304,26 @@
 
     var artViews = events.filter(function (e) { return e.event_type === 'artwork_view'; }).length;
     var artLikes = events.filter(function (e) { return e.event_type === 'artwork_like'; }).length;
+    var artZooms = events.filter(function (e) { return e.event_type === 'artwork_zoom'; }).length;
+    var waClicks = events.filter(function (e) { return e.event_type === 'whatsapp_click'; }).length;
+    var confirmedInquiries = events.filter(function (e) { return e.event_type === 'inquiry_submit'; }).length;
     var avgDur = sessions.length ? Math.round(totalDur / sessions.length) : 0;
     var avgScroll = sessions.length ? Math.round(totalScroll / sessions.length) : 0;
 
+    events.forEach(function (e) {
+      if (e.event_type === 'page_view' && e.meta && e.meta.utm) {
+        var u = e.meta.utm;
+        var utmLabel = 'UTM: ' + [u.utm_source, u.utm_medium, u.utm_campaign].filter(Boolean).join(' / ');
+        if (utmLabel !== 'UTM: ') refCounts[utmLabel] = (refCounts[utmLabel] || 0) + 1;
+      }
+    });
+
     if ($('#kpiSessions')) $('#kpiSessions').textContent = sessions.length;
-    if ($('#kpiVisitors')) $('#kpiVisitors').textContent = Object.keys(uniqueVisitors).length + ' unique visitors';
+    if ($('#kpiVisitors')) $('#kpiVisitors').textContent = Object.keys(uniqueVisitors).length + ' unique · ' + waClicks + ' WA · ' + confirmedInquiries + ' inquiries';
     if ($('#kpiAvgTime')) $('#kpiAvgTime').textContent = formatDuration(avgDur);
     if ($('#kpiAvgScroll')) $('#kpiAvgScroll').textContent = avgScroll + '% avg scroll depth';
     if ($('#kpiArtViews')) $('#kpiArtViews').textContent = artViews;
-    if ($('#kpiArtLikes')) $('#kpiArtLikes').textContent = artLikes + ' likes / shortlists';
+    if ($('#kpiArtLikes')) $('#kpiArtLikes').textContent = artLikes + ' likes · ' + artZooms + ' zooms';
     if ($('#kpiIdentified')) $('#kpiIdentified').textContent = identifiedCount;
 
     renderHeatmap(events);
@@ -337,11 +348,22 @@
         tbody.innerHTML = sessions.slice(0, 60).map(function (s) {
           var sEvts = eventsBySession[s.session_id] || [];
           var viewedTitles = [];
+          var milestones = [];
           sEvts.forEach(function (ev) {
             if (ev.event_type === 'artwork_view' && ev.artwork_title && viewedTitles.indexOf(ev.artwork_title) === -1) {
               viewedTitles.push(ev.artwork_title);
+            } else if (ev.event_type === 'artwork_zoom' && milestones.indexOf('Zoom') === -1) {
+              milestones.push('Zoom');
+            } else if (ev.event_type === 'whatsapp_click' && milestones.indexOf('WhatsApp') === -1) {
+              milestones.push('WhatsApp');
+            } else if (ev.event_type === 'inquiry_submit' && milestones.indexOf('Enquiry') === -1) {
+              milestones.push('Enquiry');
+            } else if (ev.event_type === 'artist_open_call' && milestones.indexOf('Open Call') === -1) {
+              milestones.push('Open Call');
             }
           });
+          var summaryItems = viewedTitles.slice(0, 3);
+          if (milestones.length) summaryItems.push('[' + milestones.join(', ') + ']');
           var who = (s.collector_name || s.collector_email)
             ? '<strong>' + escapeHtml(s.collector_name || 'Collector') + '</strong><br><span class="hint">' + escapeHtml(s.collector_email || '') + '</span>'
             : '<span class="hint">Anonymous (' + escapeHtml((s.visitor_id || '').slice(0, 10)) + ')</span>';
@@ -357,7 +379,7 @@
             '  <td>' + escapeHtml(loc) + '</td>',
             '  <td>' + escapeHtml([s.device_type, s.os, s.browser].filter(Boolean).join(' · ')) + '</td>',
             '  <td>' + formatDuration(s.duration_sec) + ' · ' + (s.max_scroll_pct || 0) + '%</td>',
-            '  <td>' + escapeHtml(viewedTitles.slice(0, 3).join(', ') || '—') + '</td>',
+            '  <td>' + escapeHtml(summaryItems.join(', ') || '—') + '</td>',
             '</tr>'
           ].join('');
         }).join('');

@@ -587,6 +587,7 @@
         <div><a href="https://rivaniart.co/" class="hover:text-vermilion uppercase">RIVANI FINE ART (MAIN) ↗</a></div>
         <div><a href="#scale-calibrator" class="hover:text-vermilion">ARCHITECTURAL SCALE TOOL</a></div>
         <div><button onclick="openLedgerDrawer()" class="hover:text-vermilion uppercase">PATRON PROVENANCE LEDGER</button></div>
+        <div><a href="affiliate.html" class="hover:text-vermilion uppercase">AFFILIATE &amp; RETAIL PARTNERS</a></div>
       </div>
 
       <div class="md:col-span-3 font-mono text-xs">
@@ -870,7 +871,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./data/supabase-config.js?v=12.0"></script>
   <script src="./data/newvoices-artworks.js?v=12.0"></script>
-  <script src="./data/analytics-tracker.js?v=15.0"></script>
+  <script src="./data/analytics-tracker.js?v=18.0"></script>
 
   <!-- JAVASCRIPT APPLICATION LOGIC (WIRED TO SUPABASE + STATIC FALLBACK) -->
   <script>
@@ -1359,7 +1360,7 @@
       if (state.modalView === 'situ') {
         btnSitu.classList.add('bg-ink', 'text-canvas'); btnStudio.classList.remove('bg-ink', 'text-canvas');
         caption.textContent = (art.framed_description || 'FRAMED IN ARCHIVAL GALLERY WOOD').toUpperCase();
-        container.innerHTML = `<div class="w-full max-w-[340px] museum-frame"><div class="w-full ${art.aspectClass} overflow-hidden"><img src="${escapeHtml(art.imgUrl)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover" /></div></div>`;
+        container.innerHTML = `<div class="w-full max-w-[340px] museum-frame"><div class="w-full ${art.aspectClass} overflow-hidden"><img src="${escapeHtml(art.imgUrl)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover modal-zoom-img" /></div></div>`;
       } else {
         btnStudio.classList.add('bg-ink', 'text-canvas'); btnSitu.classList.remove('bg-ink', 'text-canvas');
         caption.textContent = 'UNFRAMED RAW WORK IN ARTIST STUDIO';
@@ -1367,8 +1368,22 @@
           <div class="relative w-full max-w-[340px] ${art.aspectClass} border border-ink/40">
             <div class="masking-tape w-12 h-3.5 absolute -top-2 -left-3 -rotate-12 z-10"></div>
             <div class="masking-tape w-12 h-3.5 absolute -top-2 -right-3 rotate-12 z-10"></div>
-            <div class="w-full h-full overflow-hidden"><img src="${escapeHtml(art.imgUrl)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover" /></div>
+            <div class="w-full h-full overflow-hidden"><img src="${escapeHtml(art.imgUrl)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover modal-zoom-img" /></div>
           </div>`;
+      }
+      const zoomImg = container.querySelector('.modal-zoom-img');
+      if (zoomImg) {
+        zoomImg.style.cursor = 'zoom-in';
+        zoomImg.style.transition = 'transform 0.25s ease';
+        let zoomed = false;
+        zoomImg.onclick = () => {
+          zoomed = !zoomed;
+          zoomImg.style.transform = zoomed ? 'scale(1.7)' : 'scale(1)';
+          zoomImg.style.cursor = zoomed ? 'zoom-out' : 'zoom-in';
+          if (zoomed && window.RivaniAnalytics && window.RivaniAnalytics.trackArtworkZoom) {
+            window.RivaniAnalytics.trackArtworkZoom(art, { action: 'zoom_in', view: state.modalView, source: 'newvoices_modal' });
+          }
+        };
       }
     }
 
@@ -1479,12 +1494,12 @@
         method: 'POST', mode: 'no-cors',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: formBody.toString()
+      }).then(() => {
+        if (window.RivaniAnalytics) {
+          window.RivaniAnalytics.identifyVisitor({ name: name, email: contact });
+          window.RivaniAnalytics.trackEvent('inquiry_submit', null, { works: worksSummary, source: 'patron_ledger', confirmed: true });
+        }
       }).catch(() => {});
-
-      if (window.RivaniAnalytics) {
-        window.RivaniAnalytics.identifyVisitor({ name: name, email: contact });
-        window.RivaniAnalytics.trackEvent('inquiry_submit', null, { works: worksSummary, source: 'patron_ledger' });
-      }
 
       document.getElementById('patron-form').classList.add('hidden');
       document.getElementById('ledger-confirmation').classList.remove('hidden');
@@ -1519,20 +1534,24 @@
       formBody.append('works', document.getElementById('app-url').value.trim());
       formBody.append('message', document.getElementById('app-note').value.trim());
 
+      const appName = document.getElementById('app-name').value.trim();
+      const appCity = document.getElementById('app-city').value.trim();
+      const appContact = document.getElementById('app-contact').value.trim();
+
       fetch(ACQUISITION_ENDPOINT, {
         method: 'POST', mode: 'no-cors',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: formBody.toString()
+      }).then(() => {
+        if (window.RivaniAnalytics) {
+          window.RivaniAnalytics.identifyVisitor({
+            name: appName,
+            email: appContact,
+            city: appCity
+          });
+          window.RivaniAnalytics.trackEvent('artist_open_call', null, { source: 'newvoices_open_call', confirmed: true });
+        }
       }).catch(() => {});
-
-      if (window.RivaniAnalytics) {
-        window.RivaniAnalytics.identifyVisitor({
-          name: document.getElementById('app-name').value.trim(),
-          email: document.getElementById('app-contact').value.trim(),
-          city: document.getElementById('app-city').value.trim()
-        });
-        window.RivaniAnalytics.trackEvent('artist_open_call', null, { source: 'newvoices_open_call' });
-      }
 
       document.getElementById('artist-application-form').classList.add('hidden');
       document.getElementById('artist-confirmation').classList.remove('hidden');
@@ -1565,22 +1584,23 @@
       formBody.append('works', 'New Voices Collector Circle');
       formBody.append('message', 'Subscribed via New Voices Monograph Popup');
 
+      let driveOk = false;
+      let sbOk = false;
       const driveReq = fetch(ACQUISITION_ENDPOINT, {
         method: 'POST', mode: 'no-cors',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: formBody.toString()
-      }).catch(() => {});
+      }).then(() => { driveOk = true; }).catch(() => {});
 
       const sbReq = (window.sbClient && typeof window.sbClient.from === 'function')
-        ? window.sbClient.from('newsletter_subscribers').insert([{ email, name, source: 'newvoices_welcome_popup' }]).then(() => {}, () => {})
+        ? window.sbClient.from('newsletter_subscribers').insert([{ email, name, source: 'newvoices_welcome_popup' }]).then((res) => { if (!res || !res.error) sbOk = true; }, () => {})
         : Promise.resolve();
 
-      if (window.RivaniAnalytics) {
-        window.RivaniAnalytics.identifyVisitor({ name, email });
-        window.RivaniAnalytics.trackEvent('email_subscribe', null, { source: 'newvoices_welcome_popup' });
-      }
-
       Promise.all([driveReq, sbReq]).finally(() => {
+        if ((driveOk || sbOk) && window.RivaniAnalytics) {
+          window.RivaniAnalytics.identifyVisitor({ name, email });
+          window.RivaniAnalytics.trackEvent('email_subscribe', null, { source: 'newvoices_welcome_popup', confirmed: true });
+        }
         try { localStorage.setItem('rivaniWelcomeDone', 'true'); } catch (e) {}
         statusEl.textContent = 'Thank you — you are on the Rivani New Voices list.';
         btn.textContent = 'SUBSCRIBED ✓';
