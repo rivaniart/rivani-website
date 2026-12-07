@@ -1970,7 +1970,53 @@
     }
 
     var otpVerifiedKey = 'rivaniOtpVerified_' + SITE_SECTION;
-    window.RivaniBackend.getSession().then(function (session) {
+
+    // Seamless SSO handoff when switching between Rivani Main <-> New Voices Admin
+    function consumeSsoHash() {
+      var hash = window.location.hash || '';
+      if (hash.indexOf('sso_at=') === -1) return Promise.resolve(false);
+      var params = new URLSearchParams(hash.replace(/^#/, ''));
+      var at = params.get('sso_at');
+      var rt = params.get('sso_rt');
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      var sb = window.RivaniBackend.getClient();
+      if (!sb || !at || !rt) return Promise.resolve(false);
+      return sb.auth.setSession({ access_token: at, refresh_token: rt }).then(function (res) {
+        if (res && res.data && res.data.session) {
+          try { sessionStorage.setItem(otpVerifiedKey, '1'); } catch (e) {}
+          return true;
+        }
+        return false;
+      }).catch(function () { return false; });
+    }
+
+    // Wire switcher buttons to carry active session across subdomains
+    $$('.switcher-btn').forEach(function (link) {
+      if (link.classList.contains('active')) return;
+      link.addEventListener('click', function (e) {
+        var sb = window.RivaniBackend.getClient();
+        if (!sb) return;
+        e.preventDefault();
+        var targetHref = link.getAttribute('href');
+        sb.auth.getSession().then(function (res) {
+          var sess = res && res.data && res.data.session;
+          if (sess && sess.access_token && sess.refresh_token) {
+            var sep = targetHref.indexOf('#') !== -1 ? '&' : '#';
+            window.location.href = targetHref + sep + 'sso_at=' + encodeURIComponent(sess.access_token) + '&sso_rt=' + encodeURIComponent(sess.refresh_token);
+          } else {
+            window.location.href = targetHref;
+          }
+        }).catch(function () {
+          window.location.href = targetHref;
+        });
+      });
+    });
+
+    consumeSsoHash().then(function () {
+      return window.RivaniBackend.getSession();
+    }).then(function (session) {
       var otpOk = false;
       try { otpOk = sessionStorage.getItem(otpVerifiedKey) === '1'; } catch (e) {}
       if (session && session.user && otpOk) {

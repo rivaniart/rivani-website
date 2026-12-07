@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS public.admin_users (
 -- Seed Master Admin accounts (update emails if needed)
 INSERT INTO public.admin_users (email, display_name, role, active, created_by)
 VALUES
+  ('artadmin@rivaniart.com', 'Rivani Master Admin', 'master_admin', true, 'system'),
   ('admin@rivaniart.com', 'Rivani Master Admin', 'master_admin', true, 'system'),
   ('newvoices@rivaniart.com', 'New Voices Master Admin', 'master_admin', true, 'system')
 ON CONFLICT (email) DO UPDATE SET role = 'master_admin', active = true;
