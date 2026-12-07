@@ -147,9 +147,9 @@
         <a href="#scale-calibrator" class="py-1 border-b border-transparent hover:border-ink transition-colors">
           Wall Scale
         </a>
-        <button onclick="openArtistModal()" class="py-1 border-b border-transparent hover:border-vermilion hover:text-vermilion transition-colors uppercase">
+        <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="py-1 border-b border-transparent hover:border-vermilion hover:text-vermilion transition-colors uppercase">
           Artist Open Call ↗
-        </button>
+        </a>
         <a href="https://rivaniart.co/" class="py-1 border-b border-transparent hover:border-ink transition-colors text-slate">
           Rivani Main ↗
         </a>
@@ -202,9 +202,9 @@
             <a href="#exhibition" class="bg-ink text-canvas px-7 py-4 font-mono text-xs uppercase tracking-[0.08em] border border-ink hover:bg-vermilion hover:border-vermilion transition-colors">
               ENTER EXHIBITION ↓
             </a>
-            <button onclick="openArtistModal()" class="bg-transparent text-ink px-7 py-4 font-mono text-xs uppercase tracking-[0.08em] border border-ink hover:bg-surface transition-colors">
+            <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="bg-transparent text-ink px-7 py-4 font-mono text-xs uppercase tracking-[0.08em] border border-ink hover:bg-surface transition-colors inline-block">
               SUBMIT STUDIO PORTFOLIO ↗
-            </button>
+            </a>
           </div>
         </div>
 
@@ -582,11 +582,8 @@
       <div class="md:col-span-4 font-mono text-xs space-y-2.5">
         <p class="text-[10px] uppercase tracking-[0.08em] text-slate mb-3">EXHIBITION ARCHIVE</p>
         <div><a href="#exhibition" class="hover:text-vermilion">VOL. 01 — NEW VOICES (CURRENT)</a></div>
-        <div><button onclick="openArtistModal()" class="hover:text-vermilion uppercase">VOL. 02 — ARTIST OPEN CALL</button></div>
-        <div><a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="hover:text-vermilion uppercase">OPENCALL.RIVANIART.CO ↗</a></div>
+        <div><a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="hover:text-vermilion uppercase">VOL. 02 — ARTIST OPEN CALL ↗</a></div>
         <div><a href="https://rivaniart.co/" class="hover:text-vermilion uppercase">RIVANI FINE ART (MAIN) ↗</a></div>
-        <div><a href="#scale-calibrator" class="hover:text-vermilion">ARCHITECTURAL SCALE TOOL</a></div>
-        <div><button onclick="openLedgerDrawer()" class="hover:text-vermilion uppercase">PATRON PROVENANCE LEDGER</button></div>
         <div><a href="affiliate.html" class="hover:text-vermilion uppercase">AFFILIATE &amp; RETAIL PARTNERS</a></div>
       </div>
 
@@ -746,61 +743,7 @@
     </div>
   </div>
 
-  <!-- 9. ARTIST OPEN CALL MODAL (VOL. 02 SUBMISSIONS) -->
-  <div id="artist-modal" class="fixed inset-0 z-50 hidden bg-ink/70 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-canvas border border-ink w-full max-w-2xl p-6 sm:p-10">
-      <div class="flex justify-between items-start pb-5 border-b border-ink mb-6">
-        <div>
-          <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-vermilion block mb-1">NO SUBMISSION FEES • 85% ARTIST REMUNERATION</span>
-          <h2 class="font-serif text-3xl sm:text-4xl text-ink">Submit Studio Portfolio — Vol. 02</h2>
-        </div>
-        <button onclick="closeArtistModal()" class="border border-ink w-9 h-9 flex items-center justify-center font-mono text-sm hover:bg-ink hover:text-canvas">✕</button>
-      </div>
-
-      <form id="artist-application-form" onsubmit="submitArtistApplication(event)" class="space-y-4">
-        <p class="text-sm text-slate leading-relaxed mb-4">
-          Open to independent painters and works-on-paper artists under 35 practicing anywhere in India. Or apply directly at <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="underline text-ink">opencall.rivaniart.co ↗</a>.
-        </p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">ARTIST NAME</label>
-            <input type="text" id="app-name" required placeholder="Full Name" class="w-full bg-transparent border border-ink px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion">
-          </div>
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">STUDIO CITY &amp; YEAR OF BIRTH</label>
-            <input type="text" id="app-city" required placeholder="e.g. Vadodara, 1999" class="w-full bg-transparent border border-ink px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion">
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">EMAIL / PHONE</label>
-            <input type="text" id="app-contact" required placeholder="artist@studio.in" class="w-full bg-transparent border border-ink px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion">
-          </div>
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">PORTFOLIO DRIVE OR INSTAGRAM URL</label>
-            <input type="url" id="app-url" required placeholder="https://..." class="w-full bg-transparent border border-ink px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion">
-          </div>
-        </div>
-        <div>
-          <label class="block font-mono text-[10px] uppercase tracking-[0.08em] mb-1">YOUR STUDIO NOTE: WHAT VISUAL PROBLEM ARE YOU CURRENTLY OBSESSED WITH?</label>
-          <textarea id="app-note" rows="3" required placeholder="Tell us in two honest sentences..." class="w-full bg-transparent border border-ink px-3 py-2 text-sm focus:outline-none focus:border-vermilion"></textarea>
-        </div>
-        <div class="pt-2 flex justify-end gap-3">
-          <button type="button" onclick="closeArtistModal()" class="border border-ink px-5 py-3 font-mono text-xs uppercase tracking-[0.08em] hover:bg-surface">CANCEL</button>
-          <button type="submit" class="bg-ink text-canvas px-6 py-3 font-mono text-xs uppercase tracking-[0.08em] hover:bg-vermilion transition-colors">TRANSMIT PORTFOLIO DOSSIER →</button>
-        </div>
-      </form>
-
-      <div id="artist-confirmation" class="hidden border border-ink bg-surface p-6 mt-4">
-        <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-vermilion block mb-2">✦ DOSSIER LOGGED IN CURATORIAL QUEUE</span>
-        <h3 class="font-serif text-2xl text-ink mb-2">Thank you for sharing your studio voice.</h3>
-        <p class="text-xs text-slate leading-relaxed mb-4">Our curatorial committee reviews every submission individually without algorithmic filtering. Expect a personal response within 14 days.</p>
-        <button onclick="closeArtistModal()" class="bg-ink text-canvas px-5 py-2.5 font-mono text-[10px] uppercase tracking-[0.08em]">RETURN TO GALLERY</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 10. WELCOME "KEEP IN TOUCH" EMAIL CAPTURE MODAL -->
+  <!-- 9. WELCOME "KEEP IN TOUCH" EMAIL CAPTURE MODAL -->
   <div id="welcome-modal" class="fixed inset-0 z-50 hidden bg-ink/70 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-canvas border border-ink w-full max-w-md p-8 text-center relative">
       <button onclick="closeWelcomeModal(true)" aria-label="Close" class="border border-ink w-8 h-8 flex items-center justify-center font-mono text-xs absolute top-4 right-4 hover:bg-ink hover:text-canvas">✕</button>
@@ -1515,47 +1458,10 @@
     }
 
     // =========================================================================
-    // ARTIST OPEN CALL, WELCOME POPUP & DPDPA COMPLIANCE
+    // ARTIST OPEN CALL REDIRECT, WELCOME POPUP & DPDPA COMPLIANCE
     // =========================================================================
     function openArtistModal() {
-      document.getElementById('artist-application-form').classList.remove('hidden');
-      document.getElementById('artist-confirmation').classList.add('hidden');
-      document.getElementById('artist-modal').classList.remove('hidden');
-    }
-    function closeArtistModal() { document.getElementById('artist-modal').classList.add('hidden'); }
-
-    function submitArtistApplication(e) {
-      e.preventDefault();
-      const formBody = new URLSearchParams();
-      formBody.append('name', document.getElementById('app-name').value.trim());
-      formBody.append('city', document.getElementById('app-city').value.trim());
-      formBody.append('email', document.getElementById('app-contact').value.trim());
-      formBody.append('source', 'New Voices Artist Open Call');
-      formBody.append('works', document.getElementById('app-url').value.trim());
-      formBody.append('message', document.getElementById('app-note').value.trim());
-
-      const appName = document.getElementById('app-name').value.trim();
-      const appCity = document.getElementById('app-city').value.trim();
-      const appContact = document.getElementById('app-contact').value.trim();
-
-      fetch(ACQUISITION_ENDPOINT, {
-        method: 'POST', mode: 'no-cors',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: formBody.toString()
-      }).then(() => {
-        if (window.RivaniAnalytics) {
-          window.RivaniAnalytics.identifyVisitor({
-            name: appName,
-            email: appContact,
-            city: appCity
-          });
-          window.RivaniAnalytics.trackEvent('artist_open_call', null, { source: 'newvoices_open_call', confirmed: true });
-        }
-      }).catch(() => {});
-
-      document.getElementById('artist-application-form').classList.add('hidden');
-      document.getElementById('artist-confirmation').classList.remove('hidden');
-      e.target.reset();
+      window.open('https://opencall.rivaniart.co', '_blank', 'noopener');
     }
 
     function openLegalModal() { document.getElementById('legal-modal').classList.remove('hidden'); }
