@@ -2,7 +2,6 @@
   'use strict';
 
   var SITE_SECTION = window.RIVANI_SITE_SECTION || 'main';
-  var OPENCALL_FEED_BASE = 'https://script.google.com/macros/s/AKfycbyLLD6ngxtEk3mK33qdEBL9GVksiJOzON9CR82LPto7jo3JsiPSuPYHH4ggW2eKAEZaCg/exec';
 
   var FILTER_BUCKETS = [
     'Abstract',
@@ -387,13 +386,30 @@
     return false;
   }
 
-  function switchTab(tabName) {
+  function switchTab(tabName, skipHistory) {
+    if (!tabName) return;
+    if (state.currentTab === 'editor' && tabName !== 'editor' && state.hasUnsavedChanges) {
+      if (!window.confirm('You have unsaved changes in the artwork form. Leave without saving?')) {
+        if (skipHistory && window.history && window.history.pushState) {
+          window.history.pushState({ rivaniAdminTab: 'editor' }, '', '#editor');
+        }
+        return;
+      }
+      state.hasUnsavedChanges = false;
+    }
+    state.currentTab = tabName;
     $$('.nav-item').forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
     });
     $$('.tab-panel').forEach(function (panel) {
       panel.classList.toggle('active', panel.id === 'tab-' + tabName);
     });
+    if (!skipHistory && window.history && window.history.pushState) {
+      var targetHash = '#' + tabName;
+      if (window.location.hash !== targetHash) {
+        window.history.pushState({ rivaniAdminTab: tabName }, '', targetHash);
+      }
+    }
   }
 
   function updateNavBadges() {
@@ -564,15 +580,17 @@
 
   function syncOpenCallDrafts(silent) {
     var feedName = SITE_SECTION === 'newvoices' ? 'newvoices' : 'rivani_main';
-    var url = OPENCALL_FEED_BASE + '?feed=' + feedName;
     var btn = $('#syncOpenCallBtn');
     if (btn) {
       btn.disabled = true;
       btn.textContent = 'Syncing Open Call…';
     }
 
-    return fetch(url)
-      .then(function (res) { return res.json(); })
+    var feedPromise = (window.RivaniBackend && window.RivaniBackend.isSupabase() && window.RivaniBackend.fetchOpenCallFeed)
+      ? window.RivaniBackend.fetchOpenCallFeed(feedName)
+      : Promise.reject(new Error('Open Call feed requires Supabase Edge Function in cloud mode.'));
+
+    return feedPromise
       .then(function (data) {
         if (!data || data.status !== 'success' || !Array.isArray(data.artists)) {
           if (!silent) showToast('No Open Call feed data returned.', true);
@@ -932,6 +950,7 @@
   function resetEditor() {
     state.editingId = null;
     state.views = [];
+    state.hasUnsavedChanges = false;
     $('#editorEyebrow').textContent = 'NEW POSTING';
     $('#editorHeading').textContent = 'Upload & Edit Artwork Posting';
     $('#editorDeleteBtn').style.display = 'none';
@@ -988,6 +1007,7 @@
     renderViews();
     refreshMuseImageOptions(museMatch ? museMatch.image : null);
     updatePreview();
+    state.hasUnsavedChanges = false;
     switchTab('editor');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1125,24 +1145,72 @@
     if (prev) sel.value = prev;
   }
 
-  function uploadFile(file) {
-    if (window.RivaniBackend && window.RivaniBackend.isSupabase()) {
-      return window.RivaniBackend.uploadImage(file);
+  function compressImageToWebP(file) {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0 || file.type === 'image/svg+xml' || file.type === 'image/gif') {
+      return Promise.resolve(file);
     }
-    return new Promise(function (resolve, reject) {
-      var reader = new FileReader();
-      reader.onload = function () {
-        api('/api/upload', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            filename: file.name,
-            dataUrl: reader.result
-          })
-        }).then(resolve).catch(reject);
+    return new Promise(function (resolve) {
+      var objUrl = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var maxDim = 1920;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(function (blob) {
+            URL.revokeObjectURL(objUrl);
+            if (!blob) { resolve(file); return; }
+            var baseName = (file.name || 'artwork').replace(/\.[^.]+$/, '');
+            var webpFile = new File([blob], baseName + '.webp', { type: 'image/webp' });
+            resolve(webpFile);
+          }, 'image/webp', 0.84);
+        } catch (err) {
+          URL.revokeObjectURL(objUrl);
+          resolve(file);
+        }
       };
-      reader.onerror = function () { reject(new Error('Could not read file ' + file.name)); };
-      reader.readAsDataURL(file);
+      img.onerror = function () {
+        URL.revokeObjectURL(objUrl);
+        resolve(file);
+      };
+      img.src = objUrl;
+    });
+  }
+
+  function uploadFile(file) {
+    return compressImageToWebP(file).then(function (readyFile) {
+      if (window.RivaniBackend && window.RivaniBackend.isSupabase()) {
+        return window.RivaniBackend.uploadImage(readyFile);
+      }
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          api('/api/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              filename: readyFile.name,
+              dataUrl: reader.result
+            })
+          }).then(resolve).catch(reject);
+        };
+        reader.onerror = function () { reject(new Error('Could not read file ' + readyFile.name)); };
+        reader.readAsDataURL(readyFile);
+      });
     });
   }
 
@@ -1836,6 +1904,41 @@
     if ($('#saveMuseOrderBtn')) {
       $('#saveMuseOrderBtn').onclick = saveMuseOrder;
     }
+
+    // Base history guard so browser Back navigates admin tabs instead of exiting to the main site
+    var initialHashTab = (window.location.hash || '').replace(/^#/, '');
+    var validTab = (initialHashTab && $('#tab-' + initialHashTab)) ? initialHashTab : 'dashboard';
+    state.currentTab = validTab;
+    if (validTab !== 'dashboard') switchTab(validTab, true);
+    if (window.history && window.history.replaceState && window.history.pushState) {
+      window.history.replaceState({ rivaniAdminGuard: true, rivaniAdminTab: 'dashboard' }, '', '#dashboard');
+      window.history.pushState({ rivaniAdminTab: validTab }, '', '#' + validTab);
+      window.addEventListener('popstate', function (e) {
+        if (e.state && e.state.rivaniAdminGuard) {
+          switchTab('dashboard', true);
+          window.history.pushState({ rivaniAdminTab: 'dashboard' }, '', '#dashboard');
+          return;
+        }
+        var target = (e.state && e.state.rivaniAdminTab) || (window.location.hash || '').replace(/^#/, '') || 'dashboard';
+        if ($('#tab-' + target)) {
+          switchTab(target, true);
+        } else {
+          switchTab('dashboard', true);
+        }
+      });
+    }
+
+    var artFormEl = $('#artworkForm');
+    if (artFormEl) {
+      artFormEl.addEventListener('input', function () { state.hasUnsavedChanges = true; });
+      artFormEl.addEventListener('change', function () { state.hasUnsavedChanges = true; });
+    }
+    window.addEventListener('beforeunload', function (e) {
+      if (state.hasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
 
     // Check Supabase authentication & setup status
     setupAuthAndBackend();

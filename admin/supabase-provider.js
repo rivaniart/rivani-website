@@ -79,6 +79,14 @@
         return res.data;
       });
     },
+    fetchOpenCallFeed: function (feedName) {
+      if (!sb) return Promise.reject(new Error('Supabase client not initialized'));
+      return sb.functions.invoke('opencall-feed', { body: { feed: feedName } }).then(function (res) {
+        if (res.error) throw new Error(res.error.message || 'Open Call Edge Function error');
+        if (res.data && res.data.error) throw new Error(res.data.error);
+        return res.data;
+      });
+    },
     signOut: function () {
       if (!sb) return Promise.resolve();
       return sb.auth.signOut();
@@ -86,11 +94,11 @@
     // Upload image directly to Supabase storage bucket
     uploadImage: function (file) {
       if (!sb) return Promise.reject(new Error('Supabase client unavailable'));
-      var ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
       var cleanName = file.name.replace(/[^a-zA-Z0-9_\-\.]/g, '_');
       var path = 'artworks/' + Date.now() + '_' + cleanName;
       return sb.storage.from('artwork-images').upload(path, file, {
         cacheControl: '3600',
+        contentType: file.type || undefined,
         upsert: true
       }).then(function (res) {
         if (res.error) throw res.error;
