@@ -37,21 +37,35 @@
   function getFilteredData() {
     var siteVal = $('#anaSiteFilter') ? $('#anaSiteFilter').value : 'all';
     var rangeVal = $('#anaRangeFilter') ? $('#anaRangeFilter').value : '30d';
-    var cutoff = getRangeCutoff(rangeVal);
+    var fromInput = $('#anaFromDt') ? $('#anaFromDt').value : '';
+    var toInput = $('#anaToDt') ? $('#anaToDt').value : '';
+
+    var fromMs = 0;
+    var toMs = 0;
+    if (rangeVal === 'custom' || fromInput || toInput) {
+      fromMs = fromInput ? new Date(fromInput).getTime() : 0;
+      toMs = toInput ? new Date(toInput).getTime() : 0;
+    } else {
+      fromMs = getRangeCutoff(rangeVal);
+    }
 
     var sessions = rawSessions.filter(function (s) {
       if (siteVal !== 'all' && (s.site_section || 'main') !== siteVal) return false;
-      if (cutoff && s.started_at && new Date(s.started_at).getTime() < cutoff) return false;
+      var ts = s.started_at ? new Date(s.started_at).getTime() : 0;
+      if (fromMs && ts < fromMs) return false;
+      if (toMs && ts > toMs) return false;
       return true;
     });
 
     var events = rawEvents.filter(function (e) {
       if (siteVal !== 'all' && (e.site_section || 'main') !== siteVal) return false;
-      if (cutoff && e.created_at && new Date(e.created_at).getTime() < cutoff) return false;
+      var ts = e.created_at ? new Date(e.created_at).getTime() : 0;
+      if (fromMs && ts < fromMs) return false;
+      if (toMs && ts > toMs) return false;
       return true;
     });
 
-    return { sessions: sessions, events: events };
+    return { sessions: sessions, events: events, fromMs: fromMs, toMs: toMs };
   }
 
   function loadAnalytics(force) {
@@ -133,6 +147,14 @@
     var clicks = events.filter(function (e) {
       return e.event_type === 'click_heatmap' && e.x_pct !== null && e.y_pct !== null;
     });
+
+    var hmSummary = $('#anaHeatmapSummary');
+    if (hmSummary) {
+      var fromStr = $('#anaFromDt') && $('#anaFromDt').value ? new Date($('#anaFromDt').value).toLocaleString() : '';
+      var toStr = $('#anaToDt') && $('#anaToDt').value ? new Date($('#anaToDt').value).toLocaleString() : '';
+      var rangeTxt = (fromStr || toStr) ? (' (' + (fromStr || 'Start') + ' → ' + (toStr || 'Now') + ')') : '';
+      hmSummary.textContent = clicks.length + ' click(s) recorded' + rangeTxt;
+    }
 
     // Clear old dots
     canvas.querySelectorAll('.ana-heat-dot').forEach(function (d) { d.remove(); });
@@ -373,7 +395,27 @@
       });
     }
     if ($('#anaSiteFilter')) $('#anaSiteFilter').addEventListener('change', function () { loadAnalytics(true); });
-    if ($('#anaRangeFilter')) $('#anaRangeFilter').addEventListener('change', renderAnalytics);
+    if ($('#anaRangeFilter')) {
+      $('#anaRangeFilter').addEventListener('change', function () {
+        if ($('#anaRangeFilter').value !== 'custom') {
+          if ($('#anaFromDt')) $('#anaFromDt').value = '';
+          if ($('#anaToDt')) $('#anaToDt').value = '';
+        }
+        renderAnalytics();
+      });
+    }
+    if ($('#anaFromDt')) {
+      $('#anaFromDt').addEventListener('change', function () {
+        if ($('#anaRangeFilter')) $('#anaRangeFilter').value = 'custom';
+        renderAnalytics();
+      });
+    }
+    if ($('#anaToDt')) {
+      $('#anaToDt').addEventListener('change', function () {
+        if ($('#anaRangeFilter')) $('#anaRangeFilter').value = 'custom';
+        renderAnalytics();
+      });
+    }
     if ($('#anaRefreshBtn')) $('#anaRefreshBtn').addEventListener('click', function () { loadAnalytics(true); });
     if ($('#anaExportBtn')) $('#anaExportBtn').addEventListener('click', exportAnalyticsCsv);
 

@@ -205,7 +205,7 @@ def normalize_artwork(body, existing = nil, artworks = [])
   end
 
   status = (body['status'] || base['status'] || 'published').to_s.strip.downcase
-  status = 'published' unless %w[published draft sold hidden].include?(status)
+  status = 'published' unless %w[published draft sold hidden deleted].include?(status)
 
   slug = (body['slug'] || base['slug']).to_s.strip
   slug = slugify(title) if slug.empty?

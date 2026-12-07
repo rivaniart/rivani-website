@@ -165,7 +165,11 @@
     views: [],
     dragIndex: null,
     colDragIndex: null,
-    orderDirty: false
+    orderDirty: false,
+    currentUserEmail: null,
+    currentUserRole: 'master_admin',
+    pendingOtpEmail: null,
+    adminUsers: []
   };
 
   function $(s) { return document.querySelector(s); }
@@ -393,9 +397,12 @@
   }
 
   function updateNavBadges() {
-    $('#navCountArtworks').textContent = state.artworks.length;
-    $('#navCountMuse').textContent = state.muse.length;
-    $('#navCountInquiries').textContent = state.inquiries.length;
+    var activeCount = state.artworks.filter(function (a) { return (a.status || 'published').toLowerCase() !== 'deleted'; }).length;
+    var recycleCount = state.artworks.filter(function (a) { return (a.status || '').toLowerCase() === 'deleted'; }).length;
+    if ($('#navCountArtworks')) $('#navCountArtworks').textContent = activeCount;
+    if ($('#navCountRecycle')) $('#navCountRecycle').textContent = recycleCount;
+    if ($('#navCountMuse')) $('#navCountMuse').textContent = state.muse.length;
+    if ($('#navCountInquiries')) $('#navCountInquiries').textContent = state.inquiries.length;
   }
 
   function formatImgUrl(path) {
@@ -530,11 +537,13 @@
       updateNavBadges();
       renderSiteControls();
       renderCollection();
+      renderRecycleBin();
       renderMuseAdmin();
       renderCategories();
       renderInquiries();
       renderRecentList();
       populateMuseArtworkSelect();
+      if (state.currentUserRole === 'master_admin') loadAdminUsers();
       syncOpenCallDrafts(true);
     }).catch(function (err) {
       showToast('Failed to load studio data: ' + err.message, true);
@@ -784,6 +793,7 @@
 
     var list = state.artworks.filter(function (a) {
       var st = (a.status || 'published').toLowerCase();
+      if (st === 'deleted') return false;
       if (statusFilter !== 'all' && st !== statusFilter) return false;
       if (aiFilter === 'ai' && !a.is_ai_generated) return false;
       if (aiFilter === 'original' && a.is_ai_generated) return false;
@@ -1332,27 +1342,114 @@
   function deleteArtwork(id) {
     var art = state.artworks.find(function (a) { return a.id === id; });
     if (!art) return;
-    if (!window.confirm('Delete "' + art.title + '" (#' + id + ') from the catalogue?')) return;
+    if (!window.confirm('Move "' + art.title + '" (#' + id + ') to the Recycle Bin?\n\nOnly the Master Admin can permanently delete items from the Recycle Bin.')) return;
+
+    api('/api/artworks/' + id, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'deleted' })
+    }).then(function (data) {
+      state.artworks = sortArtworksByOrder(data.artworks || state.artworks);
+      updateNavBadges();
+      renderCollection();
+      renderRecycleBin();
+      renderCategories();
+      renderRecentList();
+      if (state.editingId === id) {
+        resetEditor();
+        switchTab('collection');
+      }
+      showToast('Moved "' + art.title + '" to Recycle Bin.');
+    }).catch(function (err) {
+      showToast(err.message, true);
+    });
+  }
+
+  function restoreArtwork(id, targetStatus) {
+    var art = state.artworks.find(function (a) { return a.id === id; });
+    if (!art) return;
+    api('/api/artworks/' + id, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: targetStatus || 'draft' })
+    }).then(function (data) {
+      state.artworks = sortArtworksByOrder(data.artworks || state.artworks);
+      updateNavBadges();
+      renderCollection();
+      renderRecycleBin();
+      renderCategories();
+      renderRecentList();
+      showToast('Restored "' + art.title + '" as ' + (targetStatus || 'draft') + '.');
+    }).catch(function (err) {
+      showToast(err.message, true);
+    });
+  }
+
+  function permanentlyDeleteArtwork(id) {
+    if (state.currentUserRole !== 'master_admin') {
+      showToast('Only the Master Admin can permanently delete from the Recycle Bin.', true);
+      return;
+    }
+    var art = state.artworks.find(function (a) { return a.id === id; });
+    if (!art) return;
+    if (!window.confirm('PERMANENTLY DELETE "' + art.title + '" (#' + id + ')?\n\nThis cannot be undone.')) return;
 
     api('/api/artworks/' + id, { method: 'DELETE' })
       .then(function (data) {
-        state.artworks = data.artworks || [];
-        state.muse = data.muse || [];
+        state.artworks = sortArtworksByOrder(data.artworks || []);
         updateNavBadges();
         renderCollection();
-        renderMuseAdmin();
+        renderRecycleBin();
         renderCategories();
         renderRecentList();
-        populateMuseArtworkSelect();
-        if (state.editingId === id) {
-          resetEditor();
-          switchTab('collection');
-        }
-        showToast('Deleted "' + art.title + '".');
-      })
-      .catch(function (err) {
+        showToast('Permanently deleted "' + art.title + '".');
+      }).catch(function (err) {
         showToast(err.message, true);
       });
+  }
+
+  function renderRecycleBin() {
+    var grid = $('#recycleGrid');
+    if (!grid) return;
+    var deletedList = state.artworks.filter(function (a) {
+      return (a.status || '').toLowerCase() === 'deleted';
+    });
+    if (!deletedList.length) {
+      grid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;">Recycle Bin is empty.</div>';
+      return;
+    }
+    var isMaster = state.currentUserRole === 'master_admin';
+    grid.innerHTML = deletedList.map(function (a) {
+      return [
+        '<article class="col-card">',
+        '  <div class="col-card-img">',
+        '    <img loading="lazy" src="' + escapeHtml(formatImgUrl(a.image)) + '" alt="' + escapeHtml(a.title) + '" />',
+        '    <span class="status-pill draft">Recycle Bin</span>',
+        '    <span class="id-pill">#' + a.id + '</span>',
+        '  </div>',
+        '  <div class="col-card-body">',
+        '    <div class="col-card-cat">' + escapeHtml(a.category) + '</div>',
+        '    <h3 class="col-card-title">' + escapeHtml(a.title) + '</h3>',
+        '    <div class="col-card-sub">' + escapeHtml(a.artist || '') + ' · <strong>' + escapeHtml(a.price || '') + '</strong></div>',
+        '    <div class="col-card-actions" style="flex-wrap:wrap;">',
+        '      <button type="button" class="btn btn-dark btn-sm" data-restore-draft="' + a.id + '">Restore as Draft</button>',
+        '      <button type="button" class="btn btn-green btn-sm" data-restore-pub="' + a.id + '">Restore &amp; Publish</button>',
+        (isMaster ? '<button type="button" class="btn btn-danger btn-sm" data-perm-delete="' + a.id + '">Delete Forever</button>' : ''),
+        '    </div>',
+        '  </div>',
+        '</article>'
+      ].join('\n');
+    }).join('');
+
+    $$('[data-restore-draft]').forEach(function (b) {
+      b.onclick = function () { restoreArtwork(+b.getAttribute('data-restore-draft'), 'draft'); };
+    });
+    $$('[data-restore-pub]').forEach(function (b) {
+      b.onclick = function () { restoreArtwork(+b.getAttribute('data-restore-pub'), 'published'); };
+    });
+    $$('[data-perm-delete]').forEach(function (b) {
+      b.onclick = function () { permanentlyDeleteArtwork(+b.getAttribute('data-perm-delete')); };
+    });
   }
 
   function renderRecentList() {
@@ -1744,6 +1841,84 @@
     setupAuthAndBackend();
   }
 
+  function evaluatePasswordStrength(pw) {
+    if (!pw) return { ok: true, msg: 'Leave blank to keep existing password.' };
+    var checks = [
+      pw.length >= 12,
+      /[A-Z]/.test(pw),
+      /[a-z]/.test(pw),
+      /[0-9]/.test(pw),
+      /[^A-Za-z0-9]/.test(pw)
+    ];
+    var score = checks.filter(Boolean).length;
+    if (score === 5) return { ok: true, msg: 'Strong password ✓ (12+ chars, upper, lower, digit, symbol)' };
+    return { ok: false, msg: 'Weak (' + score + '/5): Needs 12+ chars, uppercase, lowercase, number, and symbol.' };
+  }
+
+  function generateStrongPassword() {
+    var upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    var lower = 'abcdefghijkmnopqrstuvwxyz';
+    var nums = '23456789';
+    var syms = '!@#$%^&*-_+=';
+    var all = upper + lower + nums + syms;
+    var chars = [
+      upper[Math.floor(Math.random() * upper.length)],
+      lower[Math.floor(Math.random() * lower.length)],
+      nums[Math.floor(Math.random() * nums.length)],
+      syms[Math.floor(Math.random() * syms.length)]
+    ];
+    for (var i = 0; i < 12; i++) {
+      chars.push(all[Math.floor(Math.random() * all.length)]);
+    }
+    return chars.sort(function () { return Math.random() - 0.5; }).join('');
+  }
+
+  function loadAdminUsers() {
+    var sb = window.RivaniBackend && window.RivaniBackend.getClient();
+    if (!sb) return;
+    sb.from('admin_users').select('*').order('created_at', { ascending: true }).then(function (res) {
+      if (res.error) return;
+      state.adminUsers = res.data || [];
+      renderAdminUsers();
+    });
+  }
+
+  function renderAdminUsers() {
+    var tbody = $('#adminUsersBody');
+    if (!tbody) return;
+    if (!state.adminUsers.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:18px;">Run <strong>supabase-admin-auth.sql</strong> in Supabase to manage private admin accounts.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = state.adminUsers.map(function (u) {
+      var isSelf = state.currentUserEmail && u.email.toLowerCase() === state.currentUserEmail.toLowerCase();
+      return [
+        '<tr>',
+        '  <td><strong>' + escapeHtml(u.email) + '</strong></td>',
+        '  <td>' + escapeHtml(u.display_name || '—') + '</td>',
+        '  <td>' + (u.role === 'master_admin' ? 'Master Admin' : 'Curator') + '</td>',
+        '  <td>' + (u.active ? '<span style="color:var(--green);font-weight:600;">Active</span>' : '<span style="color:#c93b2b;">Disabled</span>') + '</td>',
+        '  <td>',
+        (!isSelf ? '<button type="button" class="btn btn-outline btn-sm" data-toggle-admin="' + escapeHtml(u.email) + '" data-next-active="' + (!u.active) + '">' + (u.active ? 'Disable' : 'Enable') + '</button>' : '<span class="hint">Current User</span>'),
+        '  </td>',
+        '</tr>'
+      ].join('');
+    }).join('');
+
+    $$('[data-toggle-admin]').forEach(function (btn) {
+      btn.onclick = function () {
+        var email = btn.getAttribute('data-toggle-admin');
+        var nextActive = btn.getAttribute('data-next-active') === 'true';
+        window.RivaniBackend.manageAdminUser({ action: 'toggle_active', email: email, active: nextActive })
+          .then(function () {
+            showToast('Updated access for ' + email);
+            loadAdminUsers();
+          })
+          .catch(function (err) { showToast(err.message, true); });
+      };
+    });
+  }
+
   function setupAuthAndBackend() {
     var isCloud = window.RivaniBackend && window.RivaniBackend.isSupabase();
     var statusPill = $('#backendStatusPill');
@@ -1752,13 +1927,16 @@
     var userEmail = $('#adminUserEmail');
     var authModal = $('#authModal');
     var authForm = $('#authForm');
+    var authOtpForm = $('#authOtpForm');
     var authError = $('#authError');
+    var authOtpError = $('#authOtpError');
     var authBypassBtn = $('#authBypassLocalBtn');
     var logoutBtn = $('#adminLogoutBtn');
 
     if (!isCloud) {
       if (statusPill) statusPill.className = 'backend-indicator local';
       if (statusText) statusText.textContent = 'LOCAL DEV MODE (NO LOGIN)';
+      if ($('#navUsers')) $('#navUsers').style.display = 'none';
       loadAll();
       return;
     }
@@ -1766,21 +1944,44 @@
     if (statusPill) statusPill.className = 'backend-indicator cloud';
     if (statusText) statusText.textContent = 'SUPABASE CLOUD';
 
-    // Check if user is already logged in
-    window.RivaniBackend.getSession().then(function (session) {
-      if (session && session.user) {
+    function completeAuthenticatedEntry(email) {
+      window.RivaniBackend.getAdminProfile(email).then(function (profile) {
+        if (!profile || !profile.active) {
+          window.RivaniBackend.signOut();
+          if (authModal) authModal.style.display = 'flex';
+          if (authError) {
+            authError.textContent = 'Access denied: ' + email + ' is not an authorized active admin.';
+            authError.style.display = 'block';
+          }
+          return;
+        }
+        state.currentUserEmail = email;
+        state.currentUserRole = profile.role || 'curator';
+        if ($('#navUsers')) {
+          $('#navUsers').style.display = (state.currentUserRole === 'master_admin') ? 'flex' : 'none';
+        }
         if (authModal) authModal.style.display = 'none';
         if (userPill) userPill.style.display = 'inline-flex';
-        if (userEmail) userEmail.textContent = session.user.email;
+        if (userEmail) userEmail.textContent = email + ' (' + (state.currentUserRole === 'master_admin' ? 'Master' : 'Curator') + ')';
         loadAll();
+      }).catch(function (err) {
+        showToast('Could not verify admin role: ' + err.message, true);
+      });
+    }
+
+    var otpVerifiedKey = 'rivaniOtpVerified_' + SITE_SECTION;
+    window.RivaniBackend.getSession().then(function (session) {
+      var otpOk = false;
+      try { otpOk = sessionStorage.getItem(otpVerifiedKey) === '1'; } catch (e) {}
+      if (session && session.user && otpOk) {
+        completeAuthenticatedEntry(session.user.email);
       } else {
-        // Show login modal
         if (authModal) authModal.style.display = 'flex';
         if (authBypassBtn) {
           authBypassBtn.style.display = 'block';
           authBypassBtn.onclick = function () {
             window.localStorage.removeItem('rivani_force_supabase');
-            location.href = location.pathname; // reload in local mode
+            location.href = location.pathname;
           };
         }
       }
@@ -1789,20 +1990,29 @@
     if (authForm) {
       authForm.onsubmit = function (e) {
         e.preventDefault();
-        var email = $('#authEmail').value.trim();
+        var email = $('#authEmail').value.trim().toLowerCase();
         var pass = $('#authPassword').value;
         var btn = $('#authSubmitBtn');
         btn.disabled = true;
-        btn.textContent = 'Signing in...';
+        btn.textContent = 'Verifying Password & Sending OTP...';
         if (authError) authError.style.display = 'none';
 
         window.RivaniBackend.signIn(email, pass).then(function (res) {
           if (res.error) throw res.error;
-          if (authModal) authModal.style.display = 'none';
-          if (userPill) userPill.style.display = 'inline-flex';
-          if (userEmail) userEmail.textContent = email;
-          showToast('Welcome back, ' + email);
-          loadAll();
+          return window.RivaniBackend.getAdminProfile(email).then(function (profile) {
+            if (!profile || !profile.active) {
+              return window.RivaniBackend.signOut().then(function () {
+                throw new Error('This email is not authorized for Rivani Admin access.');
+              });
+            }
+            return window.RivaniBackend.sendOtp(email).then(function (otpRes) {
+              if (otpRes.error) throw otpRes.error;
+              state.pendingOtpEmail = email;
+              authForm.style.display = 'none';
+              if (authOtpForm) authOtpForm.style.display = 'block';
+              if ($('#authSubtitle')) $('#authSubtitle').textContent = 'We sent a 6-digit OTP code to ' + email + '. Enter it below to complete sign-in.';
+            });
+          });
         }).catch(function (err) {
           if (authError) {
             authError.textContent = err.message || 'Login failed. Please check credentials.';
@@ -1810,13 +2020,113 @@
           }
         }).finally(function () {
           btn.disabled = false;
-          btn.textContent = 'Sign In to Studio';
+          btn.textContent = 'Verify Password & Send OTP';
+        });
+      };
+    }
+
+    if (authOtpForm) {
+      authOtpForm.onsubmit = function (e) {
+        e.preventDefault();
+        var code = ($('#authOtpCode').value || '').trim();
+        var email = state.pendingOtpEmail || $('#authEmail').value.trim().toLowerCase();
+        var btn = $('#authOtpSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Verifying OTP...';
+        if (authOtpError) authOtpError.style.display = 'none';
+
+        window.RivaniBackend.verifyOtp(email, code).then(function (res) {
+          if (res.error) throw res.error;
+          try { sessionStorage.setItem(otpVerifiedKey, '1'); } catch (err) {}
+          showToast('Welcome back, ' + email);
+          completeAuthenticatedEntry(email);
+        }).catch(function (err) {
+          if (authOtpError) {
+            authOtpError.textContent = err.message || 'Invalid or expired OTP code.';
+            authOtpError.style.display = 'block';
+          }
+        }).finally(function () {
+          btn.disabled = false;
+          btn.textContent = 'Verify OTP & Enter Studio';
+        });
+      };
+    }
+
+    if ($('#authResendOtpBtn')) {
+      $('#authResendOtpBtn').onclick = function () {
+        var email = state.pendingOtpEmail || $('#authEmail').value.trim().toLowerCase();
+        if (!email) return;
+        window.RivaniBackend.sendOtp(email).then(function (r) {
+          if (r.error) throw r.error;
+          showToast('New OTP sent to ' + email);
+        }).catch(function (err) { showToast(err.message, true); });
+      };
+    }
+
+    if ($('#authBackToPassBtn')) {
+      $('#authBackToPassBtn').onclick = function () {
+        if (authOtpForm) authOtpForm.style.display = 'none';
+        if (authForm) authForm.style.display = 'block';
+      };
+    }
+
+    if ($('#uGenPassBtn')) {
+      $('#uGenPassBtn').onclick = function () {
+        var pw = generateStrongPassword();
+        $('#uPassword').value = pw;
+        var st = evaluatePasswordStrength(pw);
+        if ($('#uPassStrength')) $('#uPassStrength').textContent = st.msg;
+      };
+    }
+
+    if ($('#uPassword')) {
+      $('#uPassword').addEventListener('input', function () {
+        var st = evaluatePasswordStrength($('#uPassword').value);
+        if ($('#uPassStrength')) {
+          $('#uPassStrength').textContent = st.msg;
+          $('#uPassStrength').style.color = st.ok ? 'var(--green)' : '#c93b2b';
+        }
+      });
+    }
+
+    if ($('#adminUserForm')) {
+      $('#adminUserForm').onsubmit = function (e) {
+        e.preventDefault();
+        var email = $('#uEmail').value.trim().toLowerCase();
+        var displayName = $('#uName').value.trim();
+        var role = $('#uRole').value;
+        var pw = $('#uPassword').value;
+        var st = evaluatePasswordStrength(pw);
+        if (pw && !st.ok) {
+          showToast(st.msg, true);
+          return;
+        }
+        var btn = $('#uSaveBtn');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        window.RivaniBackend.manageAdminUser({
+          action: 'upsert',
+          email: email,
+          display_name: displayName,
+          role: role,
+          password: pw,
+          active: true
+        }).then(function () {
+          showToast('Authorized ' + email + ' on Supabase.');
+          $('#adminUserForm').reset();
+          loadAdminUsers();
+        }).catch(function (err) {
+          showToast(err.message, true);
+        }).finally(function () {
+          btn.disabled = false;
+          btn.textContent = 'Save & Authorize User';
         });
       };
     }
 
     if (logoutBtn) {
       logoutBtn.onclick = function () {
+        try { sessionStorage.removeItem(otpVerifiedKey); } catch (e) {}
         window.RivaniBackend.signOut().then(function () {
           location.reload();
         });

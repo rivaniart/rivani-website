@@ -49,8 +49,8 @@
     window.RIVANI_SITE_SECTION = 'newvoices';
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./supabase-config.js?v=9.0"></script>
-  <script src="./supabase-provider.js?v=9.0"></script>
+  <script src="./supabase-config.js?v=16.0"></script>
+  <script src="./supabase-provider.js?v=16.0"></script>
 </head>
 <body>
   <div class="studio-shell">
@@ -91,6 +91,13 @@
         <button type="button" class="nav-item" data-tab="analytics" id="navAnalytics">
           <span>Analytics &amp; Heatmaps</span>
         </button>
+        <button type="button" class="nav-item" data-tab="recycle" id="navRecycle">
+          <span>Recycle Bin</span>
+          <span class="nav-badge" id="navCountRecycle">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="users" id="navUsers" style="display:none;">
+          <span>Admin Users &amp; Security</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -126,7 +133,7 @@
             <span class="brand-title">NEW VOICES STUDIO</span>
           </div>
           <h2 class="auth-title">New Voices Curatorial Access</h2>
-          <p class="auth-sub">Sign in with your New Voices / Rivani admin credentials (e.g. <strong>newvoices@rivaniart.com</strong>) to manage emerging artist works.</p>
+          <p class="auth-sub" id="authSubtitle">Sign in with your authorized email, password, and mandatory email OTP.</p>
           <form id="authForm" class="auth-form">
             <label>
               <span>Username / Email Address</span>
@@ -138,8 +145,21 @@
             </label>
             <div id="authError" class="auth-error"></div>
             <div class="auth-btn-row">
-              <button type="submit" id="authSubmitBtn" class="btn btn-green" style="width: 100%; justify-content: center; padding: 12px;">Sign In to New Voices Studio</button>
+              <button type="submit" id="authSubmitBtn" class="btn btn-green" style="width: 100%; justify-content: center; padding: 12px;">Verify Password &amp; Send OTP</button>
               <button type="button" id="authBypassLocalBtn" class="btn btn-outline" style="width: 100%; justify-content: center; display: none;">Continue in Local Dev Mode</button>
+            </div>
+          </form>
+
+          <form id="authOtpForm" class="auth-form" style="display: none;">
+            <label>
+              <span>6-Digit Email OTP Code</span>
+              <input type="text" id="authOtpCode" class="input" placeholder="Enter 6-digit OTP from email" inputmode="numeric" maxlength="10" required />
+            </label>
+            <div id="authOtpError" class="auth-error"></div>
+            <div class="auth-btn-row">
+              <button type="submit" id="authOtpSubmitBtn" class="btn btn-green" style="width: 100%; justify-content: center; padding: 12px;">Verify OTP &amp; Enter Studio</button>
+              <button type="button" id="authResendOtpBtn" class="btn btn-outline" style="width: 100%; justify-content: center;">Resend OTP Code</button>
+              <button type="button" id="authBackToPassBtn" class="btn btn-outline" style="width: 100%; justify-content: center;">← Back to Email / Password</button>
             </div>
           </form>
         </div>
@@ -427,7 +447,10 @@
               <option value="7d">Last 7 Days</option>
               <option value="30d" selected>Last 30 Days</option>
               <option value="all">All Time</option>
+              <option value="custom">Custom Date &amp; Hour</option>
             </select>
+            <input type="datetime-local" id="anaFromDt" class="input" title="From Date &amp; Hour" aria-label="From Date and Hour" />
+            <input type="datetime-local" id="anaToDt" class="input" title="To Date &amp; Hour" aria-label="To Date and Hour" />
             <button type="button" class="btn btn-outline" id="anaRefreshBtn">Refresh</button>
             <button type="button" class="btn btn-dark" id="anaExportBtn">Export CSV</button>
           </div>
@@ -445,7 +468,7 @@
         <div class="ana-two-col">
           <div class="card">
             <h3>Click Heatmap &amp; Page Zones</h3>
-            <p class="hint">Normalized click density from top (Hero) to bottom (Footer).</p>
+            <p class="hint" id="anaHeatmapSummary">Normalized click density from top (Hero) to bottom (Footer).</p>
             <div class="ana-heatmap-wrap">
               <div id="anaHeatmapCanvas" class="ana-heatmap-canvas">
                 <span class="ana-heatmap-guide" style="top:4%">Hero &amp; Navigation</span>
@@ -483,6 +506,36 @@
           </div>
         </div>
       </section>
+
+      <!-- TAB 7: RECYCLE BIN -->
+      <section id="tab-recycle" class="tab-panel">
+        <div class="panel-head"><div><p class="eyebrow">SAFETY ARCHIVE · NON-DESTRUCTIVE</p><h1>Recycle Bin</h1></div></div>
+        <p class="summary-line" id="recycleSummary">Deleted artworks are safely held here. Curators can restore items anytime; only the Master Admin can permanently delete.</p>
+        <div id="recycleGrid" class="collection-grid"></div>
+      </section>
+
+      <!-- TAB 8: ADMIN USERS & SECURITY -->
+      <section id="tab-users" class="tab-panel">
+        <div class="panel-head"><div><p class="eyebrow">PRIVATE SUPABASE ACCESS CONTROL</p><h1>Admin Users &amp; Passwords</h1></div></div>
+        <p class="summary-line">Only emails listed here can log into Studio (with Password + Mandatory Email OTP). Passwords are set privately via Supabase Auth.</p>
+        <div class="card" style="margin-bottom:20px;">
+          <h3>Add / Authorize Admin Email &amp; Set Strong Password</h3>
+          <form id="adminUserForm" class="form-grid-2" style="gap:14px;align-items:end;">
+            <label><span>Authorized Email *</span><input type="email" id="uEmail" class="input" required placeholder="curator@rivaniart.com" /></label>
+            <label><span>Display Name</span><input type="text" id="uName" class="input" placeholder="e.g. Riya (Curator)" /></label>
+            <label><span>Role</span><select id="uRole" class="input"><option value="curator">Curator (Can edit &amp; restore; cannot permanently delete)</option><option value="master_admin">Master Admin (Full control + Recycle Bin purge)</option></select></label>
+            <label><span class="label-with-action">Strong Password (12+ chars, A-Z, a-z, 0-9, symbol)<button type="button" class="link-action" id="uGenPassBtn">Generate Strong</button></span><input type="text" id="uPassword" class="input" placeholder="Leave blank to keep existing password" /></label>
+            <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <span id="uPassStrength" class="hint" style="margin:0;">Password strength: enter 12+ characters with uppercase, lowercase, number, and symbol.</span>
+              <button type="submit" id="uSaveBtn" class="btn btn-green">Save &amp; Authorize User</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Authorized Admin Accounts</h3>
+          <div class="ana-table-wrap"><table class="ana-table"><thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminUsersBody"></tbody></table></div>
+        </div>
+      </section>
     </div>
   </div>
   <script>
@@ -491,7 +544,7 @@
       if (mBtn) mBtn.href = 'https://rivaniart.co/admin/';
     }
   </script>
-  <script src="./admin.js?v=14.0"></script>
-  <script src="./analytics-panel.js?v=14.0"></script>
+  <script src="./admin.js?v=16.0"></script>
+  <script src="./analytics-panel.js?v=16.0"></script>
 </body>
 </html>

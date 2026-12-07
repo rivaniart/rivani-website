@@ -40,6 +40,45 @@
       if (!sb) return Promise.reject(new Error('Supabase client not initialized'));
       return sb.auth.signInWithPassword({ email: email, password: password });
     },
+    sendOtp: function (email) {
+      if (!sb) return Promise.reject(new Error('Supabase client not initialized'));
+      return sb.auth.signInWithOtp({
+        email: email,
+        options: { shouldCreateUser: false }
+      });
+    },
+    verifyOtp: function (email, token) {
+      if (!sb) return Promise.reject(new Error('Supabase client not initialized'));
+      return sb.auth.verifyOtp({
+        email: email,
+        token: token,
+        type: 'email'
+      });
+    },
+    getAdminProfile: function (email) {
+      if (!sb || !email) return Promise.resolve(null);
+      return sb.from('admin_users')
+        .select('*')
+        .ilike('email', email)
+        .maybeSingle()
+        .then(function (res) {
+          if (res.error) {
+            if (/does not exist|relation/i.test(res.error.message || '')) {
+              return { email: email, role: 'master_admin', active: true, _uninitialized: true };
+            }
+            throw res.error;
+          }
+          return res.data;
+        });
+    },
+    manageAdminUser: function (payload) {
+      if (!sb) return Promise.reject(new Error('Supabase client not initialized'));
+      return sb.functions.invoke('manage-admin-users', { body: payload }).then(function (res) {
+        if (res.error) throw new Error(res.error.message || 'Edge Function error');
+        if (res.data && res.data.error) throw new Error(res.data.error);
+        return res.data;
+      });
+    },
     signOut: function () {
       if (!sb) return Promise.resolve();
       return sb.auth.signOut();

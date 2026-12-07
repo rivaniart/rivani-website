@@ -964,7 +964,7 @@
 
       const visible = list.filter(a => {
         if (!a) return false;
-        if (a.status === 'draft' || a.status === 'hidden') return false;
+        if (a.status === 'draft' || a.status === 'hidden' || a.status === 'deleted') return false;
         if (SITE_SETTINGS.hide_ai_artworks && a.is_ai_generated === true) return false;
         return true;
       }).sort((a, b) => {

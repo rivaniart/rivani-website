@@ -81,7 +81,7 @@
   function filterPublicArtworks(list) {
     return sortArtworksByOrder(list).filter(function (a) {
       if (!a || (a.site_section && a.site_section !== 'main')) return false;
-      if (a.status === 'draft' || a.status === 'hidden') return false;
+      if (a.status === 'draft' || a.status === 'hidden' || a.status === 'deleted') return false;
       if (siteSettings.hide_ai_artworks && a.is_ai_generated === true) return false;
       return true;
     });
