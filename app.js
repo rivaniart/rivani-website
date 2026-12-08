@@ -448,7 +448,12 @@
 
     var views = (a.views && a.views.length) ? a.views : [a.image];
     var title = escapeHtml(a.title);
-    var mainImageHtml = '<div class="gallery-main-wrap"><img id="modalMainImg" src="' + escapeHtml(views[0]) + '" alt="' + title + '" loading="eager" /></div>';
+    var galleryControlsHtml = (views.length > 1)
+      ? '<button type="button" class="gallery-nav-btn gallery-nav-prev" id="galleryPrevBtn" aria-label="Previous image">‹</button>' +
+        '<button type="button" class="gallery-nav-btn gallery-nav-next" id="galleryNextBtn" aria-label="Next image">›</button>' +
+        '<div class="gallery-counter" id="galleryCounter">1 / ' + views.length + '</div>'
+      : '';
+    var mainImageHtml = '<div class="gallery-main-wrap" id="galleryMainWrap"><img id="modalMainImg" src="' + escapeHtml(views[0]) + '" alt="' + title + '" loading="eager" />' + galleryControlsHtml + '</div>';
 
     var thumbnailsHtml = '';
     if (views.length > 1) {
@@ -498,10 +503,30 @@
     ].join('\n');
 
     var mainImg = $('#modalMainImg');
+    var currentViewIdx = 0;
+    var isZoomed = false;
+
+    function resetImageZoom() {
+      if (!mainImg) return;
+      isZoomed = false;
+      mainImg.style.transform = 'scale(1)';
+      mainImg.style.cursor = 'zoom-in';
+    }
+
+    function showViewAt(idx) {
+      if (!views.length || !mainImg) return;
+      currentViewIdx = (idx + views.length) % views.length;
+      mainImg.src = views[currentViewIdx];
+      resetImageZoom();
+      var thumbs = $$('.gallery-thumb');
+      thumbs.forEach(function (t, i) { t.classList.toggle('active', i === currentViewIdx); });
+      var counter = $('#galleryCounter');
+      if (counter) counter.textContent = (currentViewIdx + 1) + ' / ' + views.length;
+    }
+
     if (mainImg) {
       mainImg.style.cursor = 'zoom-in';
       mainImg.style.transition = 'transform 0.25s ease';
-      var isZoomed = false;
       mainImg.onclick = function () {
         isZoomed = !isZoomed;
         mainImg.style.transform = isZoomed ? 'scale(1.7)' : 'scale(1)';
@@ -512,14 +537,36 @@
       };
     }
 
-    $$('.gallery-thumb').forEach(function (thumb) {
+    if (views.length > 1) {
+      var prevBtn = $('#galleryPrevBtn');
+      var nextBtn = $('#galleryNextBtn');
+      if (prevBtn) prevBtn.onclick = function (e) { e.stopPropagation(); showViewAt(currentViewIdx - 1); };
+      if (nextBtn) nextBtn.onclick = function (e) { e.stopPropagation(); showViewAt(currentViewIdx + 1); };
+
+      var wrap = $('#galleryMainWrap');
+      if (wrap) {
+        var touchStartX = 0;
+        var touchStartY = 0;
+        wrap.addEventListener('touchstart', function (e) {
+          if (!e.touches || e.touches.length !== 1) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        wrap.addEventListener('touchend', function (e) {
+          if (isZoomed || !e.changedTouches || !e.changedTouches.length) return;
+          var dx = e.changedTouches[0].clientX - touchStartX;
+          var dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) showViewAt(currentViewIdx + 1);
+            else showViewAt(currentViewIdx - 1);
+          }
+        }, { passive: true });
+      }
+    }
+
+    $$('.gallery-thumb').forEach(function (thumb, idx) {
       thumb.onclick = function () {
-        var src = thumb.getAttribute('data-thumb-src');
-        if (mainImg && src) {
-          mainImg.src = src;
-          $$('.gallery-thumb').forEach(function (t) { t.classList.remove('active'); });
-          thumb.classList.add('active');
-        }
+        showViewAt(idx);
       };
     });
 
