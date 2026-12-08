@@ -497,6 +497,7 @@
       '      <button class="button dark full" id="modalInquireEmail">✉️ INQUIRE VIA EMAIL</button>',
       '      <button class="button light-outline full" id="modalSave">' + (isSaved ? '♥ REMOVE FROM SHORTLIST' : '♡ ADD TO SHORTLIST') + '</button>',
       '      <button class="text-btn" id="modalInquireForm" style="margin-top: 10px; text-align: center; width: 100%;">Or Fill Direct Inquiry Form ↓</button>',
+      '      <button type="button" class="button light-outline full" id="modalBackBottomBtn" style="margin-top: 8px;">← BACK TO GALLERY</button>',
       '    </div>',
       '  </div>',
       '</div>'
@@ -593,6 +594,9 @@
         saveBtn.textContent = nowSaved ? '♥ REMOVE FROM SHORTLIST' : '♡ ADD TO SHORTLIST';
       };
     }
+
+    var backBottomBtn = $('#modalBackBottomBtn');
+    if (backBottomBtn) backBottomBtn.onclick = closeModal;
   }
 
   function closeModal() {
