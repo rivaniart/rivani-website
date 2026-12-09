@@ -744,21 +744,21 @@
   </div>
 
   <!-- 9. WELCOME "KEEP IN TOUCH" EMAIL CAPTURE MODAL -->
-  <div id="welcome-modal" class="fixed inset-0 z-50 hidden bg-ink/70 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-canvas border border-ink w-full max-w-md p-8 text-center relative">
-      <button onclick="closeWelcomeModal(true)" aria-label="Close" class="border border-ink w-8 h-8 flex items-center justify-center font-mono text-xs absolute top-4 right-4 hover:bg-ink hover:text-canvas">✕</button>
-      <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-vermilion block mb-2">THE RIVANI COLLECTOR CIRCLE</span>
-      <h2 class="font-serif text-3xl text-ink mb-2">Keep in touch with New Voices.</h2>
-      <p class="text-sm text-slate leading-relaxed mb-6">Receive private invitations to new releases, emerging studio spotlights, and curated acquisitions before they go public.</p>
-      <form id="welcome-email-form" onsubmit="submitWelcomeEmail(event)" class="space-y-3 text-left">
-        <input type="text" id="welcome-name" placeholder="Your Name (optional)" class="w-full bg-transparent border border-ink px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion">
-        <input type="email" id="welcome-email" required placeholder="Enter your email address *" class="w-full bg-transparent border border-ink px-3 py-2.5 text-sm focus:outline-none focus:border-vermilion">
-        <button type="submit" id="welcome-submit-btn" class="w-full bg-ink text-canvas py-3 font-mono text-xs uppercase tracking-[0.08em] hover:bg-vermilion transition-colors">
+  <div id="welcome-modal" onclick="if (event.target === this) closeWelcomeModal(true)" class="fixed inset-0 z-50 hidden bg-ink/40 backdrop-blur-[3px] flex items-center justify-center p-4">
+    <div style="background: rgba(246, 244, 239, 0.8); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);" class="border border-ink/25 w-full max-w-[340px] p-5 sm:p-6 text-center relative">
+      <button onclick="closeWelcomeModal(true)" aria-label="Close" class="border border-ink/30 w-7 h-7 flex items-center justify-center font-mono text-xs absolute top-3 right-3 hover:bg-ink hover:text-canvas">✕</button>
+      <span class="font-mono text-[9px] uppercase tracking-[0.08em] text-vermilion block mb-1.5">THE RIVANI COLLECTOR CIRCLE</span>
+      <h2 class="font-serif text-2xl text-ink mb-1.5">Keep in touch with New Voices.</h2>
+      <p class="text-xs text-slate leading-relaxed mb-4">Receive private invitations to new releases, studio spotlights, and curated acquisitions.</p>
+      <form id="welcome-email-form" onsubmit="submitWelcomeEmail(event)" class="space-y-2.5 text-left">
+        <input type="text" id="welcome-name" placeholder="Your Name (optional)" class="w-full bg-white/75 border border-ink/30 px-3 py-2 text-xs focus:outline-none focus:border-vermilion">
+        <input type="email" id="welcome-email" required placeholder="Enter your email address *" class="w-full bg-white/75 border border-ink/30 px-3 py-2 text-xs focus:outline-none focus:border-vermilion">
+        <button type="submit" id="welcome-submit-btn" class="w-full bg-ink text-canvas py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] hover:bg-vermilion transition-colors">
           STAY IN TOUCH →
         </button>
       </form>
-      <p id="welcome-status" class="font-mono text-[11px] mt-3 min-h-[16px]"></p>
-      <button onclick="closeWelcomeModal(true)" class="mt-2 font-mono text-[10px] uppercase tracking-[0.08em] text-slate underline hover:text-ink">
+      <p id="welcome-status" class="font-mono text-[10px] mt-2.5 min-h-[14px]"></p>
+      <button onclick="closeWelcomeModal(true)" class="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-slate underline hover:text-ink">
         Continue to Exhibition →
       </button>
     </div>

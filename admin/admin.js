@@ -1191,8 +1191,283 @@
     });
   }
 
+  function promptCropImage(file) {
+    var modal = $('#cropModal');
+    var canvas = $('#cropCanvas');
+    if (!modal || !canvas || !file || !file.type || file.type.indexOf('image/') !== 0 || file.type === 'image/svg+xml' || file.type === 'image/gif') {
+      return compressImageToWebP(file);
+    }
+
+    return new Promise(function (resolve) {
+      var objUrl = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var natW = img.naturalWidth || img.width;
+        var natH = img.naturalHeight || img.height;
+        var maxStageW = Math.min(760, Math.max(280, window.innerWidth - 72));
+        var maxStageH = Math.min(480, Math.max(220, Math.round(window.innerHeight * 0.54)));
+        var scale = Math.min(maxStageW / natW, maxStageH / natH, 1);
+        var cw = Math.max(120, Math.round(natW * scale));
+        var ch = Math.max(120, Math.round(natH * scale));
+        canvas.width = cw;
+        canvas.height = ch;
+
+        var ctx = canvas.getContext('2d');
+        var ratio = null; // null = free
+        var box = {
+          x: Math.round(cw * 0.075),
+          y: Math.round(ch * 0.075),
+          w: Math.round(cw * 0.85),
+          h: Math.round(ch * 0.85)
+        };
+
+        if ($('#cropFileName')) $('#cropFileName').textContent = file.name + ' (' + natW + ' × ' + natH + ' px)';
+
+        function clampBox(b) {
+          var minSize = 28;
+          b.w = Math.max(minSize, Math.min(cw, b.w));
+          b.h = Math.max(minSize, Math.min(ch, b.h));
+          b.x = Math.max(0, Math.min(cw - b.w, b.x));
+          b.y = Math.max(0, Math.min(ch - b.h, b.y));
+          return b;
+        }
+
+        function applyRatio(newRatio) {
+          ratio = newRatio;
+          if (!ratio) { draw(); return; }
+          var cx = box.x + box.w / 2;
+          var cy = box.y + box.h / 2;
+          var w = cw * 0.82;
+          var h = w / ratio;
+          if (h > ch * 0.86) {
+            h = ch * 0.86;
+            w = h * ratio;
+          }
+          box = clampBox({ x: cx - w / 2, y: cy - h / 2, w: w, h: h });
+          draw();
+        }
+
+        function updateDimLabel() {
+          var outW = Math.max(1, Math.round((box.w / cw) * natW));
+          var outH = Math.max(1, Math.round((box.h / ch) * natH));
+          if ($('#cropDimInfo')) {
+            $('#cropDimInfo').textContent = 'Selection: ' + outW + ' × ' + outH + ' px (Drag to move · Corners to resize)';
+          }
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+
+          // Dim outside crop
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+          ctx.fillRect(0, 0, cw, box.y);
+          ctx.fillRect(0, box.y + box.h, cw, ch - (box.y + box.h));
+          ctx.fillRect(0, box.y, box.x, box.h);
+          ctx.fillRect(box.x + box.w, box.y, cw - (box.x + box.w), box.h);
+
+          // Rule of thirds
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(box.x + box.w / 3, box.y);
+          ctx.lineTo(box.x + box.w / 3, box.y + box.h);
+          ctx.moveTo(box.x + (box.w * 2) / 3, box.y);
+          ctx.lineTo(box.x + (box.w * 2) / 3, box.y + box.h);
+          ctx.moveTo(box.x, box.y + box.h / 3);
+          ctx.lineTo(box.x + box.w, box.y + box.h / 3);
+          ctx.moveTo(box.x, box.y + (box.h * 2) / 3);
+          ctx.lineTo(box.x + box.w, box.y + (box.h * 2) / 3);
+          ctx.stroke();
+
+          // Border
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(box.x, box.y, box.w, box.h);
+
+          // Corner handles
+          var hs = 10;
+          ctx.fillStyle = '#ffffff';
+          [
+            [box.x, box.y],
+            [box.x + box.w, box.y],
+            [box.x, box.y + box.h],
+            [box.x + box.w, box.y + box.h]
+          ].forEach(function (pt) {
+            ctx.fillRect(pt[0] - hs / 2, pt[1] - hs / 2, hs, hs);
+          });
+          updateDimLabel();
+        }
+
+        function getCanvasPos(ev) {
+          var rect = canvas.getBoundingClientRect();
+          return {
+            x: ((ev.clientX - rect.left) / rect.width) * cw,
+            y: ((ev.clientY - rect.top) / rect.height) * ch
+          };
+        }
+
+        function hitHandle(px, py) {
+          var pad = 16;
+          if (Math.abs(px - box.x) <= pad && Math.abs(py - box.y) <= pad) return 'nw';
+          if (Math.abs(px - (box.x + box.w)) <= pad && Math.abs(py - box.y) <= pad) return 'ne';
+          if (Math.abs(px - box.x) <= pad && Math.abs(py - (box.y + box.h)) <= pad) return 'sw';
+          if (Math.abs(px - (box.x + box.w)) <= pad && Math.abs(py - (box.y + box.h)) <= pad) return 'se';
+          if (px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h) return 'move';
+          return 'new';
+        }
+
+        var dragMode = null;
+        var dragStart = null;
+        var origBox = null;
+
+        function onPointerDown(ev) {
+          ev.preventDefault();
+          var pos = getCanvasPos(ev);
+          dragMode = hitHandle(pos.x, pos.y);
+          dragStart = pos;
+          origBox = Object.assign({}, box);
+          if (canvas.setPointerCapture) {
+            try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+          }
+        }
+
+        function onPointerMove(ev) {
+          if (!dragMode) return;
+          var pos = getCanvasPos(ev);
+          var dx = pos.x - dragStart.x;
+          var dy = pos.y - dragStart.y;
+          var minS = 28;
+
+          if (dragMode === 'move') {
+            box = clampBox({ x: origBox.x + dx, y: origBox.y + dy, w: origBox.w, h: origBox.h });
+          } else if (dragMode === 'new') {
+            var nx = Math.min(dragStart.x, pos.x);
+            var ny = Math.min(dragStart.y, pos.y);
+            var nw = Math.max(minS, Math.abs(dx));
+            var nh = ratio ? nw / ratio : Math.max(minS, Math.abs(dy));
+            box = clampBox({ x: nx, y: ny, w: nw, h: nh });
+          } else {
+            var b = Object.assign({}, origBox);
+            if (dragMode === 'se') {
+              b.w = Math.max(minS, Math.min(cw - b.x, origBox.w + dx));
+              b.h = ratio ? b.w / ratio : Math.max(minS, Math.min(ch - b.y, origBox.h + dy));
+            } else if (dragMode === 'sw') {
+              var newW = Math.max(minS, Math.min(origBox.x + origBox.w, origBox.w - dx));
+              b.x = origBox.x + origBox.w - newW;
+              b.w = newW;
+              b.h = ratio ? b.w / ratio : Math.max(minS, Math.min(ch - b.y, origBox.h + dy));
+            } else if (dragMode === 'ne') {
+              b.w = Math.max(minS, Math.min(cw - b.x, origBox.w + dx));
+              var newH = ratio ? b.w / ratio : Math.max(minS, Math.min(origBox.y + origBox.h, origBox.h - dy));
+              b.y = origBox.y + origBox.h - newH;
+              b.h = newH;
+            } else if (dragMode === 'nw') {
+              var nw2 = Math.max(minS, Math.min(origBox.x + origBox.w, origBox.w - dx));
+              var nh2 = ratio ? nw2 / ratio : Math.max(minS, Math.min(origBox.y + origBox.h, origBox.h - dy));
+              b.x = origBox.x + origBox.w - nw2;
+              b.y = origBox.y + origBox.h - nh2;
+              b.w = nw2;
+              b.h = nh2;
+            }
+            if (b.y + b.h > ch) {
+              b.h = ch - b.y;
+              if (ratio) b.w = b.h * ratio;
+            }
+            if (b.x + b.w > cw) {
+              b.w = cw - b.x;
+              if (ratio) b.h = b.w / ratio;
+            }
+            box = clampBox(b);
+          }
+          draw();
+        }
+
+        function onPointerUp() { dragMode = null; }
+
+        canvas.onpointerdown = onPointerDown;
+        canvas.onpointermove = onPointerMove;
+        canvas.onpointerup = onPointerUp;
+        canvas.onpointercancel = onPointerUp;
+
+        var ratioBtns = $$('#cropRatioBar .crop-ratio-btn');
+        ratioBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-ratio') === 'free');
+          btn.onclick = function () {
+            ratioBtns.forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            var val = btn.getAttribute('data-ratio');
+            applyRatio(val === 'free' ? null : parseFloat(val));
+          };
+        });
+
+        function cleanup() {
+          modal.style.display = 'none';
+          canvas.onpointerdown = null;
+          canvas.onpointermove = null;
+          canvas.onpointerup = null;
+          canvas.onpointercancel = null;
+        }
+
+        $('#cropCancelBtn').onclick = function () {
+          cleanup();
+          URL.revokeObjectURL(objUrl);
+          resolve({ cancelled: true });
+        };
+
+        $('#cropSkipBtn').onclick = function () {
+          cleanup();
+          URL.revokeObjectURL(objUrl);
+          compressImageToWebP(file).then(resolve);
+        };
+
+        $('#cropApplyBtn').onclick = function () {
+          var sx = Math.max(0, Math.round((box.x / cw) * natW));
+          var sy = Math.max(0, Math.round((box.y / ch) * natH));
+          var sw = Math.max(1, Math.round((box.w / cw) * natW));
+          var sh = Math.max(1, Math.round((box.h / ch) * natH));
+          var maxDim = 1920;
+          var outW = sw;
+          var outH = sh;
+          if (outW > maxDim || outH > maxDim) {
+            if (outW >= outH) {
+              outH = Math.round((outH * maxDim) / outW);
+              outW = maxDim;
+            } else {
+              outW = Math.round((outW * maxDim) / outH);
+              outH = maxDim;
+            }
+          }
+          var outCanvas = document.createElement('canvas');
+          outCanvas.width = outW;
+          outCanvas.height = outH;
+          outCanvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+          outCanvas.toBlob(function (blob) {
+            cleanup();
+            URL.revokeObjectURL(objUrl);
+            if (!blob) {
+              compressImageToWebP(file).then(resolve);
+              return;
+            }
+            var baseName = (file.name || 'artwork').replace(/\.[^.]+$/, '');
+            resolve(new File([blob], baseName + '.webp', { type: 'image/webp' }));
+          }, 'image/webp', 0.84);
+        };
+
+        modal.style.display = 'flex';
+        draw();
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(objUrl);
+        compressImageToWebP(file).then(resolve);
+      };
+      img.src = objUrl;
+    });
+  }
+
   function uploadFile(file) {
-    return compressImageToWebP(file).then(function (readyFile) {
+    return promptCropImage(file).then(function (readyFile) {
+      if (readyFile && readyFile.cancelled) return { cancelled: true };
       if (window.RivaniBackend && window.RivaniBackend.isSupabase()) {
         return window.RivaniBackend.uploadImage(readyFile);
       }
@@ -1230,6 +1505,7 @@
     files.forEach(function (file) {
       chain = chain.then(function () {
         return uploadFile(file).then(function (res) {
+          if (res && res.cancelled) return;
           completed += 1;
           if (prog) {
             prog.textContent = 'Uploaded ' + completed + ' of ' + files.length + ': ' + file.name;
@@ -1241,7 +1517,8 @@
 
     chain
       .then(function () {
-        showToast('Uploaded ' + files.length + ' image(s) in order.');
+        if (completed > 0) showToast('Uploaded ' + completed + ' image(s) in order.');
+        else showToast('Upload cancelled.');
       })
       .catch(function (err) {
         showToast(err.message, true);

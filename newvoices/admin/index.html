@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>New Voices Studio — Emerging Artists Admin</title>
-  <link rel="stylesheet" href="./admin.css?v=12.0" />
+  <link rel="stylesheet" href="./admin.css?v=20.0" />
   <link rel="stylesheet" href="./admin-auth.css?v=12.0" />
   <style>
     :root {
@@ -544,7 +544,38 @@
       if (mBtn) mBtn.href = 'https://rivaniart.co/admin/';
     }
   </script>
-  <script src="./admin.js?v=19.0"></script>
+  <!-- Image Crop Modal -->
+  <div id="cropModal" class="crop-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle">
+    <div class="crop-modal-card">
+      <div class="crop-modal-head">
+        <div>
+          <p class="eyebrow" style="margin:0;">PRE-UPLOAD IMAGE EDITOR</p>
+          <h3 id="cropModalTitle" style="margin:2px 0 0;">Crop Artwork Image</h3>
+          <span id="cropFileName" class="hint"></span>
+        </div>
+        <div class="crop-ratio-bar" id="cropRatioBar">
+          <button type="button" class="crop-ratio-btn active" data-ratio="free">Free</button>
+          <button type="button" class="crop-ratio-btn" data-ratio="0.8">4:5</button>
+          <button type="button" class="crop-ratio-btn" data-ratio="1">1:1</button>
+          <button type="button" class="crop-ratio-btn" data-ratio="0.75">3:4</button>
+          <button type="button" class="crop-ratio-btn" data-ratio="1.7778">16:9</button>
+        </div>
+      </div>
+      <div class="crop-stage-wrap">
+        <canvas id="cropCanvas"></canvas>
+      </div>
+      <div class="crop-modal-foot">
+        <span id="cropDimInfo" class="hint">Drag inside box to move · Drag corners to resize</span>
+        <div class="crop-modal-actions">
+          <button type="button" class="btn btn-outline" id="cropCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-outline" id="cropSkipBtn">Use Full Image</button>
+          <button type="button" class="btn btn-primary" id="cropApplyBtn">Crop &amp; Upload WebP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./admin.js?v=20.0"></script>
   <script src="./analytics-panel.js?v=18.0"></script>
 </body>
 </html>
