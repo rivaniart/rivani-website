@@ -1178,10 +1178,22 @@
     initComplianceAndWelcome();
   }
 
+  // Global DPDPA Analytics Consent Check
+  window._hasAnalyticsConsent = function () {
+    try {
+      var raw = localStorage.getItem('rivani_dpdpa_consent') || localStorage.getItem('rivaniCookieConsent');
+      if (!raw) return false;
+      var parsed = JSON.parse(raw);
+      return !!(parsed && (parsed.analytics === true || parsed.accepted === 'all' || parsed.level === 'all'));
+    } catch (e) {
+      return false;
+    }
+  };
+
   function initComplianceAndWelcome() {
     // 1. Cookie Consent Banner (DPDPA 2023)
-    var cookieBanner = $('#cookieBanner');
-    var consent = storage.get('rivaniCookieConsent', null);
+    var cookieBanner = $('#dpdpaConsentBanner') || $('#cookieBanner');
+    var consent = storage.get('rivani_dpdpa_consent', null) || storage.get('rivaniCookieConsent', null);
     if (cookieBanner && !consent) {
       cookieBanner.style.display = 'flex';
     }
@@ -1189,14 +1201,18 @@
     var essentialBtn = $('#cookieEssentialBtn');
     if (acceptBtn) {
       acceptBtn.onclick = function () {
-        storage.set('rivaniCookieConsent', { level: 'all', at: new Date().toISOString() });
+        var payload = { accepted: 'all', analytics: true, level: 'all', at: new Date().toISOString() };
+        storage.set('rivani_dpdpa_consent', payload);
+        storage.set('rivaniCookieConsent', payload);
         if (cookieBanner) cookieBanner.style.display = 'none';
         if (window.RivaniAnalytics) window.RivaniAnalytics.enable();
       };
     }
     if (essentialBtn) {
       essentialBtn.onclick = function () {
-        storage.set('rivaniCookieConsent', { level: 'essential', at: new Date().toISOString() });
+        var payload = { accepted: 'essential', analytics: false, level: 'essential', at: new Date().toISOString() };
+        storage.set('rivani_dpdpa_consent', payload);
+        storage.set('rivaniCookieConsent', payload);
         if (cookieBanner) cookieBanner.style.display = 'none';
       };
     }
@@ -1206,9 +1222,14 @@
     $$('[data-open-legal]').forEach(function (btn) {
       btn.onclick = function () {
         if (!legalModal) return;
+        var target = btn.getAttribute('data-open-legal');
         legalModal.classList.add('open');
         legalModal.setAttribute('aria-hidden', 'false');
         document.body.classList.add('lock');
+        if (target) {
+          var sec = $('#legal-' + target);
+          if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       };
     });
     $$('[data-legal-close]').forEach(function (el) {

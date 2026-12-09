@@ -205,6 +205,7 @@
             </button>
           </div>
           <p id="formStatus" class="form-status" aria-live="polite"></p>
+          <p class="usage-privacy-notice">By accessing and using this website, you acknowledge and agree to our <button type="button" class="cookie-link" data-open-legal="privacy">Privacy Policy</button> &amp; <button type="button" class="cookie-link" data-open-legal="terms">Terms</button>, including essential storage, security checks, and basic usage &amp; diagnostic data collection to build a better platform.</p>
         </form>
       </div>
     </div>
@@ -238,6 +239,7 @@
       <button type="button" class="text-btn legal-link-btn" data-open-legal="terms">Terms &amp; E-Commerce Disclosures</button> ·
       <button type="button" class="text-btn legal-link-btn" data-open-legal="disclaimer">Authenticity &amp; Grievance</button>
     </p>
+    <p class="usage-privacy-notice" style="margin-top: 10px; max-width: 420px; margin-left: auto;">By accessing and using this website, you acknowledge and agree to our <button type="button" class="cookie-link" data-open-legal="privacy">Privacy Policy</button> &amp; <button type="button" class="cookie-link" data-open-legal="terms">Terms</button>, including essential storage, security checks, and basic usage &amp; diagnostic data collection to build a better platform.</p>
   </div>
 </footer>
 
@@ -272,8 +274,8 @@
       <div class="legal-sections">
         <section id="legal-privacy">
           <h4>1. Privacy Policy &amp; Telemetry (Digital Personal Data Protection Act, 2023)</h4>
-          <p>Rivani Fine Art (Mumbai, India) acts as the Data Fiduciary for information collected on this website. By default (and when you choose <strong>"Essential Only"</strong>), we collect only strictly anonymous, non-personal aggregate telemetry (ephemeral page views, scroll depth, click heatmaps, artwork viewing duration, and device type) with no persistent tracking ID or IP/location lookup.</p>
-          <p>When you click <strong>"Accept All"</strong>, you additionally consent to persistent pseudonymous session continuity and approximate IP-derived geolocation (city, region, country). Personal details (name, email, phone, city) are collected only when voluntarily submitted via our Keep-in-Touch popup or Acquisition Inquiry forms. Withdraw consent or request erasure anytime at <a href="mailto:inquiry@rivaniart.com">inquiry@rivaniart.com</a>.</p>
+          <p>Rivani Fine Art (Mumbai, India) acts as the Data Fiduciary for information collected on this website. <strong>Strictly Necessary Functionality:</strong> We use essential browser storage for your shortlist, session state, and security checks. <strong>Optional Usage &amp; Diagnostic Analytics:</strong> Only when you choose <strong>"Accept All"</strong>, we collect first-party usage, funnel progression, click heatmaps, approximate IP-derived geolocation, and client error diagnostics to improve the platform. Choosing <strong>"Essential Only"</strong> disables all optional analytics, heatmaps, and IP geo lookups.</p>
+          <p><strong>Your Rights (India DPDPA 2023):</strong> You have the right to access, correct, or erase personal data voluntarily submitted via our Keep-in-Touch or Acquisition forms, and to withdraw consent at any time. Contact our Grievance Officer at <a href="mailto:grevience@rivaniart.com">grevience@rivaniart.com</a>.</p>
         </section>
         <section id="legal-terms">
           <h4>2. Terms of Sale &amp; Consumer Protection (E-Commerce) Rules, 2020</h4>
@@ -282,7 +284,7 @@
         <section id="legal-disclaimer">
           <h4>3. Authenticity, Colours &amp; Grievance Redressal (IT Act, 2000)</h4>
           <p>Original works are accompanied by a Rivani Fine Art Certificate of Authenticity. Any AI-generated or AI-assisted works, if displayed, are tagged accordingly. Digital screen displays may show minor tonal variations compared to physical pigments and frames.</p>
-          <p><strong>Grievance Officer (India):</strong> Curatorial Desk, Rivani Fine Art, Mumbai, Maharashtra, India · Email: <a href="mailto:inquiry@rivaniart.com">inquiry@rivaniart.com</a> · Phone/WhatsApp: +91 9820009498. Grievances are acknowledged within 48 hours and resolved within 30 days.</p>
+          <p><strong>Grievance Officer (India):</strong> Curatorial &amp; Compliance Desk, Rivani Fine Art, Mumbai, Maharashtra, India · Email: <a href="mailto:grevience@rivaniart.com">grevience@rivaniart.com</a> · Phone/WhatsApp: +91 9820009498. Grievances are acknowledged within 48 hours and resolved within 30 days.</p>
         </section>
       </div>
     </div>
@@ -290,10 +292,10 @@
 </div>
 
 <!-- Cookie & Data Privacy Consent Banner -->
-<div id="cookieBanner" class="cookie-banner" style="display: none;" role="region" aria-label="Cookie and Privacy Consent">
+<div id="dpdpaConsentBanner" class="cookie-banner" style="display: none;" role="dialog" aria-live="polite" aria-label="Privacy and Cookies Consent">
   <div class="cookie-banner-text">
     <strong>Privacy &amp; Cookies (India DPDPA 2023)</strong>
-    <p>We use essential storage for your shortlist and, with your consent, privacy-respecting analytics (approximate city/country, click heatmaps, and artwork engagement) to curate our exhibitions. <button type="button" class="cookie-link" data-open-legal="privacy">Read Privacy Policy</button>.</p>
+    <p>By using this website, you agree to basic first-party usage, security, and diagnostic data collection under our <button type="button" class="cookie-link" data-open-legal="privacy">Privacy Policy</button> &amp; <button type="button" class="cookie-link" data-open-legal="terms">Terms</button> to help improve the platform. You may choose <strong>Essential Only</strong> to limit optional analytics.</p>
   </div>
   <div class="cookie-banner-actions">
     <button type="button" id="cookieEssentialBtn" class="button light-outline btn-cookie">Essential Only</button>
@@ -376,6 +378,7 @@
           <button type="button" id="popWhatsAppBtn" class="button whatsapp-btn full">💬 INQUIRE VIA WHATSAPP (+91 9820009498)</button>
         </div>
         <p id="popFormStatus" class="form-status" style="margin-top: 8px;"></p>
+        <p class="usage-privacy-notice">By accessing and using this website, you acknowledge and agree to our <button type="button" class="cookie-link" data-open-legal="privacy">Privacy Policy</button> &amp; <button type="button" class="cookie-link" data-open-legal="terms">Terms</button>, including essential storage, security checks, and basic usage &amp; diagnostic data collection to build a better platform.</p>
       </form>
     </div>
 
@@ -399,7 +402,7 @@
 <script src="data/settings.js?v=12.0"></script>
 <script src="data/artworks.js?v=12.0"></script>
 <script src="data/muse.js?v=12.0"></script>
-<script src="data/analytics-tracker.js?v=18.0"></script>
-<script src="app.js?v=17.0"></script>
+<script src="data/analytics-tracker.js?v=21.0"></script>
+<script src="app.js?v=21.0"></script>
 </body>
 </html>

@@ -1819,3 +1819,15 @@ footer nav a:hover {
     font-size: 20px;
   }
 }
+
+/* Usage Privacy Disclaimer */
+.usage-privacy-notice {
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin: 12px 0 0;
+}
+.usage-privacy-notice .cookie-link {
+  font-size: inherit;
+  padding: 0;
+}

@@ -443,14 +443,17 @@
               <option value="main">Rivani Main Only</option>
             </select>
             <select id="anaRangeFilter" class="input">
+              <option value="all">All Time</option>
+              <option value="today">Today</option>
               <option value="24h">Last 24 Hours</option>
               <option value="7d">Last 7 Days</option>
               <option value="30d" selected>Last 30 Days</option>
-              <option value="all">All Time</option>
               <option value="custom">Custom Date &amp; Hour</option>
             </select>
             <input type="datetime-local" id="anaFromDt" class="input" title="From Date &amp; Hour" aria-label="From Date and Hour" />
             <input type="datetime-local" id="anaToDt" class="input" title="To Date &amp; Hour" aria-label="To Date and Hour" />
+            <button type="button" class="btn btn-outline" id="anaApplyRangeBtn">Apply</button>
+            <button type="button" class="btn btn-outline" id="anaResetRangeBtn">Reset</button>
             <button type="button" class="btn btn-outline" id="anaRefreshBtn">Refresh</button>
             <button type="button" class="btn btn-dark" id="anaExportBtn">Export CSV</button>
           </div>
@@ -458,25 +461,51 @@
 
         <p id="anaStatusLine" class="summary-line">Click Refresh to load live visitor telemetry.</p>
 
-        <div class="ana-kpi-grid">
-          <div class="ana-kpi-card"><span class="ana-kpi-label">VISITOR SESSIONS</span><strong id="kpiSessions" class="ana-kpi-val">0</strong><span id="kpiVisitors" class="ana-kpi-sub">0 unique visitors</span></div>
-          <div class="ana-kpi-card"><span class="ana-kpi-label">AVG. TIME ON SITE</span><strong id="kpiAvgTime" class="ana-kpi-val">0s</strong><span id="kpiAvgScroll" class="ana-kpi-sub">0% avg scroll depth</span></div>
-          <div class="ana-kpi-card"><span class="ana-kpi-label">ARTWORK ENGAGEMENT</span><strong id="kpiArtViews" class="ana-kpi-val">0</strong><span id="kpiArtLikes" class="ana-kpi-sub">0 likes / shortlists</span></div>
-          <div class="ana-kpi-card"><span class="ana-kpi-label">IDENTIFIED COLLECTORS</span><strong id="kpiIdentified" class="ana-kpi-val">0</strong><span class="ana-kpi-sub">Matched by email / inquiry</span></div>
+        <div class="ana-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));">
+          <div class="ana-kpi-card"><span class="ana-kpi-label">TOTAL VISITORS</span><strong id="kpiSessions" class="ana-kpi-val">0</strong><span id="kpiVisitors" class="ana-kpi-sub">0 unique visitors</span></div>
+          <div class="ana-kpi-card"><span class="ana-kpi-label">ENGAGED / VERIFIED LEADS</span><strong id="kpiIdentified" class="ana-kpi-val">0</strong><span id="kpiArtViewsSub" class="ana-kpi-sub">Matched by email / inquiry</span></div>
+          <div class="ana-kpi-card"><span class="ana-kpi-label">INQUIRIES SUBMITTED</span><strong id="kpiSubmissions" class="ana-kpi-val">0</strong><span id="kpiArtViews" class="ana-kpi-sub">0 artwork views</span></div>
+          <div class="ana-kpi-card"><span class="ana-kpi-label">AVG. TIME ON SITE</span><strong id="kpiAvgTime" class="ana-kpi-val">0s</strong><span id="kpiArtLikes" class="ana-kpi-sub">0 likes · 0 zooms</span></div>
+          <div class="ana-kpi-card"><span class="ana-kpi-label">AVG. SCROLL DEPTH</span><strong id="kpiAvgScroll" class="ana-kpi-val">0%</strong><span class="ana-kpi-sub">Across filtered sessions</span></div>
+          <div class="ana-kpi-card"><span class="ana-kpi-label">CONVERSION RATE</span><strong id="kpiConversionRate" class="ana-kpi-val">0%</strong><span class="ana-kpi-sub">Submitted / Total Visitors</span></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 20px;">
+          <h3>Collector Drop-Off Funnel</h3>
+          <p class="hint">Stage-by-stage progression and drop-off count within the selected time window.</p>
+          <div id="anaFunnelBars"></div>
         </div>
 
         <div class="ana-two-col">
           <div class="card">
-            <h3>Click Heatmap &amp; Page Zones</h3>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+              <h3 style="margin:0;">Interactive Click Heatmap</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <select id="anaHeatmapVisitorFilter" class="input" style="max-width:210px;"><option value="all">All Visitors Combined</option></select>
+                <select id="anaHeatmapStageFilter" class="input" style="max-width:150px;">
+                  <option value="all">All Stages</option>
+                  <option value="landing">Landing</option>
+                  <option value="browsing">Browsing</option>
+                  <option value="artwork_view">Artwork View</option>
+                  <option value="inquiry_open">Inquiry Open</option>
+                  <option value="form_started">Form Started</option>
+                  <option value="submitted">Submitted</option>
+                </select>
+              </div>
+            </div>
             <p class="hint" id="anaHeatmapSummary">Normalized click density from top (Hero) to bottom (Footer).</p>
             <div class="ana-heatmap-wrap">
-              <div id="anaHeatmapCanvas" class="ana-heatmap-canvas">
+              <div id="anaHeatmapCanvas" class="ana-heatmap-canvas" style="position:relative;">
+                <canvas id="anaHeatmapCanvasEl" width="520" height="420" style="width:100%;height:100%;display:block;position:relative;z-index:2;"></canvas>
                 <span class="ana-heatmap-guide" style="top:4%">Hero &amp; Navigation</span>
                 <span class="ana-heatmap-guide" style="top:24%">Exhibition Grid</span>
                 <span class="ana-heatmap-guide" style="top:58%">Editorial &amp; Wall Scale</span>
                 <span class="ana-heatmap-guide" style="top:84%">Footer &amp; Legal</span>
               </div>
-              <div id="anaHeatmapZones"></div>
+              <div>
+                <div id="anaHeatmapZones"></div>
+                <div id="anaHeatmapTrailList" style="margin-top:12px;"></div>
+              </div>
             </div>
           </div>
           <div class="card">
@@ -491,16 +520,44 @@
         </div>
 
         <div class="ana-three-col">
-          <div class="card"><h3>Visitor Geolocation</h3><div id="anaGeoBars"></div></div>
-          <div class="card"><h3>Devices &amp; Browsers</h3><div id="anaDeviceBars"></div></div>
-          <div class="card"><h3>Traffic Sources</h3><div id="anaRefBars"></div></div>
+          <div class="card"><h3>Top Countries &amp; Cities</h3><div id="anaGeoBars"></div></div>
+          <div class="card"><h3>Avg. Time per Stage</h3><div id="anaStageTimeBars"></div></div>
+          <div class="card"><h3>Top Browser Languages</h3><div id="anaLangBars"></div></div>
         </div>
 
-        <div class="card">
-          <h3>Recent Visitors &amp; Identified Collectors (“By Whom”)</h3>
+        <div class="ana-three-col" style="margin-top: 20px;">
+          <div class="card"><h3>Devices &amp; Browsers</h3><div id="anaDeviceBars"></div></div>
+          <div class="card"><h3>Traffic Sources &amp; UTMs</h3><div id="anaRefBars"></div></div>
+          <div class="card"><h3>UX Friction: Errors &amp; Skipped Fields</h3><div id="anaErrorBars" style="margin-bottom:12px;"></div><div id="anaSkippedBars"></div></div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+            <h3 style="margin:0;">Visitors &amp; Collector Funnel Sessions</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <input type="search" id="anaTableSearch" class="input" placeholder="Search email, name, city..." style="max-width:200px;" />
+              <select id="anaTableStageFilter" class="input" style="max-width:150px;">
+                <option value="all">All Stages</option>
+                <option value="landing">Landing</option>
+                <option value="browsing">Browsing</option>
+                <option value="artwork_view">Artwork View</option>
+                <option value="inquiry_open">Inquiry Open</option>
+                <option value="form_started">Form Started</option>
+                <option value="submitted">Submitted</option>
+              </select>
+              <select id="anaTableSort" class="input" style="max-width:165px;">
+                <option value="newest">Sort: Newest</option>
+                <option value="email_az">Sort: Email A–Z</option>
+                <option value="furthest_stage">Sort: Furthest Stage</option>
+                <option value="earliest_dropoff">Sort: Earliest Drop-Off</option>
+                <option value="most_clicks">Sort: Most Clicks</option>
+                <option value="longest_time">Sort: Longest Time</option>
+              </select>
+            </div>
+          </div>
           <div class="ana-table-wrap">
             <table class="ana-table">
-              <thead><tr><th>Time</th><th>Site</th><th>Visitor / Collector</th><th>Location</th><th>Device</th><th>Time · Scroll</th><th>Artworks Viewed</th></tr></thead>
+              <thead><tr><th>Time</th><th>Site</th><th>Visitor / Collector</th><th>Location</th><th>Device &amp; Lang</th><th>Stage · Time · Scroll</th><th>Clicks &amp; Activity</th><th>Heatmap</th></tr></thead>
               <tbody id="anaSessionsBody"></tbody>
             </table>
           </div>
@@ -576,6 +633,6 @@
   </div>
 
   <script src="./admin.js?v=20.0"></script>
-  <script src="./analytics-panel.js?v=18.0"></script>
+  <script src="./analytics-panel.js?v=21.0"></script>
 </body>
 </html>

@@ -595,10 +595,13 @@
           Private studio viewings arranged in Mumbai, Bengaluru, and New Delhi by appointment.
         </p>
         <div class="space-y-1 text-[10px] uppercase tracking-[0.06em]">
-          <div><button onclick="openLegalModal()" class="underline hover:text-vermilion">PRIVACY POLICY (INDIA DPDPA 2023)</button></div>
-          <div><button onclick="openLegalModal()" class="underline hover:text-vermilion">TERMS &amp; E-COMMERCE DISCLOSURES</button></div>
-          <div><button onclick="openLegalModal()" class="underline hover:text-vermilion">AUTHENTICITY &amp; GRIEVANCE OFFICER</button></div>
+          <div><button onclick="openLegalModal('privacy')" class="underline hover:text-vermilion">PRIVACY POLICY (INDIA DPDPA 2023)</button></div>
+          <div><button onclick="openLegalModal('terms')" class="underline hover:text-vermilion">TERMS &amp; E-COMMERCE DISCLOSURES</button></div>
+          <div><button onclick="openLegalModal('disclaimer')" class="underline hover:text-vermilion">AUTHENTICITY &amp; GRIEVANCE OFFICER</button></div>
         </div>
+        <p class="mt-3 text-[10px] text-slate leading-relaxed font-sans">
+          By accessing and using this website, you acknowledge and agree to our <button onclick="openLegalModal('privacy')" class="underline text-ink hover:text-vermilion">Privacy Policy</button> &amp; <button onclick="openLegalModal('terms')" class="underline text-ink hover:text-vermilion">Terms</button>, including essential storage, security checks, and basic usage &amp; diagnostic data collection to build a better platform.
+        </p>
       </div>
     </div>
     <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row justify-between items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-slate">
@@ -727,6 +730,9 @@
           <button type="submit" id="ledger-submit-btn" class="w-full bg-ink text-canvas py-4 font-mono text-xs uppercase tracking-[0.08em] hover:bg-vermilion transition-colors">
             LOCK 48-HOUR COLLECTOR HOLD →
           </button>
+          <p class="text-[11px] text-slate leading-relaxed">
+            By accessing and using this website, you acknowledge and agree to our <button type="button" onclick="openLegalModal('privacy')" class="underline text-ink hover:text-vermilion">Privacy Policy</button> &amp; <button type="button" onclick="openLegalModal('terms')" class="underline text-ink hover:text-vermilion">Terms</button>, including essential storage, security checks, and basic usage &amp; diagnostic data collection to build a better platform.
+          </p>
         </form>
 
         <div id="ledger-confirmation" class="hidden border border-ink bg-surface p-6 mt-6">
@@ -776,36 +782,36 @@
         <button onclick="closeLegalModal()" class="border border-ink w-9 h-9 flex items-center justify-center font-mono text-sm hover:bg-ink hover:text-canvas">✕</button>
       </div>
       <div class="space-y-5 text-sm text-slate leading-relaxed">
-        <div class="pb-4 border-b border-hairline">
+        <div id="nv-legal-privacy" class="pb-4 border-b border-hairline">
           <h4 class="font-mono text-xs uppercase tracking-[0.06em] text-ink mb-1.5">1. Privacy Policy &amp; Telemetry (Digital Personal Data Protection Act, 2023)</h4>
-          <p>Rivani Fine Art (Mumbai, India) acts as the Data Fiduciary for information collected on New Voices. By default (and when you choose <strong>"Essential Only"</strong>), we collect only strictly anonymous, non-personal aggregate telemetry (ephemeral page views, scroll depth, click heatmaps, artwork viewing duration, and device type) with no persistent tracking ID or IP/location lookup. When you click <strong>"Acknowledge"</strong>, you additionally consent to approximate IP-derived geolocation (city, country) and session continuity. Personal details (name, email, phone) are collected only when voluntarily submitted via our Keep-in-Touch popup, Patron Ledger, or Artist Open Call. Request erasure anytime at <a href="mailto:inquiry@rivaniart.com" class="underline text-ink">inquiry@rivaniart.com</a>.</p>
+          <p>Rivani Fine Art (Mumbai, India) acts as the Data Fiduciary for information collected on New Voices. <strong class="text-ink">Strictly Necessary Functionality:</strong> Essential browser storage preserves your Patron Ledger selections, session state, and security checks. <strong class="text-ink">Optional Usage &amp; Diagnostic Analytics:</strong> Only when you click <strong class="text-ink">"Accept All"</strong>, we collect first-party usage, funnel progression, click heatmaps, approximate IP-derived geolocation, and client error diagnostics to improve the platform. Choosing <strong class="text-ink">"Essential Only"</strong> disables all optional analytics, heatmaps, and IP geo lookups. Request access, correction, or erasure anytime at <a href="mailto:grevience@rivaniart.com" class="underline text-ink">grevience@rivaniart.com</a>.</p>
         </div>
-        <div class="pb-4 border-b border-hairline">
+        <div id="nv-legal-terms" class="pb-4 border-b border-hairline">
           <h4 class="font-mono text-xs uppercase tracking-[0.06em] text-ink mb-1.5">2. Terms of Sale &amp; Consumer Protection (E-Commerce) Rules, 2020</h4>
           <p>All listed prices are in Indian Rupees (INR / ₹) unless marked "Price on Request." Every work is sold subject to availability and final studio confirmation, with insured pan-India transit. Due to the bespoke nature of original fine art and custom framing, sales are final unless damaged in transit (report within 48 hours of delivery with unboxing video/photos).</p>
         </div>
-        <div>
+        <div id="nv-legal-disclaimer">
           <h4 class="font-mono text-xs uppercase tracking-[0.06em] text-ink mb-1.5">3. Authenticity, AI Disclosure &amp; Grievance Redressal (IT Act, 2000)</h4>
           <p class="mb-2">Original works include a Rivani Fine Art Certificate of Authenticity. Any AI-generated or AI-assisted works, if displayed, are tagged accordingly. Digital displays may show slight colour variance compared to physical pigments.</p>
-          <p><strong class="text-ink">Grievance Officer (India):</strong> Curatorial Desk, Rivani Fine Art, Mumbai, Maharashtra, India · Email: <a href="mailto:inquiry@rivaniart.com" class="underline text-ink">inquiry@rivaniart.com</a> · Phone: +91 9820009498 (Acknowledged within 48 hours; resolved within 30 days).</p>
+          <p><strong class="text-ink">Grievance Officer (India):</strong> Curatorial &amp; Compliance Desk, Rivani Fine Art, Mumbai, Maharashtra, India · Email: <a href="mailto:grevience@rivaniart.com" class="underline text-ink">grevience@rivaniart.com</a> · Phone: +91 9820009498 (Acknowledged within 48 hours; resolved within 30 days).</p>
         </div>
       </div>
     </div>
   </div>
 
   <!-- 12. MINIMALIST DPDPA PRIVACY NOTICE BAR -->
-  <div id="dpdpa-banner" class="fixed bottom-0 inset-x-0 z-40 bg-canvas border-t border-ink px-4 sm:px-8 py-3.5 hidden">
+  <div id="dpdpaConsentBanner" role="dialog" aria-live="polite" aria-label="Privacy and Cookies Consent" class="fixed bottom-0 inset-x-0 z-40 bg-canvas border-t border-ink px-4 sm:px-8 py-3.5 hidden">
     <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <p class="font-mono text-[11px] text-slate leading-relaxed">
-        <span class="text-ink font-medium uppercase">PRIVACY &amp; ARCHIVAL COOKIES (INDIA DPDPA 2023):</span>
-        We use strictly essential local storage to preserve your Patron Ledger selections. <button onclick="openLegalModal()" class="underline text-ink hover:text-vermilion">Read Privacy &amp; Terms</button>.
+        <span class="text-ink font-medium uppercase">Privacy &amp; Cookies (India DPDPA 2023):</span>
+        By using this website, you agree to basic first-party usage, security, and diagnostic data collection under our <button type="button" onclick="openLegalModal('privacy')" class="underline text-ink hover:text-vermilion">Privacy Policy</button> &amp; <button type="button" onclick="openLegalModal('terms')" class="underline text-ink hover:text-vermilion">Terms</button> to help improve the platform. You may choose <strong>Essential Only</strong> to limit optional analytics.
       </p>
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="dismissPrivacy('essential')" class="border border-ink px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink hover:bg-surface">
-          ESSENTIAL ONLY
+        <button type="button" onclick="dismissPrivacy('essential')" class="border border-ink px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink hover:bg-surface">
+          Essential Only
         </button>
-        <button onclick="dismissPrivacy('all')" class="bg-ink text-canvas px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] hover:bg-vermilion transition-colors">
-          ACKNOWLEDGE
+        <button type="button" onclick="dismissPrivacy('all')" class="bg-ink text-canvas px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] hover:bg-vermilion transition-colors">
+          Accept All
         </button>
       </div>
     </div>
@@ -815,7 +821,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./data/supabase-config.js?v=12.0"></script>
   <script src="./data/newvoices-artworks.js?v=12.0"></script>
-  <script src="./data/analytics-tracker.js?v=18.0"></script>
+  <script src="./data/analytics-tracker.js?v=21.0"></script>
 
   <!-- JAVASCRIPT APPLICATION LOGIC (WIRED TO SUPABASE + STATIC FALLBACK) -->
   <script>
@@ -1465,7 +1471,13 @@
       window.open('https://opencall.rivaniart.co', '_blank', 'noopener');
     }
 
-    function openLegalModal() { document.getElementById('legal-modal').classList.remove('hidden'); }
+    function openLegalModal(sec) {
+      document.getElementById('legal-modal').classList.remove('hidden');
+      if (sec) {
+        const el = document.getElementById('nv-legal-' + sec);
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
     function closeLegalModal() { document.getElementById('legal-modal').classList.add('hidden'); }
 
     function closeWelcomeModal(markDone) {
@@ -1515,16 +1527,36 @@
       });
     }
 
+    window._hasAnalyticsConsent = function () {
+      try {
+        const raw = localStorage.getItem('rivani_dpdpa_consent') || localStorage.getItem('rivaniCookieConsent');
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        return !!(parsed && (parsed.analytics === true || parsed.accepted === 'all' || parsed.level === 'all'));
+      } catch (e) { return false; }
+    };
+
     function dismissPrivacy(level) {
-      try { localStorage.setItem('rivaniCookieConsent', JSON.stringify({ level: level || 'all', at: new Date().toISOString() })); } catch (e) {}
-      document.getElementById('dpdpa-banner').classList.add('hidden');
-      if (level === 'all' && window.RivaniAnalytics) window.RivaniAnalytics.enable();
+      const isAll = level === 'all';
+      const payload = { accepted: isAll ? 'all' : 'essential', analytics: isAll, level: isAll ? 'all' : 'essential', at: new Date().toISOString() };
+      try {
+        localStorage.setItem('rivani_dpdpa_consent', JSON.stringify(payload));
+        localStorage.setItem('rivaniCookieConsent', JSON.stringify(payload));
+      } catch (e) {}
+      const banner = document.getElementById('dpdpaConsentBanner');
+      if (banner) banner.classList.add('hidden');
+      if (isAll && window.RivaniAnalytics) window.RivaniAnalytics.enable();
     }
 
     function initComplianceAndWelcome() {
       let consent = null;
-      try { consent = JSON.parse(localStorage.getItem('rivaniCookieConsent')); } catch (e) {}
-      if (!consent) document.getElementById('dpdpa-banner').classList.remove('hidden');
+      try {
+        consent = JSON.parse(localStorage.getItem('rivani_dpdpa_consent') || localStorage.getItem('rivaniCookieConsent') || 'null');
+      } catch (e) {}
+      if (!consent) {
+        const banner = document.getElementById('dpdpaConsentBanner');
+        if (banner) banner.classList.remove('hidden');
+      }
 
       let done = false;
       try { done = JSON.parse(localStorage.getItem('rivaniWelcomeDone') || 'false'); } catch (e) {}
