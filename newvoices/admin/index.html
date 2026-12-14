@@ -176,6 +176,9 @@
           </div>
           <div class="collection-controls">
             <input type="search" id="colSearch" class="input" placeholder="Search title, artist, medium..." />
+            <select id="colArtistFilter" class="input">
+              <option value="all">All Artists</option>
+            </select>
             <select id="colCategoryFilter" class="input">
               <option value="All">All Categories</option>
               <option value="Abstract">Abstract</option>
@@ -197,6 +200,13 @@
               <option value="original">Original Only</option>
               <option value="ai">AI-Generated Only</option>
             </select>
+            <select id="colSortFilter" class="input">
+              <option value="order">Sort: Catalogue Order</option>
+              <option value="artist_az">Sort: Artist A–Z</option>
+              <option value="price_asc">Sort: Price Low–High</option>
+              <option value="price_desc">Sort: Price High–Low</option>
+              <option value="newest">Sort: Newest</option>
+            </select>
           </div>
         </div>
 
@@ -215,6 +225,24 @@
             <span id="orderHintText" class="hint" style="margin:0;">Drag cards or use # order selector to arrange</span>
             <button type="button" class="btn btn-outline" id="syncOpenCallBtn">Sync Open Call Drafts</button>
             <button type="button" class="btn btn-outline" id="saveCatalogOrderBtn" disabled>Save Catalogue Order</button>
+          </div>
+        </div>
+
+        <div id="artistBulkBar" class="site-controls-bar" style="display:none;background:#f3efe6;border:1px solid rgba(20,20,19,0.14);border-radius:8px;margin-bottom:14px;" aria-label="Per-artist bulk controls">
+          <div class="site-controls-group" style="flex-wrap:wrap;gap:8px;">
+            <strong id="artistBulkTitle" style="font-size:13px;">Artist Controls</strong>
+            <span id="artistBulkCounts" class="hint" style="margin:0;"></span>
+            <button type="button" class="btn btn-outline btn-sm" id="artistEnableAllBtn">Enable All on Website</button>
+            <button type="button" class="btn btn-outline btn-sm" id="artistDisableAllBtn">Disable / Hide All</button>
+          </div>
+          <div class="site-controls-group" style="flex-wrap:wrap;gap:8px;">
+            <select id="artistBulkPriceMode" class="input" style="max-width:170px;">
+              <option value="percent">Adjust Price by % (+/-)</option>
+              <option value="flat">Set Flat Price (INR)</option>
+              <option value="por">Set Price on Request</option>
+            </select>
+            <input type="number" id="artistBulkPriceValue" class="input" placeholder="e.g. 10 or -15" style="max-width:140px;" />
+            <button type="button" class="btn btn-dark btn-sm" id="artistApplyPriceBtn">Apply Price</button>
           </div>
         </div>
 
@@ -632,7 +660,7 @@
     </div>
   </div>
 
-  <script src="./admin.js?v=20.0"></script>
+  <script src="./admin.js?v=22.0"></script>
   <script src="./analytics-panel.js?v=21.0"></script>
 </body>
 </html>

@@ -794,24 +794,180 @@
   }
 
   // ---------- COLLECTION TAB ----------
+  function parseNumericPrice(val) {
+    if (!val || /price on request/i.test(String(val))) return 0;
+    var digits = String(val).replace(/[^0-9.]/g, '');
+    return parseFloat(digits) || 0;
+  }
+
+  function populateArtistFilter() {
+    var sel = $('#colArtistFilter');
+    if (!sel) return;
+    var prev = sel.value || 'all';
+    var counts = {};
+    state.artworks.forEach(function (a) {
+      if ((a.status || 'published').toLowerCase() === 'deleted') return;
+      var name = (a.artist || 'Rivani Atelier').trim();
+      counts[name] = (counts[name] || 0) + 1;
+    });
+    var names = Object.keys(counts).sort(function (a, b) {
+      return a.toLowerCase().localeCompare(b.toLowerCase());
+    });
+    sel.innerHTML = '<option value="all">All Artists (' + names.length + ')</option>' + names.map(function (n) {
+      return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + ' (' + counts[n] + ')</option>';
+    }).join('');
+    if (prev !== 'all' && counts[prev]) {
+      sel.value = prev;
+    } else {
+      sel.value = 'all';
+    }
+  }
+
+  function updateArtistBulkBar(artistFilter) {
+    var bar = $('#artistBulkBar');
+    if (!bar) return;
+    if (!artistFilter || artistFilter === 'all') {
+      bar.style.display = 'none';
+      return;
+    }
+    var works = state.artworks.filter(function (a) {
+      return (a.status || 'published').toLowerCase() !== 'deleted' &&
+             (a.artist || 'Rivani Atelier').trim() === artistFilter;
+    });
+    if (!works.length) {
+      bar.style.display = 'none';
+      return;
+    }
+    var pubCount = works.filter(function (a) { return (a.status || 'published').toLowerCase() === 'published'; }).length;
+    var hiddenCount = works.length - pubCount;
+    bar.style.display = 'flex';
+    if ($('#artistBulkTitle')) $('#artistBulkTitle').textContent = artistFilter;
+    if ($('#artistBulkCounts')) {
+      $('#artistBulkCounts').textContent = works.length + ' total · ' + pubCount + ' live · ' + hiddenCount + ' hidden/draft';
+    }
+  }
+
+  function bulkUpdateArtistStatus(artistName, newStatus) {
+    var works = state.artworks.filter(function (a) {
+      return (a.status || 'published').toLowerCase() !== 'deleted' &&
+             (a.artist || 'Rivani Atelier').trim() === artistName;
+    });
+    if (!works.length) return;
+    var actionLabel = newStatus === 'published' ? 'publish / enable on website' : 'hide / disable on website';
+    if (!window.confirm('Update all ' + works.length + ' work(s) by "' + artistName + '" to ' + actionLabel + '?')) return;
+
+    var latestData = null;
+    var chain = Promise.resolve();
+    works.forEach(function (a) {
+      chain = chain.then(function () {
+        return api('/api/artworks/' + a.id, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        }).then(function (data) { latestData = data; });
+      });
+    });
+
+    chain.then(function () {
+      if (latestData && latestData.artworks) {
+        state.artworks = sortArtworksByOrder(latestData.artworks);
+      }
+      updateNavBadges();
+      renderCollection();
+      renderCategories();
+      renderRecentList();
+      showToast('Updated ' + works.length + ' work(s) by ' + artistName + ' to ' + newStatus + '.');
+    }).catch(function (err) {
+      showToast('Failed to update artist works: ' + err.message, true);
+    });
+  }
+
+  function bulkUpdateArtistPrice(artistName, mode, rawVal) {
+    var works = state.artworks.filter(function (a) {
+      return (a.status || 'published').toLowerCase() !== 'deleted' &&
+             (a.artist || 'Rivani Atelier').trim() === artistName;
+    });
+    if (!works.length) return;
+
+    var numVal = parseFloat(rawVal);
+    if (mode !== 'por' && (isNaN(numVal) || (mode === 'flat' && numVal < 0))) {
+      showToast('Enter a valid number for the price adjustment.', true);
+      return;
+    }
+
+    var desc = mode === 'por'
+      ? 'set ALL works to "Price on Request"'
+      : (mode === 'flat' ? ('set ALL works to ' + formatDisplayPrice(String(Math.round(numVal)))) : ('adjust prices by ' + (numVal >= 0 ? '+' : '') + numVal + '%'));
+    if (!window.confirm('Apply bulk pricing to ' + works.length + ' work(s) by "' + artistName + '" (' + desc + ')?')) return;
+
+    var updatedCount = 0;
+    var latestData = null;
+    var chain = Promise.resolve();
+    works.forEach(function (a) {
+      var newPrice = null;
+      if (mode === 'por') {
+        newPrice = 'Price on Request';
+      } else if (mode === 'flat') {
+        newPrice = formatDisplayPrice(String(Math.round(numVal)));
+      } else if (mode === 'percent') {
+        var cur = parseNumericPrice(a.price);
+        if (cur > 0) {
+          var nextVal = Math.max(100, Math.round(cur * (1 + numVal / 100)));
+          newPrice = formatDisplayPrice(String(nextVal));
+        }
+      }
+      if (!newPrice) return;
+      updatedCount += 1;
+      chain = chain.then(function () {
+        return api('/api/artworks/' + a.id, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ price: newPrice })
+        }).then(function (data) { latestData = data; });
+      });
+    });
+
+    if (!updatedCount) {
+      showToast('No priced works found to adjust by percentage (works marked "Price on Request" were skipped).', true);
+      return;
+    }
+
+    chain.then(function () {
+      if (latestData && latestData.artworks) {
+        state.artworks = sortArtworksByOrder(latestData.artworks);
+      }
+      renderCollection();
+      renderRecentList();
+      showToast('Updated pricing on ' + updatedCount + ' work(s) by ' + artistName + '.');
+    }).catch(function (err) {
+      showToast('Failed to update artist pricing: ' + err.message, true);
+    });
+  }
+
   function renderCollection() {
+    populateArtistFilter();
     var q = ($('#colSearch').value || '').toLowerCase().trim();
+    var artistFilter = $('#colArtistFilter') ? $('#colArtistFilter').value : 'all';
     var catFilter = $('#colCategoryFilter').value;
     var statusFilter = $('#colStatusFilter').value;
     var aiFilter = $('#colAiFilter') ? $('#colAiFilter').value : 'all';
     var tierFilter = $('#colTierFilter') ? $('#colTierFilter').value : 'all';
-    var canReorder = !q && catFilter === 'All' && statusFilter === 'all' && aiFilter === 'all' && tierFilter === 'all';
+    var sortFilter = $('#colSortFilter') ? $('#colSortFilter').value : 'order';
+    var canReorder = !q && artistFilter === 'all' && catFilter === 'All' && statusFilter === 'all' && aiFilter === 'all' && tierFilter === 'all' && sortFilter === 'order';
+
+    updateArtistBulkBar(artistFilter);
 
     var hintEl = $('#orderHintText');
     if (hintEl) {
       hintEl.textContent = canReorder
         ? 'Drag cards or use # order selector to arrange'
-        : 'Clear search & filters to reorder artworks';
+        : 'Clear search, filters & sort to reorder artworks';
     }
 
     var list = state.artworks.filter(function (a) {
       var st = (a.status || 'published').toLowerCase();
       if (st === 'deleted') return false;
+      if (artistFilter !== 'all' && (a.artist || 'Rivani Atelier').trim() !== artistFilter) return false;
       if (statusFilter !== 'all' && st !== statusFilter) return false;
       if (aiFilter === 'ai' && !a.is_ai_generated) return false;
       if (aiFilter === 'original' && a.is_ai_generated) return false;
@@ -822,6 +978,19 @@
       var hay = [a.id, a.title, a.artist, a.category, a.collection_tier, a.medium, a.dimensions, a.price].filter(Boolean).join(' ').toLowerCase();
       return hay.indexOf(q) !== -1;
     });
+
+    if (sortFilter === 'artist_az') {
+      list.sort(function (a, b) {
+        var cmp = (a.artist || '').toLowerCase().localeCompare((b.artist || '').toLowerCase());
+        return cmp !== 0 ? cmp : (a.title || '').localeCompare(b.title || '');
+      });
+    } else if (sortFilter === 'price_asc') {
+      list.sort(function (a, b) { return parseNumericPrice(a.price) - parseNumericPrice(b.price); });
+    } else if (sortFilter === 'price_desc') {
+      list.sort(function (a, b) { return parseNumericPrice(b.price) - parseNumericPrice(a.price); });
+    } else if (sortFilter === 'newest') {
+      list.sort(function (a, b) { return Number(b.id || 0) - Number(a.id || 0); });
+    }
 
     $('#collectionSummary').textContent = 'Showing ' + list.length + ' of ' + state.artworks.length + ' artworks';
 
@@ -2007,10 +2176,47 @@
     };
 
     $('#colSearch').addEventListener('input', renderCollection);
+    if ($('#colArtistFilter')) $('#colArtistFilter').addEventListener('change', renderCollection);
     $('#colCategoryFilter').addEventListener('change', renderCollection);
     $('#colStatusFilter').addEventListener('change', renderCollection);
     if ($('#colAiFilter')) $('#colAiFilter').addEventListener('change', renderCollection);
     if ($('#colTierFilter')) $('#colTierFilter').addEventListener('change', renderCollection);
+    if ($('#colSortFilter')) $('#colSortFilter').addEventListener('change', renderCollection);
+
+    if ($('#artistEnableAllBtn')) {
+      $('#artistEnableAllBtn').onclick = function () {
+        var artistName = $('#colArtistFilter') ? $('#colArtistFilter').value : 'all';
+        if (artistName !== 'all') bulkUpdateArtistStatus(artistName, 'published');
+      };
+    }
+    if ($('#artistDisableAllBtn')) {
+      $('#artistDisableAllBtn').onclick = function () {
+        var artistName = $('#colArtistFilter') ? $('#colArtistFilter').value : 'all';
+        if (artistName !== 'all') bulkUpdateArtistStatus(artistName, 'hidden');
+      };
+    }
+    if ($('#artistBulkPriceMode')) {
+      $('#artistBulkPriceMode').onchange = function () {
+        var mode = $('#artistBulkPriceMode').value;
+        var inp = $('#artistBulkPriceValue');
+        if (!inp) return;
+        if (mode === 'por') {
+          inp.style.display = 'none';
+        } else {
+          inp.style.display = '';
+          inp.placeholder = mode === 'flat' ? 'e.g. 45000' : 'e.g. 10 or -15';
+        }
+      };
+    }
+    if ($('#artistApplyPriceBtn')) {
+      $('#artistApplyPriceBtn').onclick = function () {
+        var artistName = $('#colArtistFilter') ? $('#colArtistFilter').value : 'all';
+        if (artistName === 'all') return;
+        var mode = $('#artistBulkPriceMode') ? $('#artistBulkPriceMode').value : 'percent';
+        var val = $('#artistBulkPriceValue') ? $('#artistBulkPriceValue').value : '';
+        bulkUpdateArtistPrice(artistName, mode, val);
+      };
+    }
 
     if ($('#toggleHideAiBtn')) {
       $('#toggleHideAiBtn').onclick = function () {
