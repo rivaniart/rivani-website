@@ -1584,7 +1584,7 @@
       document.body.style.overflow = '';
       try {
         sessionStorage.setItem('nvLandingGatePreviewed', '1');
-        if (permanent) localStorage.setItem('rivaniWelcomeDone', 'true');
+        if (permanent) localStorage.setItem('nvLandingGateDone', 'true');
       } catch (e) {}
     }
 
@@ -1644,7 +1644,7 @@
       let done = false;
       let previewed = false;
       try {
-        done = JSON.parse(localStorage.getItem('rivaniWelcomeDone') || 'false');
+        done = JSON.parse(localStorage.getItem('nvLandingGateDone') || 'false');
         previewed = sessionStorage.getItem('nvLandingGatePreviewed') === '1';
       } catch (e) {}
       const gate = document.getElementById('nvLandingGate');
