@@ -750,7 +750,37 @@
     </div>
   </div>
 
-  <!-- 9. WELCOME "KEEP IN TOUCH" EMAIL CAPTURE MODAL -->
+  <!-- 9. FULL-PAGE GLASS LANDING GATE (YOUNG ARTISTS SIGN-UP) -->
+  <div id="nvLandingGate" style="background: rgba(246, 244, 239, 0.52); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);" class="fixed inset-0 z-[45] hidden flex items-center justify-center p-4">
+    <div style="background: rgba(250, 249, 246, 0.88); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);" class="border border-ink/25 w-full max-w-[410px] p-6 sm:p-8 text-center relative">
+      <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-vermilion block mb-2">RIVANI FINE ART · NEW VOICES</span>
+      <h2 class="font-serif text-3xl sm:text-4xl text-ink leading-[1.1] mb-2.5">Young artists, let your voice be heard.</h2>
+      <p class="text-xs sm:text-sm text-slate leading-relaxed mb-5">
+        Sign up here to be the first to know when new open calls, emerging artist spotlights, and collector releases go live.
+      </p>
+
+      <form id="nvGateForm" onsubmit="submitNewVoicesGate(event)" class="space-y-2.5 text-left">
+        <input type="email" id="nvGateEmail" required placeholder="Enter your email address *" class="w-full bg-white/85 border border-ink/30 px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-vermilion" />
+        <button type="submit" id="nvGateSubmitBtn" class="w-full bg-ink text-canvas py-3 font-mono text-[11px] uppercase tracking-[0.1em] hover:bg-vermilion transition-colors">
+          BE THE FIRST TO KNOW →
+        </button>
+      </form>
+      <p id="nvGateStatus" class="font-mono text-[11px] mt-2.5 min-h-[16px] text-ink"></p>
+
+      <div class="mt-4 pt-4 border-t border-hairline space-y-3">
+        <a href="https://opencall.rivaniart.co" target="_blank" rel="noopener" class="block w-full border border-ink px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink hover:bg-ink hover:text-canvas transition-colors">
+          Artists: Sign Up at opencall.rivaniart.co ↗
+        </a>
+        <div>
+          <button type="button" onclick="dismissNewVoicesGate(false)" class="font-mono text-[10px] tracking-[0.06em] text-slate underline hover:text-ink">
+            Preview the New Voices website →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. WELCOME "KEEP IN TOUCH" EMAIL CAPTURE MODAL -->
   <div id="welcome-modal" onclick="if (event.target === this) closeWelcomeModal(true)" class="fixed inset-0 z-50 hidden bg-ink/40 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div style="background: rgba(246, 244, 239, 0.8); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);" class="border border-ink/25 w-full max-w-[340px] p-5 sm:p-6 text-center relative">
       <button onclick="closeWelcomeModal(true)" aria-label="Close" class="border border-ink/30 w-7 h-7 flex items-center justify-center font-mono text-xs absolute top-3 right-3 hover:bg-ink hover:text-canvas">✕</button>
@@ -1548,6 +1578,59 @@
       if (isAll && window.RivaniAnalytics) window.RivaniAnalytics.enable();
     }
 
+    function dismissNewVoicesGate(permanent) {
+      const gate = document.getElementById('nvLandingGate');
+      if (gate) gate.classList.add('hidden');
+      document.body.style.overflow = '';
+      try {
+        sessionStorage.setItem('nvLandingGatePreviewed', '1');
+        if (permanent) localStorage.setItem('rivaniWelcomeDone', 'true');
+      } catch (e) {}
+    }
+
+    function submitNewVoicesGate(e) {
+      e.preventDefault();
+      const emailEl = document.getElementById('nvGateEmail');
+      const btn = document.getElementById('nvGateSubmitBtn');
+      const statusEl = document.getElementById('nvGateStatus');
+      const email = emailEl ? emailEl.value.trim() : '';
+      if (!email) return;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'SAVING...';
+      }
+
+      const formBody = new URLSearchParams();
+      formBody.append('name', 'New Voices Early Sign-Up');
+      formBody.append('email', email);
+      formBody.append('source', 'New Voices Landing Glass Gate');
+      formBody.append('works', 'Young Artists Early Notification');
+      formBody.append('message', 'Signed up via New Voices landing glass popup');
+
+      let driveOk = false;
+      let sbOk = false;
+      const driveReq = fetch(ACQUISITION_ENDPOINT, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formBody.toString()
+      }).then(() => { driveOk = true; }).catch(() => {});
+
+      const sbReq = (window.sbClient && typeof window.sbClient.from === 'function')
+        ? window.sbClient.from('newsletter_subscribers').insert([{ email, name: 'New Voices Early Sign-Up', source: 'newvoices_landing_gate' }]).then((res) => { if (!res || !res.error) sbOk = true; }, () => {})
+        : Promise.resolve();
+
+      Promise.all([driveReq, sbReq]).finally(() => {
+        if ((driveOk || sbOk) && window.RivaniAnalytics) {
+          window.RivaniAnalytics.identifyVisitor({ email });
+          window.RivaniAnalytics.trackEvent('email_subscribe', null, { source: 'newvoices_landing_gate', confirmed: true });
+        }
+        if (statusEl) statusEl.textContent = "You're on the list — you'll be the first to know.";
+        if (btn) btn.textContent = 'REGISTERED ✓';
+        setTimeout(() => dismissNewVoicesGate(true), 1100);
+      });
+    }
+
     function initComplianceAndWelcome() {
       let consent = null;
       try {
@@ -1559,9 +1642,15 @@
       }
 
       let done = false;
-      try { done = JSON.parse(localStorage.getItem('rivaniWelcomeDone') || 'false'); } catch (e) {}
-      if (!done) {
-        setTimeout(() => document.getElementById('welcome-modal').classList.remove('hidden'), 900);
+      let previewed = false;
+      try {
+        done = JSON.parse(localStorage.getItem('rivaniWelcomeDone') || 'false');
+        previewed = sessionStorage.getItem('nvLandingGatePreviewed') === '1';
+      } catch (e) {}
+      const gate = document.getElementById('nvLandingGate');
+      if (gate && !done && !previewed) {
+        gate.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
       }
     }
 
