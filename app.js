@@ -972,9 +972,52 @@
     return el ? el.value.trim() : '';
   }
 
+  function initGridColsSwitcher() {
+    var switcher = $('#gridColsSwitcher');
+    var grid = $('#artGrid');
+    if (!switcher || !grid) return;
+
+    function isMobileView() {
+      return window.innerWidth <= 768;
+    }
+
+    function applyGridCols(cols) {
+      var mode = isMobileView() ? 'mobile' : 'desktop';
+      var n = parseInt(cols, 10) || (mode === 'mobile' ? 2 : 3);
+      grid.setAttribute('data-cols', String(n));
+      grid.style.setProperty('--art-cols', String(n));
+      grid.classList.toggle('dense', !isMobileView() && n >= 5);
+
+      $$('#gridColsSwitcher .grid-col-btn').forEach(function (btn) {
+        if (btn.getAttribute('data-mode') === mode) {
+          btn.classList.toggle('active', parseInt(btn.getAttribute('data-cols'), 10) === n);
+        }
+      });
+    }
+
+    function syncFromStorage() {
+      var mode = isMobileView() ? 'mobile' : 'desktop';
+      var saved = storage.get(mode === 'mobile' ? 'rivaniGridColsMobile' : 'rivaniGridCols', mode === 'mobile' ? 2 : 3);
+      applyGridCols(saved);
+    }
+
+    $$('#gridColsSwitcher .grid-col-btn').forEach(function (btn) {
+      btn.onclick = function () {
+        var mode = btn.getAttribute('data-mode') || 'desktop';
+        var cols = parseInt(btn.getAttribute('data-cols'), 10) || 3;
+        storage.set(mode === 'mobile' ? 'rivaniGridColsMobile' : 'rivaniGridCols', cols);
+        applyGridCols(cols);
+      };
+    });
+
+    syncFromStorage();
+    window.addEventListener('resize', syncFromStorage);
+  }
+
   function initApp() {
     initHeroSlideshow();
     initAdvisorySlideshow();
+    initGridColsSwitcher();
     renderFilters();
     renderTierFilters();
     if (supabaseSynced) {
@@ -997,12 +1040,31 @@
       });
     }
 
+    var mobileSearchToggle = $('#mobileSearchToggle');
+    var searchInlineWrap = $('#searchInlineWrap');
+    if (mobileSearchToggle && searchInlineWrap) {
+      mobileSearchToggle.onclick = function () {
+        var open = !searchInlineWrap.classList.contains('mobile-open');
+        searchInlineWrap.classList.toggle('mobile-open', open);
+        mobileSearchToggle.classList.toggle('active', open);
+        mobileSearchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open && searchInput) {
+          setTimeout(function () { searchInput.focus(); }, 60);
+        }
+      };
+    }
+
     var searchBtn = $('#searchBtn');
     if (searchBtn) {
       searchBtn.onclick = function () {
         var avail = $('#available');
         if (avail) {
           avail.scrollIntoView({ behavior: 'smooth' });
+          if (searchInlineWrap && mobileSearchToggle) {
+            searchInlineWrap.classList.add('mobile-open');
+            mobileSearchToggle.classList.add('active');
+            mobileSearchToggle.setAttribute('aria-expanded', 'true');
+          }
           var input = $('#searchInput');
           if (input) setTimeout(function () { input.focus(); }, 350);
         }

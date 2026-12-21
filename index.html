@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf9f6" />
   <meta name="description" content="Rivani Fine Art — curated original art for thoughtful homes and private collections." />
   <title>Rivani Fine Art</title>
-  <link rel="stylesheet" href="styles.css?v=17.0" />
+  <link rel="stylesheet" href="styles.css?v=21.0" />
 </head>
 <body>
 <a class="skip" href="#available">Skip to available works</a>
@@ -59,13 +59,29 @@
     </div>
     <div class="toolbar">
       <div id="filters" class="filters"></div>
-      <label class="search-inline">
+      <button type="button" id="mobileSearchToggle" class="mobile-search-toggle" aria-expanded="false" aria-controls="searchInlineWrap">
+        <span aria-hidden="true">⌕</span> SEARCH
+      </button>
+      <label id="searchInlineWrap" class="search-inline">
         <span>Search</span>
         <input id="searchInput" type="search" placeholder="Title, category, size..." />
       </label>
-      <span id="shownCount" class="shown-count"></span>
     </div>
-    <div id="tierFilters" class="tier-filters" aria-label="Rivani Collection Tiers"></div>
+    <div class="tier-row-bar">
+      <div id="tierFilters" class="tier-filters" aria-label="Rivani Collection Tiers"></div>
+      <div class="tier-row-meta">
+        <span id="shownCount" class="shown-count"></span>
+        <div id="gridColsSwitcher" class="grid-cols-switcher" role="group" aria-label="Works per row">
+          <span class="grid-cols-label">VIEW</span>
+          <button type="button" class="grid-col-btn active" data-cols="3" data-mode="desktop">3</button>
+          <button type="button" class="grid-col-btn" data-cols="4" data-mode="desktop">4</button>
+          <button type="button" class="grid-col-btn" data-cols="5" data-mode="desktop">5</button>
+          <button type="button" class="grid-col-btn" data-cols="6" data-mode="desktop">6</button>
+          <button type="button" class="grid-col-btn" data-cols="1" data-mode="mobile">1</button>
+          <button type="button" class="grid-col-btn active" data-cols="2" data-mode="mobile">2</button>
+        </div>
+      </div>
+    </div>
     <div id="artGrid" class="art-grid"></div>
   </section>
 
@@ -403,6 +419,6 @@
 <script src="data/artworks.js?v=12.0"></script>
 <script src="data/muse.js?v=12.0"></script>
 <script src="data/analytics-tracker.js?v=21.0"></script>
-<script src="app.js?v=21.0"></script>
+<script src="app.js?v=23.0"></script>
 </body>
 </html>
