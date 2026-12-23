@@ -266,13 +266,28 @@
       }
       if (url === '/api/artworks/reorder' && (method === 'PUT' || method === 'POST')) {
         var reorderBody = JSON.parse(opts.body || '{}');
-        var orderIds = Array.isArray(reorderBody.order) ? reorderBody.order : [];
-        return Promise.all(orderIds.map(function (aid, idx) {
-          return sb.from('artworks').update({ display_order: idx + 1 }).eq('id', aid).then(function (r) {
-            if (r.error) throw r.error;
-            return r;
-          });
-        })).then(function () {
+        var updates = Array.isArray(reorderBody.updates)
+          ? reorderBody.updates
+          : (Array.isArray(reorderBody.order)
+              ? reorderBody.order.map(function (aid, idx) { return { id: aid, display_order: idx + 1 }; })
+              : []);
+
+        var chunkSize = 12;
+        var chain = Promise.resolve();
+        for (var c = 0; c < updates.length; c += chunkSize) {
+          (function (chunk) {
+            chain = chain.then(function () {
+              return Promise.all(chunk.map(function (u) {
+                return sb.from('artworks').update({ display_order: u.display_order }).eq('id', u.id).then(function (r) {
+                  if (r.error) throw r.error;
+                  return r;
+                });
+              }));
+            });
+          })(updates.slice(c, c + chunkSize));
+        }
+
+        return chain.then(function () {
           return sb.from('artworks').select('*').order('id', { ascending: true }).then(function (all) {
             if (all.error) throw all.error;
             return { artworks: sortArtworksByOrder(filterBySection(all.data)) };
@@ -544,6 +559,10 @@
       api('/api/settings').catch(function () { return { settings: { hide_ai_artworks: false, hide_all_prices: false } }; })
     ]).then(function (results) {
       state.artworks = sortArtworksByOrder(results[0].artworks || []);
+      state.savedOrderMap = {};
+      state.artworks.forEach(function (a) {
+        state.savedOrderMap[a.id] = (a.display_order !== null && a.display_order !== undefined) ? Number(a.display_order) : null;
+      });
       state.muse = results[1].muse || [];
       state.inquiries = results[2].inquiries || [];
       state.meta = results[3] || {};
@@ -751,18 +770,40 @@
 
   function saveCatalogOrder() {
     var orderIds = state.artworks.map(function (a) { return a.id; });
+    var savedMap = state.savedOrderMap || {};
+    var updates = [];
+    state.artworks.forEach(function (a, idx) {
+      var targetOrder = idx + 1;
+      if (savedMap[a.id] !== targetOrder) {
+        updates.push({ id: a.id, display_order: targetOrder });
+      }
+    });
+    if (!updates.length) {
+      state.orderDirty = false;
+      renderSiteControls();
+      showToast('Catalogue order is already up to date.');
+      return;
+    }
+
     var btn = $('#saveCatalogOrderBtn');
-    if (btn) btn.disabled = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Saving (' + updates.length + ')…';
+    }
     api('/api/artworks/reorder', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ order: orderIds })
+      body: JSON.stringify({ order: orderIds, updates: updates })
     }).then(function (data) {
       state.artworks = sortArtworksByOrder(data.artworks || state.artworks);
+      state.savedOrderMap = {};
+      state.artworks.forEach(function (a) {
+        state.savedOrderMap[a.id] = (a.display_order !== null && a.display_order !== undefined) ? Number(a.display_order) : null;
+      });
       state.orderDirty = false;
       renderSiteControls();
       renderCollection();
-      showToast('Catalogue artwork order saved to website.');
+      showToast('Saved order (' + updates.length + ' artwork' + (updates.length === 1 ? '' : 's') + ' updated).');
     }).catch(function (err) {
       showToast('Failed to save order: ' + err.message, true);
       renderSiteControls();
