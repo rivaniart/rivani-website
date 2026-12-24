@@ -69,6 +69,35 @@
     window.RIVANI_SETTINGS || {}
   );
 
+  function formatDimensionsDisplay(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    // Case 1: Already "47 × 35 in (120 × 90 cm)"
+    if (/^\d+(?:\.\d+)?\s*[×x]\s*\d+(?:\.\d+)?\s*in\s*\([^)]*cm\)/i.test(s)) {
+      return s;
+    }
+    // Case 2: Old format "120 × 90 cm (47 × 35 in)" -> swap to "47 × 35 in (120 × 90 cm)"
+    var cmFirstMatch = s.match(/^(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)\s*cm\s*\(\s*(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)\s*in\s*\)/i);
+    if (cmFirstMatch) {
+      return cmFirstMatch[3] + ' × ' + cmFirstMatch[4] + ' in (' + cmFirstMatch[1] + ' × ' + cmFirstMatch[2] + ' cm)';
+    }
+    // Case 3: Inches only "47 × 35 in"
+    var inOnly = s.match(/^(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)\s*in\b/i);
+    if (inOnly) {
+      var aIn = parseFloat(inOnly[1]);
+      var bIn = parseFloat(inOnly[2]);
+      return aIn + ' × ' + bIn + ' in (' + Math.round(aIn * 2.54) + ' × ' + Math.round(bIn * 2.54) + ' cm)';
+    }
+    // Case 4: Bare numbers or cm only "128×98" or "128 × 98 cm"
+    var cmOnly = s.match(/^(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)(?:\s*cm)?$/i);
+    if (cmOnly) {
+      var aCm = parseFloat(cmOnly[1]);
+      var bCm = parseFloat(cmOnly[2]);
+      return Math.round(aCm / 2.54) + ' × ' + Math.round(bCm / 2.54) + ' in (' + aCm + ' × ' + bCm + ' cm)';
+    }
+    return s;
+  }
+
   function shuffleArtworks(list) {
     var arr = (list || []).slice();
     for (var i = arr.length - 1; i > 0; i--) {
@@ -401,7 +430,7 @@
           '  <div class="card-meta">',
           '    <div class="artist-cat">',
           '      <span>' + escapeHtml(a.category) + '</span>',
-          '      <span class="card-size">' + escapeHtml(a.dimensions || '') + '</span>',
+          '      <span class="card-size">' + escapeHtml(formatDimensionsDisplay(a.dimensions)) + '</span>',
           '    </div>',
           '    <h3>' + title + '</h3>',
           '    <div class="specs">' + escapeHtml(a.medium) + ' · ' + escapeHtml(frameSnippet) + '</div>',
@@ -470,7 +499,7 @@
     var priceDisplay = formatted === 'Price on Request' ? 'Price on Request' : formatted + ' (Bespoke Frame Included)';
     var panelRow = (a.panel_count && a.panel_count > 1) ? '<div><span>PANEL COUNT</span><b>' + a.panel_count + ' Panels</b></div>' : '';
     var tierRow = a.collection_tier ? '<div><span>COLLECTION</span><b>' + escapeHtml(a.collection_tier) + '</b></div>' : '';
-    var framedDimRow = a.framed_dimensions ? '<div><span>FRAMED DIMENSIONS</span><b>' + escapeHtml(a.framed_dimensions) + '</b></div>' : '';
+    var framedDimRow = a.framed_dimensions ? '<div><span>FRAMED DIMENSIONS</span><b>' + escapeHtml(formatDimensionsDisplay(a.framed_dimensions)) + '</b></div>' : '';
 
     $('#modalContent').innerHTML = [
       '<div class="product-modal">',
@@ -485,7 +514,7 @@
       '    <div class="details">',
       tierRow,
       '      <div><span>MEDIUM & SUPPORT</span><b>' + escapeHtml(a.medium) + '</b></div>',
-      (a.dimensions ? '<div><span>ARTWORK DIMENSIONS</span><b>' + escapeHtml(a.dimensions) + '</b></div>' : ''),
+      (a.dimensions ? '<div><span>ARTWORK DIMENSIONS</span><b>' + escapeHtml(formatDimensionsDisplay(a.dimensions)) + '</b></div>' : ''),
       '      <div><span>ORIENTATION</span><b>' + escapeHtml(a.orientation || 'Standard') + '</b></div>',
       panelRow,
       '      <div><span>FRAMING</span><b>' + escapeHtml(a.framed_description || a.frame_type || 'Custom Museum Frame') + '</b></div>',

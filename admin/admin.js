@@ -1749,7 +1749,7 @@
     if (h > 0 && w > 0) {
       var hIn = Math.round(h / 2.54);
       var wIn = Math.round(w / 2.54);
-      return h + ' × ' + w + ' cm (' + hIn + ' × ' + wIn + ' in)';
+      return hIn + ' × ' + wIn + ' in (' + h + ' × ' + w + ' cm)';
     }
     return '';
   }
