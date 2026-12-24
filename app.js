@@ -69,17 +69,19 @@
     window.RIVANI_SETTINGS || {}
   );
 
-  function sortArtworksByOrder(list) {
-    return (list || []).slice().sort(function (a, b) {
-      var oa = (a.display_order !== null && a.display_order !== undefined) ? Number(a.display_order) : Number(a.id || 0);
-      var ob = (b.display_order !== null && b.display_order !== undefined) ? Number(b.display_order) : Number(b.id || 0);
-      if (oa !== ob) return oa - ob;
-      return Number(a.id || 0) - Number(b.id || 0);
-    });
+  function shuffleArtworks(list) {
+    var arr = (list || []).slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
   }
 
   function filterPublicArtworks(list) {
-    return sortArtworksByOrder(list).filter(function (a) {
+    return shuffleArtworks(list).filter(function (a) {
       if (!a || (a.site_section && a.site_section !== 'main')) return false;
       if (a.status === 'draft' || a.status === 'hidden' || a.status === 'deleted') return false;
       if (siteSettings.hide_ai_artworks && a.is_ai_generated === true) return false;
@@ -983,7 +985,7 @@
 
     function applyGridCols(cols) {
       var mode = isMobileView() ? 'mobile' : 'desktop';
-      var n = parseInt(cols, 10) || (mode === 'mobile' ? 2 : 3);
+      var n = parseInt(cols, 10) || (mode === 'mobile' ? 2 : 4);
       grid.setAttribute('data-cols', String(n));
       grid.style.setProperty('--art-cols', String(n));
       grid.classList.toggle('dense', !isMobileView() && n >= 5);
@@ -997,15 +999,15 @@
 
     function syncFromStorage() {
       var mode = isMobileView() ? 'mobile' : 'desktop';
-      var saved = storage.get(mode === 'mobile' ? 'rivaniGridColsMobile' : 'rivaniGridCols', mode === 'mobile' ? 2 : 3);
+      var saved = storage.get(mode === 'mobile' ? 'rivaniGridColsMobile' : 'rivaniGridColsV2', mode === 'mobile' ? 2 : 4);
       applyGridCols(saved);
     }
 
     $$('#gridColsSwitcher .grid-col-btn').forEach(function (btn) {
       btn.onclick = function () {
         var mode = btn.getAttribute('data-mode') || 'desktop';
-        var cols = parseInt(btn.getAttribute('data-cols'), 10) || 3;
-        storage.set(mode === 'mobile' ? 'rivaniGridColsMobile' : 'rivaniGridCols', cols);
+        var cols = parseInt(btn.getAttribute('data-cols'), 10) || 4;
+        storage.set(mode === 'mobile' ? 'rivaniGridColsMobile' : 'rivaniGridColsV2', cols);
         applyGridCols(cols);
       };
     });

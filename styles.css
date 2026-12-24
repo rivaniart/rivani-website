@@ -523,7 +523,7 @@ button, input, textarea {
 /* Art Grid */
 .art-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 52px 32px;
 }
 .art-card {
@@ -1979,7 +1979,7 @@ footer nav a:hover {
   display: none;
 }
 .art-grid[data-cols] {
-  grid-template-columns: repeat(var(--art-cols, 3), minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(var(--art-cols, 4), minmax(0, 1fr)) !important;
 }
 .art-grid.dense {
   gap: 18px 14px;
