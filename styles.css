@@ -1568,24 +1568,62 @@ footer nav a:hover {
 
 @media (max-width: 768px) {
   .announcement {
-    font-size: 9px;
-    letter-spacing: 0.12em;
-    padding: 9px 16px;
+    font-size: 7.5px;
+    letter-spacing: 0.09em;
+    padding: 4px 10px;
     text-align: center;
-    flex-wrap: wrap;
-    gap: 6px 12px;
-    line-height: 1.4;
+    justify-content: center;
+    gap: 6px;
+    line-height: 1.2;
+  }
+  .announcement span {
+    display: none;
+  }
+  .announcement-link {
+    border-bottom: 0;
+    text-decoration: none;
   }
   .site-header {
-    height: 76px;
-    padding: 0 20px;
+    position: absolute;
+    top: 24px;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    height: 48px;
+    padding: 0 14px;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom: 0;
   }
   .brand span {
     display: none;
   }
   .brand img {
-    width: 44px;
-    height: 44px;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: rgba(250, 249, 246, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 2px;
+  }
+  .header-actions #searchBtn {
+    display: none;
+  }
+  .header-actions #shortlistBtn {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 999px;
+    padding: 5px 12px;
+    min-height: 0;
+    height: auto;
+    line-height: 1.2;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    background: rgba(250, 249, 246, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--ink);
   }
   .section {
     padding: 70px 20px;
@@ -2126,6 +2164,14 @@ footer nav a:hover {
     padding: 58px 14px 148px;
     box-sizing: border-box;
   }
+  .ig-img-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    max-height: 100%;
+  }
   .ig-h-item img {
     max-width: 100%;
     max-height: 100%;
@@ -2164,23 +2210,24 @@ footer nav a:hover {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 112px);
+    bottom: 10px;
     z-index: 6;
     display: flex;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     pointer-events: none;
   }
   .ig-dot {
-    width: 6px;
-    height: 6px;
+    width: 4.5px;
+    height: 4.5px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.38);
+    background: rgba(255, 255, 255, 0.34);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     transition: background 0.18s ease, transform 0.18s ease;
   }
   .ig-dot.active {
-    background: #ffffff;
-    transform: scale(1.25);
+    background: rgba(255, 255, 255, 0.88);
+    transform: scale(1.2);
   }
   .ig-glass-caption {
     position: absolute;

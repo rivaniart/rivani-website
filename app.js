@@ -1084,20 +1084,19 @@
         var dims = formatDimensionsDisplay(a.dimensions);
         var specs = [a.medium, frameSnippet].filter(Boolean).join(' · ');
 
-        var slidesHtml = views.map(function (src, i) {
-          return '<div class="ig-h-item"><img loading="lazy" src="' + escapeHtml(src) + '" alt="' + escapeHtml(a.title) + ' view ' + (i + 1) + '" /></div>';
-        }).join('');
-
         var dotsHtml = (views.length > 1)
-          ? '<div class="ig-dots">' + views.map(function (_, i) { return '<span class="ig-dot ' + (i === 0 ? 'active' : '') + '"></span>'; }).join('') + '</div>'
+          ? '<div class="ig-dots">' + views.map(function (_, dIdx) { return '<span class="ig-dot ' + (dIdx === 0 ? 'active' : '') + '"></span>'; }).join('') + '</div>'
           : '';
+
+        var slidesHtml = views.map(function (src, i) {
+          return '<div class="ig-h-item"><div class="ig-img-wrap"><img loading="lazy" src="' + escapeHtml(src) + '" alt="' + escapeHtml(a.title) + ' view ' + (i + 1) + '" />' + dotsHtml + '</div></div>';
+        }).join('');
 
         return [
           '<article class="ig-slide" data-ig-id="' + a.id + '">',
           '  <img class="ig-slide-bg" src="' + escapeHtml(views[0]) + '" alt="" aria-hidden="true" />',
           '  <button type="button" class="ig-heart-btn ' + (isSaved ? 'saved' : '') + '" data-ig-save="' + a.id + '" aria-label="Save to shortlist">' + (isSaved ? '♥' : '♡') + '</button>',
           '  <div class="ig-h-track">' + slidesHtml + '</div>',
-          dotsHtml,
           '  <div class="ig-glass-caption" data-ig-open="' + a.id + '">',
           (dims ? '    <p class="ig-cap-dims">' + escapeHtml(dims) + '</p>' : ''),
           '    <h3 class="ig-cap-title">' + escapeHtml(a.title) + '</h3>',
@@ -1137,13 +1136,16 @@
       });
 
       $$('#igFeedTrack .ig-h-track').forEach(function (ht) {
-        var dots = ht.parentElement ? ht.parentElement.querySelectorAll('.ig-dot') : [];
-        if (!dots.length) return;
+        var dotGroups = ht.querySelectorAll('.ig-dots');
+        if (!dotGroups.length) return;
         ht.addEventListener('scroll', function () {
           var w = Math.max(ht.clientWidth, 1);
           var activeIdx = Math.round(ht.scrollLeft / w);
-          for (var i = 0; i < dots.length; i++) {
-            dots[i].classList.toggle('active', i === activeIdx);
+          for (var g = 0; g < dotGroups.length; g++) {
+            var dots = dotGroups[g].querySelectorAll('.ig-dot');
+            for (var i = 0; i < dots.length; i++) {
+              dots[i].classList.toggle('active', i === activeIdx);
+            }
           }
         }, { passive: true });
       });
