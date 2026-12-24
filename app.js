@@ -1045,10 +1045,140 @@
     window.addEventListener('resize', syncFromStorage);
   }
 
+  function initMobileScrollFeed() {
+    var btn = $('#mobileScrollModeBtn');
+    var overlay = $('#igScrollOverlay');
+    var track = $('#igFeedTrack');
+    var closeBtn = $('#igCloseBtn');
+    if (!btn || !overlay || !track) return;
+
+    var slideObserver = null;
+    var pushedHistory = false;
+
+    function closeIgScrollFeed(fromPopstate) {
+      if (!overlay.classList.contains('open')) return;
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      if (slideObserver) {
+        slideObserver.disconnect();
+        slideObserver = null;
+      }
+      if (window.RivaniAnalytics) window.RivaniAnalytics.stopArtworkView();
+      syncBodyLock();
+      if (!fromPopstate && pushedHistory && window.history && window.history.state && window.history.state.rivaniIgScroll) {
+        pushedHistory = false;
+        window.history.back();
+      } else {
+        pushedHistory = false;
+      }
+    }
+
+    function openIgScrollFeed() {
+      var list = visible();
+      if (!list.length) return;
+
+      track.innerHTML = list.map(function (a) {
+        var views = (a.views && a.views.length) ? a.views : [a.image];
+        var isSaved = shortlist.indexOf(a.id) !== -1;
+        var frameSnippet = a.framed_description || a.frame_type || 'Bespoke Frame';
+        var dims = formatDimensionsDisplay(a.dimensions);
+        var specs = [a.medium, frameSnippet].filter(Boolean).join(' · ');
+
+        var slidesHtml = views.map(function (src, i) {
+          return '<div class="ig-h-item"><img loading="lazy" src="' + escapeHtml(src) + '" alt="' + escapeHtml(a.title) + ' view ' + (i + 1) + '" /></div>';
+        }).join('');
+
+        var dotsHtml = (views.length > 1)
+          ? '<div class="ig-dots">' + views.map(function (_, i) { return '<span class="ig-dot ' + (i === 0 ? 'active' : '') + '"></span>'; }).join('') + '</div>'
+          : '';
+
+        return [
+          '<article class="ig-slide" data-ig-id="' + a.id + '">',
+          '  <img class="ig-slide-bg" src="' + escapeHtml(views[0]) + '" alt="" aria-hidden="true" />',
+          '  <button type="button" class="ig-heart-btn ' + (isSaved ? 'saved' : '') + '" data-ig-save="' + a.id + '" aria-label="Save to shortlist">' + (isSaved ? '♥' : '♡') + '</button>',
+          '  <div class="ig-h-track">' + slidesHtml + '</div>',
+          dotsHtml,
+          '  <div class="ig-glass-caption" data-ig-open="' + a.id + '">',
+          (dims ? '    <p class="ig-cap-dims">' + escapeHtml(dims) + '</p>' : ''),
+          '    <h3 class="ig-cap-title">' + escapeHtml(a.title) + '</h3>',
+          (specs ? '    <p class="ig-cap-specs">' + escapeHtml(specs) + '</p>' : ''),
+          '  </div>',
+          '</article>'
+        ].join('\n');
+      }).join('');
+
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('lock');
+      track.scrollTop = 0;
+
+      if (window.history && window.history.pushState) {
+        window.history.pushState({ rivaniIgScroll: true }, '', '#scroll');
+        pushedHistory = true;
+      }
+
+      $$('[data-ig-open]').forEach(function (el) {
+        el.onclick = function () {
+          var aid = +el.getAttribute('data-ig-open');
+          closeIgScrollFeed(false);
+          openProduct(aid);
+        };
+      });
+
+      $$('[data-ig-save]').forEach(function (hb) {
+        hb.onclick = function (e) {
+          e.stopPropagation();
+          var aid = +hb.getAttribute('data-ig-save');
+          toggleShortlist(aid);
+          var nowSaved = shortlist.indexOf(aid) !== -1;
+          hb.classList.toggle('saved', nowSaved);
+          hb.textContent = nowSaved ? '♥' : '♡';
+        };
+      });
+
+      $$('#igFeedTrack .ig-h-track').forEach(function (ht) {
+        var dots = ht.parentElement ? ht.parentElement.querySelectorAll('.ig-dot') : [];
+        if (!dots.length) return;
+        ht.addEventListener('scroll', function () {
+          var w = Math.max(ht.clientWidth, 1);
+          var activeIdx = Math.round(ht.scrollLeft / w);
+          for (var i = 0; i < dots.length; i++) {
+            dots[i].classList.toggle('active', i === activeIdx);
+          }
+        }, { passive: true });
+      });
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        slideObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var aid = +entry.target.getAttribute('data-ig-id');
+            var art = list.find(function (x) { return x.id === aid; });
+            if (art && window.RivaniAnalytics) {
+              window.RivaniAnalytics.trackArtworkView(art);
+            }
+          });
+        }, { root: track, threshold: 0.65 });
+        $$('#igFeedTrack .ig-slide').forEach(function (slide) {
+          slideObserver.observe(slide);
+        });
+      }
+    }
+
+    btn.onclick = openIgScrollFeed;
+    if (closeBtn) closeBtn.onclick = function () { closeIgScrollFeed(false); };
+    window.addEventListener('popstate', function () {
+      if (overlay.classList.contains('open')) {
+        closeIgScrollFeed(true);
+      }
+    });
+  }
+
   function initApp() {
     initHeroSlideshow();
     initAdvisorySlideshow();
     initGridColsSwitcher();
+    initMobileScrollFeed();
     renderFilters();
     renderTierFilters();
     if (supabaseSynced) {

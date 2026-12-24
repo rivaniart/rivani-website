@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf9f6" />
   <meta name="description" content="Rivani Fine Art — curated original art for thoughtful homes and private collections." />
   <title>Rivani Fine Art</title>
-  <link rel="stylesheet" href="styles.css?v=22.0" />
+  <link rel="stylesheet" href="styles.css?v=24.0" />
 </head>
 <body>
 <a class="skip" href="#available">Skip to available works</a>
@@ -59,9 +59,14 @@
     </div>
     <div class="toolbar">
       <div id="filters" class="filters"></div>
-      <button type="button" id="mobileSearchToggle" class="mobile-search-toggle" aria-expanded="false" aria-controls="searchInlineWrap">
-        <span aria-hidden="true">⌕</span> SEARCH
-      </button>
+      <div class="mobile-toolbar-actions">
+        <button type="button" id="mobileSearchToggle" class="mobile-search-toggle" aria-expanded="false" aria-controls="searchInlineWrap">
+          <span aria-hidden="true">⌕</span> SEARCH
+        </button>
+        <button type="button" id="mobileScrollModeBtn" class="mobile-scroll-btn" aria-label="Open full-screen scroll view">
+          Scroll
+        </button>
+      </div>
       <label id="searchInlineWrap" class="search-inline">
         <span>Search</span>
         <input id="searchInput" type="search" placeholder="Title, category, size..." />
@@ -419,6 +424,12 @@
 <script src="data/artworks.js?v=12.0"></script>
 <script src="data/muse.js?v=12.0"></script>
 <script src="data/analytics-tracker.js?v=21.0"></script>
-<script src="app.js?v=25.0"></script>
+<!-- Mobile Instagram-Style Vertical Scroll Feed -->
+<div id="igScrollOverlay" class="ig-scroll-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Artwork Scroll Feed">
+  <button type="button" id="igCloseBtn" class="ig-close-btn" aria-label="Back to gallery">← Back</button>
+  <div id="igFeedTrack" class="ig-feed-track"></div>
+</div>
+
+<script src="app.js?v=27.0"></script>
 </body>
 </html>
