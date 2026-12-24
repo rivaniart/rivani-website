@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf9f6" />
   <meta name="description" content="Rivani Fine Art — curated original art for thoughtful homes and private collections." />
   <title>Rivani Fine Art</title>
-  <link rel="stylesheet" href="styles.css?v=32.0" />
+  <link rel="stylesheet" href="styles.css?v=33.0" />
 </head>
 <body>
 <a class="skip" href="#available">Skip to available works</a>
@@ -43,7 +43,7 @@
       <div class="hero-rule"></div>
       <p class="hero-copy">Curated original works crafted for considered architectural spaces. Every piece is presented in its finished frame and documented in collector homes.</p>
       <div class="hero-actions">
-        <a class="button light" href="#available">EXPLORE AVAILABLE WORKS</a>
+        <a class="button light" id="heroViewGalleryBtn" href="#available">VIEW THE GALLERY</a>
         <a class="button dark-outline" href="#contact">CONTACT TO PURCHASE</a>
       </div>
     </div>
@@ -424,12 +424,26 @@
 <script src="data/artworks.js?v=12.0"></script>
 <script src="data/muse.js?v=12.0"></script>
 <script src="data/analytics-tracker.js?v=21.0"></script>
+<!-- Mobile Gallery View Chooser Modal -->
+<div id="galleryModeModal" class="gallery-mode-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Choose Viewing Mode">
+  <div class="gallery-mode-card">
+    <button type="button" class="gallery-mode-close" id="galleryModeCloseBtn" aria-label="Close">×</button>
+    <p class="eyebrow" style="margin:0 0 6px;">HOW WOULD YOU LIKE TO BROWSE?</p>
+    <h3>View the Gallery</h3>
+    <p class="hint" style="margin:0 0 18px;">Choose full-screen Instagram-style scrolling or the classic grid gallery.</p>
+    <div class="gallery-mode-actions">
+      <button type="button" id="chooseScrollModeBtn" class="button dark full">Scroll Mode</button>
+      <button type="button" id="chooseGridModeBtn" class="button light-outline full">View in Gallery Mode</button>
+    </div>
+  </div>
+</div>
+
 <!-- Mobile Instagram-Style Vertical Scroll Feed -->
 <div id="igScrollOverlay" class="ig-scroll-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Artwork Scroll Feed">
   <button type="button" id="igCloseBtn" class="ig-close-btn" aria-label="Back to gallery">← Back</button>
   <div id="igFeedTrack" class="ig-feed-track"></div>
 </div>
 
-<script src="app.js?v=28.0"></script>
+<script src="app.js?v=29.0"></script>
 </body>
 </html>

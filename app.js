@@ -1174,6 +1174,46 @@
         closeIgScrollFeed(true);
       }
     });
+
+    var heroBtn = $('#heroViewGalleryBtn');
+    var modeModal = $('#galleryModeModal');
+    var modeCloseBtn = $('#galleryModeCloseBtn');
+    var chooseScrollBtn = $('#chooseScrollModeBtn');
+    var chooseGridBtn = $('#chooseGridModeBtn');
+
+    function closeModeModal() {
+      if (!modeModal) return;
+      modeModal.classList.remove('open');
+      modeModal.setAttribute('aria-hidden', 'true');
+      syncBodyLock();
+    }
+
+    if (heroBtn && modeModal) {
+      heroBtn.onclick = function (e) {
+        if (window.innerWidth > 768) return; // Desktop scrolls directly to #available
+        e.preventDefault();
+        modeModal.classList.add('open');
+        modeModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('lock');
+      };
+      if (modeCloseBtn) modeCloseBtn.onclick = closeModeModal;
+      modeModal.onclick = function (e) {
+        if (e.target === modeModal) closeModeModal();
+      };
+      if (chooseScrollBtn) {
+        chooseScrollBtn.onclick = function () {
+          closeModeModal();
+          openIgScrollFeed();
+        };
+      }
+      if (chooseGridBtn) {
+        chooseGridBtn.onclick = function () {
+          closeModeModal();
+          var avail = $('#available');
+          if (avail) avail.scrollIntoView({ behavior: 'smooth' });
+        };
+      }
+    }
   }
 
   function initApp() {

@@ -768,6 +768,117 @@
     renderCollection();
   }
 
+  function compressRemoteUrlToWebP(url) {
+    return new Promise(function (resolve, reject) {
+      fetch(url)
+        .then(function (r) {
+          if (!r.ok) throw new Error('Fetch failed (' + r.status + ')');
+          return r.blob();
+        })
+        .then(function (blob) {
+          var objUrl = URL.createObjectURL(blob);
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var maxDim = 1600;
+              var w = img.naturalWidth || img.width;
+              var h = img.naturalHeight || img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                else { w = Math.round((w * maxDim) / h); h = maxDim; }
+              }
+              var canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              canvas.toBlob(function (webpBlob) {
+                URL.revokeObjectURL(objUrl);
+                if (!webpBlob) { reject(new Error('WebP conversion failed')); return; }
+                var baseName = (url.split('/').pop() || 'artwork').split('?')[0].replace(/\.[^.]+$/, '');
+                var file = new File([webpBlob], baseName + '.webp', { type: 'image/webp' });
+                resolve(file);
+              }, 'image/webp', 0.82);
+            } catch (err) {
+              URL.revokeObjectURL(objUrl);
+              reject(err);
+            }
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(objUrl);
+            reject(new Error('Image decode failed'));
+          };
+          img.src = objUrl;
+        })
+        .catch(reject);
+    });
+  }
+
+  function optimizeExistingImages() {
+    if (!window.RivaniBackend || !window.RivaniBackend.isSupabase()) {
+      showToast('Optimize Images requires Supabase Cloud mode.', true);
+      return;
+    }
+    var targets = state.artworks.filter(function (a) {
+      if ((a.status || 'published').toLowerCase() === 'deleted') return false;
+      var urls = (Array.isArray(a.views) && a.views.length) ? a.views : (a.image ? [a.image] : []);
+      return urls.some(function (u) { return u && !/\.webp(\?|$)/i.test(u); });
+    });
+    if (!targets.length) {
+      showToast('All active artwork images are already optimized WebP ✓');
+      return;
+    }
+    if (!window.confirm('Convert non-WebP images across ' + targets.length + ' artwork(s) to compressed WebP (max 1600px) and update listings?')) return;
+
+    var btn = $('#optimizeImagesBtn');
+    if (btn) btn.disabled = true;
+    var updated = 0;
+    var chain = Promise.resolve();
+
+    targets.forEach(function (art, idx) {
+      chain = chain.then(function () {
+        if (btn) btn.textContent = 'Optimizing ' + (idx + 1) + '/' + targets.length + '…';
+        var origUrls = (Array.isArray(art.views) && art.views.length) ? art.views.slice() : [art.image];
+        var newUrls = [];
+        var subChain = Promise.resolve();
+        origUrls.forEach(function (u) {
+          subChain = subChain.then(function () {
+            if (!u || /\.webp(\?|$)/i.test(u)) {
+              newUrls.push(u);
+              return;
+            }
+            var fullUrl = formatImgUrl(u);
+            return compressRemoteUrlToWebP(fullUrl)
+              .then(function (webpFile) { return window.RivaniBackend.uploadImage(webpFile); })
+              .then(function (up) { newUrls.push(up.path); })
+              .catch(function () { newUrls.push(u); });
+          });
+        });
+        return subChain.then(function () {
+          var changed = newUrls.some(function (u, i) { return u !== origUrls[i]; });
+          if (!changed) return;
+          updated += 1;
+          return api('/api/artworks/' + art.id, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: newUrls[0], views: newUrls })
+          });
+        });
+      });
+    });
+
+    chain.then(function () {
+      showToast('Optimized images on ' + updated + ' artwork(s) to WebP!');
+      return loadAll();
+    }).catch(function (err) {
+      showToast('Image optimization error: ' + err.message, true);
+    }).finally(function () {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Optimize Images (WebP)';
+      }
+    });
+  }
+
   function saveCatalogOrder() {
     var orderIds = state.artworks.map(function (a) { return a.id; });
     var savedMap = state.savedOrderMap || {};
@@ -2274,6 +2385,9 @@
     }
     if ($('#saveCatalogOrderBtn')) {
       $('#saveCatalogOrderBtn').onclick = saveCatalogOrder;
+    }
+    if ($('#optimizeImagesBtn')) {
+      $('#optimizeImagesBtn').onclick = optimizeExistingImages;
     }
     if ($('#syncOpenCallBtn')) {
       $('#syncOpenCallBtn').onclick = function () { syncOpenCallDrafts(false); };
