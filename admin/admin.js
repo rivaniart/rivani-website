@@ -768,6 +768,15 @@
     renderCollection();
   }
 
+  function fitWithinFullHD(w, h) {
+    var maxLong = 1920;
+    var maxShort = 1080;
+    var scale = (w >= h)
+      ? Math.min(maxLong / w, maxShort / h, 1)
+      : Math.min(maxLong / h, maxShort / w, 1);
+    return { w: Math.max(1, Math.round(w * scale)), h: Math.max(1, Math.round(h * scale)) };
+  }
+
   function compressRemoteUrlToWebP(url) {
     return new Promise(function (resolve, reject) {
       fetch(url)
@@ -780,24 +789,18 @@
           var img = new Image();
           img.onload = function () {
             try {
-              var maxDim = 1600;
-              var w = img.naturalWidth || img.width;
-              var h = img.naturalHeight || img.height;
-              if (w > maxDim || h > maxDim) {
-                if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-                else { w = Math.round((w * maxDim) / h); h = maxDim; }
-              }
+              var dims = fitWithinFullHD(img.naturalWidth || img.width, img.naturalHeight || img.height);
               var canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              canvas.width = dims.w;
+              canvas.height = dims.h;
+              canvas.getContext('2d').drawImage(img, 0, 0, dims.w, dims.h);
               canvas.toBlob(function (webpBlob) {
                 URL.revokeObjectURL(objUrl);
                 if (!webpBlob) { reject(new Error('WebP conversion failed')); return; }
                 var baseName = (url.split('/').pop() || 'artwork').split('?')[0].replace(/\.[^.]+$/, '');
                 var file = new File([webpBlob], baseName + '.webp', { type: 'image/webp' });
                 resolve(file);
-              }, 'image/webp', 0.82);
+              }, 'image/webp', 0.80);
             } catch (err) {
               URL.revokeObjectURL(objUrl);
               reject(err);
@@ -1478,30 +1481,19 @@
       var img = new Image();
       img.onload = function () {
         try {
-          var maxDim = 1920;
-          var w = img.naturalWidth || img.width;
-          var h = img.naturalHeight || img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w >= h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
+          var dims = fitWithinFullHD(img.naturalWidth || img.width, img.naturalHeight || img.height);
           var canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
+          canvas.width = dims.w;
+          canvas.height = dims.h;
           var ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
+          ctx.drawImage(img, 0, 0, dims.w, dims.h);
           canvas.toBlob(function (blob) {
             URL.revokeObjectURL(objUrl);
             if (!blob) { resolve(file); return; }
             var baseName = (file.name || 'artwork').replace(/\.[^.]+$/, '');
             var webpFile = new File([blob], baseName + '.webp', { type: 'image/webp' });
             resolve(webpFile);
-          }, 'image/webp', 0.84);
+          }, 'image/webp', 0.80);
         } catch (err) {
           URL.revokeObjectURL(objUrl);
           resolve(file);
@@ -1750,22 +1742,11 @@
           var sy = Math.max(0, Math.round((box.y / ch) * natH));
           var sw = Math.max(1, Math.round((box.w / cw) * natW));
           var sh = Math.max(1, Math.round((box.h / ch) * natH));
-          var maxDim = 1920;
-          var outW = sw;
-          var outH = sh;
-          if (outW > maxDim || outH > maxDim) {
-            if (outW >= outH) {
-              outH = Math.round((outH * maxDim) / outW);
-              outW = maxDim;
-            } else {
-              outW = Math.round((outW * maxDim) / outH);
-              outH = maxDim;
-            }
-          }
+          var dims = fitWithinFullHD(sw, sh);
           var outCanvas = document.createElement('canvas');
-          outCanvas.width = outW;
-          outCanvas.height = outH;
-          outCanvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+          outCanvas.width = dims.w;
+          outCanvas.height = dims.h;
+          outCanvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, dims.w, dims.h);
           outCanvas.toBlob(function (blob) {
             cleanup();
             URL.revokeObjectURL(objUrl);
@@ -1775,7 +1756,7 @@
             }
             var baseName = (file.name || 'artwork').replace(/\.[^.]+$/, '');
             resolve(new File([blob], baseName + '.webp', { type: 'image/webp' }));
-          }, 'image/webp', 0.84);
+          }, 'image/webp', 0.80);
         };
 
         modal.style.display = 'flex';
